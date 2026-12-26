@@ -1,36 +1,107 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nextbase
+
+Nextbase is a reusable, full-stack application foundation built with Next.js, TypeScript, PostgreSQL, Prisma, Auth.js, and a modular architecture. It is intended to be used as a starting point for future projects.
+
+## Requirements
+
+- Node.js 22 LTS
+- pnpm 10
+- Docker Desktop (for local PostgreSQL)
 
 ## Getting Started
 
-First, run the development server:
+### 1. Install dependencies
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The install lifecycle generates the Prisma Client.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 2. Configure environment variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Copy the example environment file:
 
-## Learn More
+```bash
+cp .env.example .env
+```
 
-To learn more about Next.js, take a look at the following resources:
+On Windows PowerShell:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```powershell
+Copy-Item .env.example .env
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Generate an Auth.js secret:
 
-## Deploy on Vercel
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Set the generated value as `AUTH_SECRET` in `.env`. Keep real environment files and secrets out of version control.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### 3. Start PostgreSQL
+
+```bash
+docker compose up -d
+docker compose ps
+```
+
+The development database is exposed at `localhost:5433`. The default local credentials are defined in `docker-compose.yml` and are for local development only.
+
+### 4. Generate and validate the Prisma Client
+
+```bash
+pnpm db:generate
+pnpm db:validate
+```
+
+### 5. Create the initial database migration
+
+After PostgreSQL is running and the schema validates:
+
+```bash
+pnpm db:migrate --name init
+```
+
+Check migration status:
+
+```bash
+pnpm db:status
+```
+
+Open Prisma Studio when needed:
+
+```bash
+pnpm db:studio
+```
+
+## Useful Commands
+
+| Command | Description |
+| --- | --- |
+| `pnpm dev` | Start the Next.js development server |
+| `pnpm build` | Generate Prisma Client and build the app |
+| `pnpm lint` | Run ESLint |
+| `pnpm typecheck` | Run TypeScript checks |
+| `pnpm test` | Run unit and component tests |
+| `pnpm test:e2e` | Run Playwright end-to-end tests |
+| `pnpm db:generate` | Generate Prisma Client |
+| `pnpm db:validate` | Validate the Prisma schema |
+| `pnpm db:format` | Format the Prisma schema |
+| `pnpm db:migrate` | Create and apply a development migration |
+| `pnpm db:deploy` | Apply committed migrations in deployment |
+| `pnpm db:status` | Show migration status |
+| `pnpm db:studio` | Open Prisma Studio |
+
+## Architecture Principles
+
+- Keep the foundation domain-agnostic; add project-specific models and features in the consuming application.
+- Organize code by feature and keep shared infrastructure in `src/server` and shared UI/utilities in their respective shared areas.
+- Enforce authentication and authorization on the server, not only in the UI.
+- Validate external input at application boundaries.
+- Keep secrets and environment-specific configuration out of source control.
+
+## Project Status
+
+The database infrastructure phase provides the PostgreSQL development container, Prisma 7 configuration, the Auth.js-compatible adapter models, and a server-only Prisma Client singleton. Authentication, generic role-based authorization, and the remaining application infrastructure are separate implementation phases.
