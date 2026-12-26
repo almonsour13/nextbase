@@ -60,5 +60,5 @@ controlled setup/seed process. Do not expose an unauthenticated role-assignment
 endpoint. Add application-specific roles and permission keys in the consuming
 project rather than hardcoding them in this foundation.
 
-The role and permission tables are not yet accompanied by an administration
-UI or bootstrap command; the management services are available, while a management UI and bootstrap command remain future work.
+The administration UI and trusted bootstrap command are documented in
+[Administration](admin-management.md).
