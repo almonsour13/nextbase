@@ -22,7 +22,9 @@ export async function recordAuditEvent(input: AuditEventInput) {
       action: input.action,
       resourceType: input.resourceType,
       resourceId: input.resourceId ?? null,
-      metadata: input.metadata as Prisma.InputJsonObject | undefined,
+      metadata: input.metadata === undefined
+        ? undefined
+        : JSON.parse(JSON.stringify(input.metadata)) as Prisma.InputJsonObject,
     },
   });
 }
