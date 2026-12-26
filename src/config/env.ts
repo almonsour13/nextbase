@@ -7,6 +7,8 @@ const serverEnvSchema = z.object({
   DATABASE_URL: z.string().url(),
   AUTH_SECRET: z.string().min(32),
   AUTH_URL: z.string().url().optional(),
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GOOGLE_CLIENT_SECRET: z.string().optional(),
   APP_NAME: z.string().trim().min(1).default("Nextbase"),
   APP_URL: z.string().url().default("http://localhost:3000"),
   APP_TIMEZONE: z.string().trim().min(1).default("UTC"),
@@ -24,6 +26,9 @@ export function getServerEnv() {
       throw new Error(`Invalid server environment: ${details}`);
     }
     cached = parsed.data;
+  }
+  if (Boolean(cached.GOOGLE_CLIENT_ID) !== Boolean(cached.GOOGLE_CLIENT_SECRET)) {
+    throw new Error("GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be configured together.");
   }
   return cached;
 }
