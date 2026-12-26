@@ -21,7 +21,8 @@
     "db:bootstrap-admin": "tsx prisma/bootstrap-admin.ts",
     "test:watch": "vitest",
     "test:e2e:headed": "playwright test --headed",
-    "db:push": "prisma db push"
+    "db:push": "prisma db push",
+    "check": "pnpm typecheck && pnpm lint && pnpm test"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
