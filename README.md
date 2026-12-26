@@ -142,11 +142,21 @@ usage examples.
 | `pnpm db:studio` | Open Prisma Studio |
 | `pnpm db:bootstrap-admin` | Provision a trusted initial administrator (see docs) |
 
+## Shared UI and application configuration
+
+Reusable page headers, section headings, stat cards, and empty states are available under `src/components/shared`. Public application metadata lives in `src/config/app.ts`; validated server environment access lives in `src/config/env.ts`. See [Configuration](docs/configuration.md).
+
+## Infrastructure extensions
+
+The foundation includes provider-neutral storage and notification contracts, a persistent background-job record/queue boundary, and audit-event persistence. These are extension points: configure a concrete provider and worker for production. See [Storage](docs/storage.md), [Notifications](docs/notifications.md), [Jobs](docs/jobs.md), and [Audit logging](docs/audit-logging.md).
+
+## Security and deployment
+
+Review the [Security baseline](docs/security.md) and [Deployment checklist](docs/deployment.md) before production. GitHub Actions runs the quality pipeline on pushes and pull requests.
+
 ## Testing
 
-Nextbase includes Vitest unit and component tests plus Playwright browser smoke
-tests. See [Testing](docs/testing.md) for setup, commands, environment notes,
-and guidance for adding tests.
+Nextbase includes Vitest unit and component tests plus Playwright browser smoke tests. See [Testing](docs/testing.md) for setup, commands, environment notes, and guidance for adding tests.
 
 ## Architecture Principles
 
