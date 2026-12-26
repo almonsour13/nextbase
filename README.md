@@ -76,6 +76,22 @@ Open Prisma Studio when needed:
 pnpm db:studio
 ```
 
+## Authentication
+
+The foundation includes Auth.js with the Prisma Adapter and email/password credentials.
+
+- Registration validates user input and stores a salted scrypt password hash.
+- Login verifies credentials without storing or logging plaintext passwords.
+- Credentials sessions use Auth.js encrypted JWT cookies.
+- The `/dashboard` route checks the session on the server.
+- Auth.js request handlers are available at `/api/auth/*`.
+
+Credentials authentication uses JWT sessions intentionally. Although the Prisma Adapter is configured for user persistence and future adapter-backed providers, Auth.js Credentials does not use the adapter's database session strategy.
+
+Public routes: `/`, `/login`, and `/register`.
+
+Protected route example: `/dashboard`. Protect future server actions and route handlers independently with server-side session and authorization checks; hiding a link or page is not a security boundary.
+
 ## Useful Commands
 
 | Command | Description |
@@ -96,7 +112,7 @@ pnpm db:studio
 
 ## Architecture Principles
 
-- Keep the foundation domain-agnostic; add project-specific models and features in the consuming application.
+- Keep the foundation domain-agnostic; add project-specific domain models and features in the consuming application.
 - Organize code by feature and keep shared infrastructure in `src/server` and shared UI/utilities in their respective shared areas.
 - Enforce authentication and authorization on the server, not only in the UI.
 - Validate external input at application boundaries.
@@ -104,4 +120,6 @@ pnpm db:studio
 
 ## Project Status
 
-The database infrastructure phase provides the PostgreSQL development container, Prisma 7 configuration, the Auth.js-compatible adapter models, and a server-only Prisma Client singleton. Authentication, generic role-based authorization, and the remaining application infrastructure are separate implementation phases.
+- Database infrastructure: PostgreSQL development container, Prisma 7 configuration, Auth.js adapter models, and a server-only Prisma Client singleton.
+- Authentication: Credentials registration and login, password hashing, JWT sessions, Auth.js handlers, and a server-protected dashboard.
+- Next: generic role-based authorization, followed by shared backend infrastructure, dashboard foundations, and test coverage.
