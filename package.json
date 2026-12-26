@@ -17,7 +17,8 @@
     "postinstall": "prisma generate",
     "db:validate": "prisma validate",
     "db:format": "prisma format",
-    "db:status": "prisma migrate status"
+    "db:status": "prisma migrate status",
+    "db:bootstrap-admin": "tsx prisma/bootstrap-admin.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
