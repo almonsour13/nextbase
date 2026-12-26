@@ -38,7 +38,8 @@ does not already exist. It creates or updates the requested role, ensures the
 two management permissions (`users.manage` and `roles.manage`) exist, grants
 both permissions to the role, and assigns the role to the selected account.
 The operation runs in a database transaction and can be safely repeated for
-the same operator and role key.
+the same operator and role key. If that role key is already assigned to any
+other account, the command stops instead of granting those accounts access.
 
 The role key and display name are configurable; Nextbase does not seed a
 hardcoded `ADMIN` role. The two permission keys are the foundation's
