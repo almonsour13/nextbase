@@ -16,20 +16,22 @@ export default async function RegisterPage() {
     redirect("/dashboard");
   }
 
+  const googleEnabled = Boolean(
+    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
+  );
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-muted/30 px-4 py-12">
       <div className="w-full max-w-md space-y-8 rounded-xl border bg-card p-6 shadow-sm sm:p-8">
         <div className="space-y-2 text-center">
           <p className="text-sm font-semibold tracking-tight">Nextbase</p>
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Create your account
-          </h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Create your account</h1>
           <p className="text-sm text-muted-foreground">
-            Set up an account to get started.
+            Set up an account to get started{googleEnabled ? " with Google or email" : ""}.
           </p>
         </div>
 
-        <RegisterForm />
+        <RegisterForm googleEnabled={googleEnabled} />
       </div>
     </main>
   );
