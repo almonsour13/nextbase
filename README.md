@@ -142,6 +142,12 @@ usage examples.
 | `pnpm db:studio` | Open Prisma Studio |
 | `pnpm db:bootstrap-admin` | Provision a trusted initial administrator (see docs) |
 
+## Testing
+
+Nextbase includes Vitest unit and component tests plus Playwright browser smoke
+tests. See [Testing](docs/testing.md) for setup, commands, environment notes,
+and guidance for adding tests.
+
 ## Architecture Principles
 
 - Keep the foundation domain-agnostic; add project-specific domain models and features in the consuming application.
@@ -158,4 +164,4 @@ usage examples.
 - Backend infrastructure: API response envelopes, request validation, pagination, centralized error handling, Route Handler wrapper, and structured logging.
 - Admin management: searchable user directory, role and permission management, protected administration routes, and a trusted initial-admin bootstrap command.
 - Dashboard foundation: protected responsive workspace shell, account overview, and permission-aware navigation.
-- Next: automated test coverage, dashboard component polish, and template preparation.
+- Testing foundation: Vitest unit/component configuration, authentication and authorization utility coverage, API infrastructure tests, dashboard navigation tests, and a Playwright homepage smoke test.\n- Next: expand database-backed integration and critical authentication E2E coverage, polish dashboard components, and prepare the template.
