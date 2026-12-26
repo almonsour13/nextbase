@@ -1,5 +1,6 @@
 import "server-only";
 
+import { Prisma } from "@/generated/prisma/client";
 import { prisma } from "@/server/infrastructure/prisma/client";
 
 export type AuditEventInput = {
@@ -21,7 +22,7 @@ export async function recordAuditEvent(input: AuditEventInput) {
       action: input.action,
       resourceType: input.resourceType,
       resourceId: input.resourceId ?? null,
-      metadata: input.metadata === undefined ? undefined : input.metadata,
+      metadata: input.metadata as Prisma.InputJsonObject | undefined,
     },
   });
 }
