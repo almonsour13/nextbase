@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 type LoginPageProps = {
-  searchParams: Promise<{ registered?: string }>;
+  searchParams: Promise<{ registered?: string; error?: string }>;
 };
 
 export default async function LoginPage({ searchParams }: LoginPageProps) {
@@ -22,17 +22,18 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
   }
 
   const params = await searchParams;
+  const googleEnabled = Boolean(
+    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
+  );
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-muted/30 px-4 py-12">
       <div className="w-full max-w-md space-y-8 rounded-xl border bg-card p-6 shadow-sm sm:p-8">
         <div className="space-y-2 text-center">
-          <Link href="/" className="text-sm font-semibold tracking-tight">
-            Nextbase
-          </Link>
+          <Link href="/" className="text-sm font-semibold tracking-tight">Nextbase</Link>
           <h1 className="text-2xl font-semibold tracking-tight">Welcome back</h1>
           <p className="text-sm text-muted-foreground">
-            Sign in with your email and password to continue.
+            Sign in with your email and password{googleEnabled ? " or Google" : ""} to continue.
           </p>
         </div>
 
@@ -41,8 +42,13 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
             Your account was created. You can sign in now.
           </p>
         ) : null}
+        {params.error === "OAuthSignin" ? (
+          <p role="alert" className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+            Google sign-in could not be started. Check the OAuth configuration and try again.
+          </p>
+        ) : null}
 
-        <LoginForm />
+        <LoginForm googleEnabled={googleEnabled} />
       </div>
     </main>
   );
