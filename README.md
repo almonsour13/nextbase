@@ -133,7 +133,9 @@ usage examples.
 | `pnpm typecheck` | Run TypeScript checks |
 | `pnpm test` | Run unit and component tests |
 | `pnpm test:e2e` | Run Playwright end-to-end tests |
+| `pnpm check` | Run typecheck, lint, and unit/component tests |
 | `pnpm db:generate` | Generate Prisma Client |
+| `pnpm db:push` | Push schema to a disposable local/CI database (not production) |
 | `pnpm db:validate` | Validate the Prisma schema |
 | `pnpm db:format` | Format the Prisma schema |
 | `pnpm db:migrate` | Create and apply a development migration |
@@ -166,12 +168,22 @@ Nextbase includes Vitest unit and component tests plus Playwright browser smoke 
 - Validate external input at application boundaries.
 - Keep secrets and environment-specific configuration out of source control.
 
+## Developer workflow
+
+See [Contributing](CONTRIBUTING.md) for local setup, coding conventions, and verification expectations. [Developer experience](docs/developer-experience.md) documents the repository workflow.
+
 ## Project Status
 
-- Database infrastructure: PostgreSQL development container, Prisma 7 configuration, Auth.js adapter models, and a server-only Prisma Client singleton.
-- Authentication: Credentials registration and login, password hashing, JWT sessions, Auth.js handlers, and a server-protected dashboard.
-- Authorization: generic role/permission schema, user-role assignments, and server-side permission guards.
-- Backend infrastructure: API response envelopes, request validation, pagination, centralized error handling, Route Handler wrapper, and structured logging.
-- Admin management: searchable user directory, role and permission management, protected administration routes, and a trusted initial-admin bootstrap command.
-- Dashboard foundation: protected responsive workspace shell, account overview, and permission-aware navigation.
-- Testing foundation: Vitest unit/component configuration, authentication and authorization utility coverage, API infrastructure tests, dashboard navigation tests, and a Playwright homepage smoke test.\n- Next: expand database-backed integration and critical authentication E2E coverage, polish dashboard components, and prepare the template.
+- Database and authentication: PostgreSQL, Prisma 7, Auth.js Credentials, scrypt password hashing, JWT sessions, and server-side session checks.
+- Authorization and administration: generic RBAC, protected user/role/permission management, and trusted initial administrator provisioning.
+- Backend and dashboard: standardized API contracts, validation, pagination, structured logging, responsive workspace shell, and reusable dashboard primitives.
+- Testing: Vitest unit/component tests and Playwright homepage/protected-route smoke tests.
+- Security and configuration: baseline response headers, environment validation, public app metadata, and deployment/security checklists.
+- Storage and notifications: provider-neutral storage and delivery contracts plus persisted in-app notifications.
+- Audit logging: persisted audit events and a server-side event writer.
+- Background jobs: persistent job records, enqueueing, handler registration, and bounded retry processing.
+- Developer experience and delivery: contribution guidance, editor defaults, pull request template, GitHub Actions quality checks, deployment guide, and template release checklist.
+
+## Release readiness
+
+The implementation is committed on `feature/foundation-completion`, not merged to `main`. Before using this repository as a production template, generate and commit the initial Prisma migration, run the complete local verification suite, review the security model, configure concrete storage/notification providers and a continuously running worker, and enable the GitHub Template Repository setting after human review.
