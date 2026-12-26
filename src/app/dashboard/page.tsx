@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 
 import { auth } from "@/auth";
-import { getUserPermissions } from "@/server/infrastructure/authorization/permissions";
 import { prisma } from "@/server/infrastructure/prisma/client";
 
 export const metadata: Metadata = {
@@ -15,19 +14,42 @@ export default async function DashboardPage() {
     return null;
   }
 
-  const [roles, permissions, account] = await Promise.all([
-    prisma.userRole.findMany({
-      where: { userId: session.user.id },
-      orderBy: { assignedAt: "asc" },
-      select: { role: { select: { id: true, name: true, key: true } } },
-    }),
-    getUserPermissions(session.user.id),
-    prisma.user.findUnique({
-      where: { id: session.user.id },
-      select: { createdAt: true, emailVerified: true },
-    }),
-  ]);
+  const account = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: {
+      createdAt: true,
+      emailVerified: true,
+      roles: {
+        orderBy: { assignedAt: "asc" },
+        select: {
+          role: {
+            select: {
+              id: true,
+              name: true,
+              permissions: {
+                select: {
+                  permission: { select: { key: true } },
+                },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
 
+  if (!account) {
+    return null;
+  }
+
+  const roles = account.roles.map(({ role }) => role);
+  const permissions = [
+    ...new Set(
+      roles.flatMap((role) =>
+        role.permissions.map(({ permission }) => permission.key),
+      ),
+    ),
+  ];
   const displayName = session.user.name?.trim().split(/\s+/)[0] || "there";
 
   return (
@@ -48,7 +70,7 @@ export default async function DashboardPage() {
           <p className="text-sm font-medium text-muted-foreground">Assigned roles</p>
           <p className="mt-3 text-3xl font-semibold tabular-nums">{roles.length}</p>
           <p className="mt-2 text-xs text-muted-foreground">
-            {roles.length ? roles.map(({ role }) => role.name).join(", ") : "No roles assigned"}
+            {roles.length ? roles.map((role) => role.name).join(", ") : "No roles assigned"}
           </p>
         </article>
         <article className="rounded-lg border bg-card p-5">
@@ -61,10 +83,10 @@ export default async function DashboardPage() {
         <article className="rounded-lg border bg-card p-5">
           <p className="text-sm font-medium text-muted-foreground">Email verification</p>
           <p className="mt-3 text-3xl font-semibold">
-            {account?.emailVerified ? "Verified" : "Pending"}
+            {account.emailVerified ? "Verified" : "Pending"}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
-            Member since {account?.createdAt.toLocaleDateString()}
+            Member since {account.createdAt.toLocaleDateString()}
           </p>
         </article>
       </section>
@@ -121,7 +143,7 @@ export default async function DashboardPage() {
           </p>
         ) : (
           <div className="mt-5 flex flex-wrap gap-2">
-            {roles.map(({ role }) => (
+            {roles.map((role) => (
               <span key={role.id} className="rounded-md border px-3 py-1.5 text-sm">
                 {role.name}
               </span>
