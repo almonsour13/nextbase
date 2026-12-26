@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { auth, signOut } from "@/auth";
+import { hasPermission } from "@/server/infrastructure/authorization/permissions";
 
 export const metadata: Metadata = {
   title: "Dashboard | Nextbase",
@@ -14,6 +15,11 @@ export default async function DashboardPage() {
     redirect("/login");
   }
 
+  const [canManageUsers, canManageRoles] = await Promise.all([
+    hasPermission(session.user.id, "users.manage"),
+    hasPermission(session.user.id, "roles.manage"),
+  ]);
+
   return (
     <main className="mx-auto flex min-h-screen w-full max-w-5xl flex-col px-6 py-12">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-6">
@@ -23,7 +29,13 @@ export default async function DashboardPage() {
             Dashboard
           </h1>
         </div>
-        <form
+        <div className="flex items-center gap-3">
+          {(canManageUsers || canManageRoles) && (
+            <a href="/admin" className="rounded-md border px-3 py-2 text-sm font-medium transition hover:bg-muted">
+              Administration
+            </a>
+          )}
+          <form
           action={async () => {
             "use server";
             await signOut({ redirectTo: "/login" });
@@ -35,7 +47,8 @@ export default async function DashboardPage() {
           >
             Sign out
           </button>
-        </form>
+          </form>
+        </div>
       </header>
 
       <section className="py-10">
