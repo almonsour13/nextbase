@@ -93,8 +93,10 @@ export function handleApiError(error: unknown, requestId?: string) {
   logger.error("Unhandled API error", {
     requestId,
     errorName: error instanceof Error ? error.name : "UnknownError",
-    errorMessage: error instanceof Error ? error.message : "Non-error value thrown",
-    stack: error instanceof Error ? error.stack : undefined,
+    errorCode:
+      typeof error === "object" && error !== null && "code" in error
+        ? String(error.code)
+        : undefined,
   });
 
   return apiFailure(
