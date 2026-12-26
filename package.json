@@ -20,7 +20,8 @@
     "db:status": "prisma migrate status",
     "db:bootstrap-admin": "tsx prisma/bootstrap-admin.ts",
     "test:watch": "vitest",
-    "test:e2e:headed": "playwright test --headed"
+    "test:e2e:headed": "playwright test --headed",
+    "db:push": "prisma db push"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.3",
