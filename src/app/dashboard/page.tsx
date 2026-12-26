@@ -59,9 +59,9 @@ export default async function DashboardPage() {
           </p>
         </article>
         <article className="rounded-lg border bg-card p-5">
-          <p className="text-sm font-medium text-muted-foreground">Account status</p>
+          <p className="text-sm font-medium text-muted-foreground">Email verification</p>
           <p className="mt-3 text-3xl font-semibold">
-            {account?.emailVerified ? "Verified" : "Active"}
+            {account?.emailVerified ? "Verified" : "Pending"}
           </p>
           <p className="mt-2 text-xs text-muted-foreground">
             Member since {account?.createdAt.toLocaleDateString()}
