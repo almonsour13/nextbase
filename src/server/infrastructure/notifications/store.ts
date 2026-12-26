@@ -13,6 +13,8 @@ export async function createInAppNotification(
       channel: "in_app",
       subject: message.subject,
       body: message.body,
+      status: "SENT",
+      sentAt: new Date(),
       metadata: message.metadata as Prisma.InputJsonObject | undefined,
     },
   });
