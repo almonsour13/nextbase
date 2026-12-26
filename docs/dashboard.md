@@ -26,3 +26,7 @@ does not protect the destination.
 The overview intentionally displays account and access information only. It
 does not assume a project-specific concept such as sales, bookings, inventory,
 or tasks.
+
+## Shared presentation primitives
+
+Use the domain-neutral components in `src/components/shared` when they fit: `PageHeader` for page titles and primary actions, `SectionHeading` for content sections, `StatCard` for concise metrics, and `EmptyState` for intentional no-data states. Keep page layouts composed from these primitives rather than introducing one-off visual patterns. The dashboard remains intentionally compact and responsive.
