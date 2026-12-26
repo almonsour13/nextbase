@@ -40,6 +40,17 @@ requests, redirect unauthenticated users to login and render an access-denied
 state for authenticated users without permission. Never rely on hidden links,
 client-side checks, or middleware alone as the authorization boundary.
 
+## Guarded management services
+
+`src/server/infrastructure/authorization/management.ts` provides server-only
+services to create roles and permissions, grant/revoke role permissions, and
+assign/remove user roles. These functions enforce `roles.manage` or
+`users.manage` themselves; callers must not bypass them with direct client
+database access.
+
+The functions accept identifiers rather than trusting client-supplied role
+objects. Validate any surrounding form or API input at its boundary as well.
+
 ## Provisioning
 
 The foundation intentionally does not grant a privileged role during public
@@ -50,4 +61,4 @@ endpoint. Add application-specific roles and permission keys in the consuming
 project rather than hardcoding them in this foundation.
 
 The role and permission tables are not yet accompanied by an administration
-UI or bootstrap command; those belong in a later management/setup layer.
+UI or bootstrap command; the management services are available, while a management UI and bootstrap command remain future work.
