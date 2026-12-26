@@ -1,9 +1,11 @@
 import Link from "next/link";
+import { requireAdminPagePermission } from "@/features/admin/authorization";
 import { assignRoleAction, removeUserRoleAction } from "@/features/admin/actions";
 import { prisma } from "@/server/infrastructure/prisma/client";
 type PageProps={searchParams:Promise<{q?:string;page?:string}>};
 export const metadata={title:"Users | Administration"};
 export default async function AdminUsersPage({searchParams}:PageProps){
+ await requireAdminPagePermission("users.manage");
  const params=await searchParams;const query=params.q?.trim().slice(0,100)??"";const page=Math.max(1,Math.min(10000,Number(params.page)||1));const pageSize=20;
  const where=query?{OR:[{name:{contains:query,mode:"insensitive" as const}},{email:{contains:query,mode:"insensitive" as const}}]}:{};
  const [users,total,roles]=await Promise.all([prisma.user.findMany({where,orderBy:{createdAt:"desc"},skip:(page-1)*pageSize,take:pageSize,select:{id:true,name:true,email:true,createdAt:true,roles:{select:{role:{select:{id:true,name:true,key:true}}}}}}),prisma.user.count({where}),prisma.role.findMany({orderBy:{name:"asc"},select:{id:true,name:true,key:true}})]);
