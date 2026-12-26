@@ -26,7 +26,6 @@ async function claimNextJob() {
     where: {
       status: "PENDING",
       runAt: { lte: now },
-      attempts: { lt: 5 },
     },
     orderBy: [{ runAt: "asc" }, { createdAt: "asc" }],
   });
