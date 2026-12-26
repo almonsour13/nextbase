@@ -103,9 +103,9 @@ The foundation includes generic role-based authorization primitives:
 - No privileged role or default permission is assigned during registration.
 
 See [Authorization](docs/authorization.md) for the data model, server-side usage,
-error handling, and initial provisioning guidance. The RBAC foundation currently
-provides the data model and enforcement helpers; management screens and a
-controlled bootstrap command are planned as a separate layer.
+error handling, and initial provisioning guidance. The RBAC foundation provides the data model, server-side enforcement helpers,
+and guarded server-only services for role/permission and user-role management.
+A management UI and controlled bootstrap command remain future work.
 
 ## Useful Commands
 
