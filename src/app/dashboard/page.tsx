@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { auth, signOut } from "@/auth";
@@ -31,22 +32,25 @@ export default async function DashboardPage() {
         </div>
         <div className="flex items-center gap-3">
           {(canManageUsers || canManageRoles) && (
-            <a href="/admin" className="rounded-md border px-3 py-2 text-sm font-medium transition hover:bg-muted">
+            <Link
+              href="/admin"
+              className="rounded-md border px-3 py-2 text-sm font-medium transition hover:bg-muted"
+            >
               Administration
-            </a>
+            </Link>
           )}
           <form
-          action={async () => {
-            "use server";
-            await signOut({ redirectTo: "/login" });
-          }}
-        >
-          <button
-            type="submit"
-            className="rounded-md border px-3 py-2 text-sm font-medium transition hover:bg-muted"
+            action={async () => {
+              "use server";
+              await signOut({ redirectTo: "/login" });
+            }}
           >
-            Sign out
-          </button>
+            <button
+              type="submit"
+              className="rounded-md border px-3 py-2 text-sm font-medium transition hover:bg-muted"
+            >
+              Sign out
+            </button>
           </form>
         </div>
       </header>
