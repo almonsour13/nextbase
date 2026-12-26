@@ -12,6 +12,17 @@ import {
   type AuthActionState,
 } from "@/features/auth/schemas";
 
+export async function googleSignInAction() {
+  try {
+    await signIn("google", { redirectTo: "/dashboard" });
+  } catch (error) {
+    if (error instanceof AuthError) {
+      redirect("/login?error=OAuthSignin");
+    }
+    throw error;
+  }
+}
+
 export async function loginAction(
   _previousState: AuthActionState,
   formData: FormData,
