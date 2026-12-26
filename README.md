@@ -111,6 +111,10 @@ The administration UI and trusted bootstrap command are available; see [Administ
 
 Nextbase includes protected user, role, and permission management at `/admin`. The first privileged account is provisioned through the trusted `pnpm db:bootstrap-admin` command; see [Administration](docs/admin-management.md) before running it.
 
+## Dashboard
+
+The authenticated `/dashboard` area includes a reusable responsive shell, account and access overview, and permission-aware navigation. See [Dashboard](docs/dashboard.md) for extension guidance.
+
 ## Backend Infrastructure
 
 The foundation includes standardized API success/error envelopes, Zod request
@@ -153,4 +157,5 @@ usage examples.
 - Authorization: generic role/permission schema, user-role assignments, and server-side permission guards.
 - Backend infrastructure: API response envelopes, request validation, pagination, centralized error handling, Route Handler wrapper, and structured logging.
 - Admin management: searchable user directory, role and permission management, protected administration routes, and a trusted initial-admin bootstrap command.
-- Next: dashboard foundations, automated test coverage, and template preparation.
+- Dashboard foundation: protected responsive workspace shell, account overview, and permission-aware navigation.
+- Next: automated test coverage, dashboard component polish, and template preparation.
