@@ -92,6 +92,21 @@ Public routes: `/`, `/login`, and `/register`.
 
 Protected route example: `/dashboard`. Protect future server actions and route handlers independently with server-side session and authorization checks; hiding a link or page is not a security boundary.
 
+## Authorization
+
+The foundation includes generic role-based authorization primitives:
+
+- Roles and permissions are separate reusable records.
+- Users can hold multiple roles; roles can grant multiple permissions.
+- Permission keys are application-defined (for example, `projects.read`).
+- `hasPermission`, `getUserPermissions`, and `requirePermission` provide server-side checks.
+- No privileged role or default permission is assigned during registration.
+
+See [Authorization](docs/authorization.md) for the data model, server-side usage,
+error handling, and initial provisioning guidance. The RBAC foundation currently
+provides the data model and enforcement helpers; management screens and a
+controlled bootstrap command are planned as a separate layer.
+
 ## Useful Commands
 
 | Command | Description |
@@ -122,4 +137,5 @@ Protected route example: `/dashboard`. Protect future server actions and route h
 
 - Database infrastructure: PostgreSQL development container, Prisma 7 configuration, Auth.js adapter models, and a server-only Prisma Client singleton.
 - Authentication: Credentials registration and login, password hashing, JWT sessions, Auth.js handlers, and a server-protected dashboard.
-- Next: generic role-based authorization, followed by shared backend infrastructure, dashboard foundations, and test coverage.
+- Authorization: generic role/permission schema, user-role assignments, and server-side permission guards.
+- Next: backend infrastructure, authorization management workflows, dashboard foundations, and test coverage.
