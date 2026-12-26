@@ -105,7 +105,11 @@ The foundation includes generic role-based authorization primitives:
 See [Authorization](docs/authorization.md) for the data model, server-side usage,
 error handling, and initial provisioning guidance. The RBAC foundation provides the data model, server-side enforcement helpers,
 and guarded server-only services for role/permission and user-role management.
-A management UI and controlled bootstrap command remain future work.
+The administration UI and trusted bootstrap command are available; see [Administration](docs/admin-management.md).
+
+## Administration
+
+Nextbase includes protected user, role, and permission management at `/admin`. The first privileged account is provisioned through the trusted `pnpm db:bootstrap-admin` command; see [Administration](docs/admin-management.md) before running it.
 
 ## Backend Infrastructure
 
