@@ -56,5 +56,7 @@ jobs:
         run: pnpm lint
       - name: Unit and component tests
         run: pnpm test
+      - name: Prepare disposable CI database
+        run: pnpm db:push
       - name: Build
         run: pnpm build
