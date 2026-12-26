@@ -78,11 +78,12 @@ pnpm db:studio
 
 ## Authentication
 
-The foundation includes Auth.js with the Prisma Adapter and email/password credentials.
+The foundation includes Auth.js with the Prisma Adapter, email/password credentials, and optional Google OAuth. See [Google OAuth setup](docs/google-oauth.md) to configure Google Cloud credentials.
 
 - Registration validates user input and stores a salted scrypt password hash.
 - Login verifies credentials without storing or logging plaintext passwords.
 - Credentials sessions use Auth.js encrypted JWT cookies.
+- Google sign-in and account creation are enabled when both `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are configured. OAuth accounts are stored through the Prisma Adapter; automatic email-based account linking is not enabled.
 - The `/dashboard` route checks the session on the server.
 - Auth.js request handlers are available at `/api/auth/*`.
 
@@ -174,7 +175,7 @@ See [Contributing](CONTRIBUTING.md) for local setup, coding conventions, and ver
 
 ## Project Status
 
-- Database and authentication: PostgreSQL, Prisma 7, Auth.js Credentials, scrypt password hashing, JWT sessions, and server-side session checks.
+- Database and authentication: PostgreSQL, Prisma 7, Auth.js Credentials plus optional Google OAuth, scrypt password hashing, JWT sessions, and server-side session checks.
 - Authorization and administration: generic RBAC, protected user/role/permission management, and trusted initial administrator provisioning.
 - Backend and dashboard: standardized API contracts, validation, pagination, structured logging, responsive workspace shell, and reusable dashboard primitives.
 - Testing: Vitest unit/component tests and Playwright homepage/protected-route smoke tests.
