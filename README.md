@@ -132,6 +132,7 @@ usage examples.
 | `pnpm db:deploy` | Apply committed migrations in deployment |
 | `pnpm db:status` | Show migration status |
 | `pnpm db:studio` | Open Prisma Studio |
+| `pnpm db:bootstrap-admin` | Provision a trusted initial administrator (see docs) |
 
 ## Architecture Principles
 
@@ -147,4 +148,5 @@ usage examples.
 - Authentication: Credentials registration and login, password hashing, JWT sessions, Auth.js handlers, and a server-protected dashboard.
 - Authorization: generic role/permission schema, user-role assignments, and server-side permission guards.
 - Backend infrastructure: API response envelopes, request validation, pagination, centralized error handling, Route Handler wrapper, and structured logging.
-- Next: authorization management UI and bootstrap workflow, dashboard foundations, and test coverage.
+- Admin management: searchable user directory, role and permission management, protected administration routes, and a trusted initial-admin bootstrap command.
+- Next: dashboard foundations, automated test coverage, and template preparation.
