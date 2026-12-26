@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { defineConfig, env } from "prisma/config";
+import { defineConfig } from "prisma/config";
 
 export default defineConfig({
   schema: "prisma/schema.prisma",
@@ -7,6 +7,10 @@ export default defineConfig({
     path: "prisma/migrations",
   },
   datasource: {
-    url: env("DATABASE_URL"),
+    // Keep client generation available before a local .env file is created.
+    // Database commands should use DATABASE_URL from the developer's environment.
+    url:
+      process.env.DATABASE_URL ??
+      "postgresql://nextbase:nextbase_dev@localhost:5433/nextbase",
   },
 });
