@@ -23,7 +23,7 @@ describe("DashboardShell", () => {
     expect(screen.getAllByText("Nextbase").length).toBeGreaterThan(0);
     expect(screen.getByText("Workspace content")).toBeInTheDocument();
     expect(screen.getAllByText("Taylor User").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("2 effective permissions").length).toBeGreaterThan(0);
+    expect(screen.getByText(/2 effective permissions/)).toBeInTheDocument();
   });
 
   it("hides administration navigation without management permission", () => {
