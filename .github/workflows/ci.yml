@@ -60,3 +60,7 @@ jobs:
         run: pnpm db:push
       - name: Build
         run: pnpm build
+      - name: Install Playwright browser
+        run: pnpm exec playwright install --with-deps chromium
+      - name: Browser smoke tests
+        run: pnpm test:e2e
