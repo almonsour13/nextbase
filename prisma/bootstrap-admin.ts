@@ -32,6 +32,14 @@ async function main() {
       throw new Error("No account exists for BOOTSTRAP_ADMIN_EMAIL. Register the trusted operator first.");
     }
 
+    const existingRole = await tx.role.findUnique({
+      where: { key: roleKey },
+      include: { users: { select: { userId: true } } },
+    });
+    if (existingRole?.users.some((assignment) => assignment.userId !== user.id)) {
+      throw new Error("The requested role key is already assigned to another account. Choose a new role key.");
+    }
+
     const role = await tx.role.upsert({
       where: { key: roleKey },
       create: {
