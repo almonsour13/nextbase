@@ -15,7 +15,9 @@ export async function createInAppNotification(
       body: message.body,
       status: "SENT",
       sentAt: new Date(),
-      metadata: message.metadata as Prisma.InputJsonObject | undefined,
+      metadata: message.metadata === undefined
+        ? undefined
+        : JSON.parse(JSON.stringify(message.metadata)) as Prisma.InputJsonObject,
     },
   });
 }
