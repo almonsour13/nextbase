@@ -107,6 +107,14 @@ error handling, and initial provisioning guidance. The RBAC foundation provides 
 and guarded server-only services for role/permission and user-role management.
 A management UI and controlled bootstrap command remain future work.
 
+## Backend Infrastructure
+
+The foundation includes standardized API success/error envelopes, Zod request
+validation helpers, pagination utilities, centralized Route Handler error
+mapping, and structured server logging. See
+[Backend Infrastructure](docs/backend-infrastructure.md) for conventions and
+usage examples.
+
 ## Useful Commands
 
 | Command | Description |
@@ -138,4 +146,5 @@ A management UI and controlled bootstrap command remain future work.
 - Database infrastructure: PostgreSQL development container, Prisma 7 configuration, Auth.js adapter models, and a server-only Prisma Client singleton.
 - Authentication: Credentials registration and login, password hashing, JWT sessions, Auth.js handlers, and a server-protected dashboard.
 - Authorization: generic role/permission schema, user-role assignments, and server-side permission guards.
-- Next: backend infrastructure, authorization management workflows, dashboard foundations, and test coverage.
+- Backend infrastructure: API response envelopes, request validation, pagination, centralized error handling, Route Handler wrapper, and structured logging.
+- Next: authorization management UI and bootstrap workflow, dashboard foundations, and test coverage.
