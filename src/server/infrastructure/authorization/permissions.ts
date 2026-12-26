@@ -1,18 +1,21 @@
 import "server-only";
 
 import { auth } from "@/auth";
+import { AppError } from "@/server/infrastructure/http/errors";
 import { prisma } from "@/server/infrastructure/prisma/client";
 
-export class AuthenticationRequiredError extends Error {
+export class AuthenticationRequiredError extends AppError {
   constructor() {
-    super("Authentication is required.");
+    super("Authentication is required.", "UNAUTHENTICATED", 401);
     this.name = "AuthenticationRequiredError";
   }
 }
 
-export class PermissionDeniedError extends Error {
+export class PermissionDeniedError extends AppError {
   constructor(permissionKey: string) {
-    super(`Missing required permission: ${permissionKey}`);
+    super("You do not have permission to perform this action.", "FORBIDDEN", 403, {
+      permission: permissionKey,
+    });
     this.name = "PermissionDeniedError";
   }
 }
