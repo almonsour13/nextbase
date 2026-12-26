@@ -10,12 +10,16 @@ export async function enqueueJob(
   options?: { runAt?: Date; maxAttempts?: number },
 ) {
   if (!name.trim()) throw new Error("A job name is required.");
+  const maxAttempts = options?.maxAttempts ?? 5;
+  if (!Number.isInteger(maxAttempts) || maxAttempts < 1 || maxAttempts > 20) {
+    throw new Error("maxAttempts must be an integer between 1 and 20.");
+  }
   return prisma.backgroundJob.create({
     data: {
       name,
       payload,
       runAt: options?.runAt ?? new Date(),
-      maxAttempts: options?.maxAttempts ?? 5,
+      maxAttempts,
     },
   });
 }
