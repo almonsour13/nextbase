@@ -1,5 +1,7 @@
 import "server-only";
 
+import { randomUUID } from "node:crypto";
+
 import { handleApiError } from "@/server/infrastructure/http/errors";
 
 export type RouteContext<TParams extends Record<string, string> = Record<string, string>> = {
@@ -12,8 +14,8 @@ type RouteHandler<TParams extends Record<string, string>> = (
 ) => Response | Promise<Response>;
 
 /**
- * Wrap a Route Handler so thrown application, validation, and database errors
- * are translated into the foundation's consistent API error envelope.
+ * Wrap a Route Handler so thrown application, validation, authorization, and
+ * database errors use the foundation's consistent API error envelope.
  */
 export function withApiHandler<TParams extends Record<string, string> = Record<string, string>>(
   handler: RouteHandler<TParams>,
@@ -22,7 +24,7 @@ export function withApiHandler<TParams extends Record<string, string> = Record<s
     try {
       return await handler(request, context);
     } catch (error) {
-      return handleApiError(error);
+      return handleApiError(error, randomUUID());
     }
   };
 }
