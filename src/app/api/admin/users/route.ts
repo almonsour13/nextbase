@@ -1,4 +1,4 @@
-import { listAccounts } from "@/features/accounts/service";
+import { listAccounts } from "@/features/admin/accounts/service";
 import { apiSuccess } from "@/server/infrastructure/http/response";
 import { withApiHandler } from "@/server/infrastructure/http/route-handler";
 

@@ -1,7 +1,7 @@
 import { ActionForm, Field } from "@/components/shared/action-form";
 import { PageHeader } from "@/components/shared/page-header";
-import { createAccountAction } from "@/features/accounts/actions";
-import type { AccountRole } from "@/features/accounts/schemas";
+import { createAccountAction } from "@/features/admin/accounts/actions";
+import type { AccountRole } from "@/features/admin/accounts/schemas";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 
 export async function NewAccount({ role }: { role: AccountRole }) {

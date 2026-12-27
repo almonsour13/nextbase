@@ -1,4 +1,4 @@
-import { AccountDetail } from "@/features/accounts/components/account-detail";
+import { AccountDetail } from "@/features/admin/accounts/components/account-detail";
 
 // Rendered per request: the content depends on who is signed in.
 export const instant = false;

@@ -1,4 +1,4 @@
-import { AccountList } from "@/features/accounts/components/account-list";
+import { AccountList } from "@/features/admin/accounts/components/account-list";
 
 // Rendered per request: the content depends on who is signed in.
 export const instant = false;

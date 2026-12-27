@@ -14,10 +14,10 @@ import {
   setAccountRoleAction,
   setAccountStatusAction,
   updateAccountAction,
-} from "@/features/accounts/actions";
-import { accountPath } from "@/features/accounts/components/account-columns";
-import type { AccountRole } from "@/features/accounts/schemas";
-import { getAccount } from "@/features/accounts/service";
+} from "@/features/admin/accounts/actions";
+import { accountPath } from "@/features/admin/accounts/components/account-columns";
+import type { AccountRole } from "@/features/admin/accounts/schemas";
+import { getAccount } from "@/features/admin/accounts/service";
 import { assignRoleAction, removeUserRoleAction } from "@/features/admin/roles/actions";
 import { formatDate } from "@/lib/format";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
