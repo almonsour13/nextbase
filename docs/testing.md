@@ -52,7 +52,7 @@ modules can be unit tested without changing their production imports.
 Run one file or one test:
 
 ```bash
-pnpm test src/features/accounts/service.test.ts
+pnpm test src/features/admin/accounts/service.test.ts
 pnpm test:e2e e2e/homepage.spec.ts
 ```
 

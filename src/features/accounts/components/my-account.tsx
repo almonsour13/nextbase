@@ -1,7 +1,7 @@
 import { ActionForm, Field } from "@/components/shared/action-form";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionHeading } from "@/components/shared/section-heading";
-import { updateProfileAction } from "@/features/accounts/actions";
+import { updateProfileAction } from "@/features/accounts/profile-actions";
 import { changePasswordAction } from "@/features/auth/actions";
 import { requireUserPage } from "@/server/infrastructure/authorization/guards";
 import { prisma } from "@/server/infrastructure/prisma/client";

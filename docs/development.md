@@ -3,12 +3,12 @@
 ```text
 src/app/                    routes (thin: guard, load, render)
 src/features/<feature>/     schemas, service, actions, components
-src/components/shared/      reusable UI
+src/shared/                 reusable UI, helpers and shared types
 src/server/infrastructure/  database, authorization, errors, logging, HTTP
 prisma/                     schema, migrations, bootstrap script
 ```
 
-`src/features/accounts` is the reference example. A request flows: page or action → guard → Zod schema → service → Prisma.
+`src/features/admin/accounts` is the reference example for admin features; `src/features/accounts` holds the self-service profile. A request flows: page or action → guard → Zod schema → service → Prisma.
 
 ## A new admin page
 
@@ -42,7 +42,7 @@ See `src/app/api/admin/users/route.ts` and [Backend infrastructure](backend-infr
 ## A user field or database model
 
 1. Edit `prisma/schema.prisma`, then run `pnpm db:migrate --name describe_change` and review the SQL.
-2. For a user field, also update `accountSelect` and the schemas in `src/features/accounts`, then the form in `account-detail.tsx`. Never add secrets to `accountSelect`.
+2. For a user field, also update `accountSelect` and the schemas in `src/features/admin/accounts`, then the form in `src/features/admin/accounts/components/account-detail.tsx`. Never add secrets to `accountSelect`.
 
 ## Errors and logs
 

@@ -44,4 +44,4 @@ An existing account with that email is promoted; its password changes only if yo
 -   Deleting a user permanently removes their linked accounts, role assignments and notifications. Audit events remain, without the actor reference. Deactivate instead if you need to keep the record.
 -   Account changes are written to `AuditEvent`.
 
-The rules live in `src/features/accounts/service.ts`.
+The rules live in `src/features/admin/accounts/service.ts`.

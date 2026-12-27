@@ -15,6 +15,12 @@ describe("runAction", () => {
             failWith(new AppError("Not allowed.", "FORBIDDEN", 403)),
         ).resolves.toEqual({ ok: false, error: "Not allowed." });
         await expect(
+            failWith(Object.assign(new Error("Foreign key"), { code: "P2003" })),
+        ).resolves.toEqual({
+            ok: false,
+            error: "A related record no longer exists. Refresh and try again.",
+        });
+        await expect(
             failWith(new Error("TransactionWriteConflict")),
         ).resolves.toMatchObject({
             error: expect.stringContaining("Try again"),

@@ -6,7 +6,7 @@ export const instant = false;
 export const metadata = { title: "Users" };
 
 export default async function UsersPage({
-  searchParams,
+    searchParams,
 }: PageProps<"/admin/users">) {
-  return <AccountList role="USER" searchParams={await searchParams} />;
+    return <AccountList role="USER" searchParams={await searchParams} />;
 }

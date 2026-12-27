@@ -46,6 +46,11 @@ export async function runAction(
             };
         if (code === "P2025")
             return { ok: false, error: "That record no longer exists." };
+        if (code === "P2003")
+            return {
+                ok: false,
+                error: "A related record no longer exists. Refresh and try again.",
+            };
         // The pg driver adapter reports serialization failures by message, without a Prisma code.
         if (
             code === "P2034" ||
