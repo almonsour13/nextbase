@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -9,13 +10,32 @@ export const metadata: Metadata = {
   description: "Create your Nextbase account.",
 };
 
-export default async function RegisterPage() {
+async function RegisterContent() {
   const session = await auth();
 
   if (session?.user) {
     redirect("/dashboard");
   }
 
+  const googleEnabled = Boolean(
+    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
+  );
+
+  return <RegisterForm googleEnabled={googleEnabled} />;
+}
+
+function RegisterContentFallback() {
+  return (
+    <div aria-label="Loading registration form" className="space-y-5">
+      <div className="h-10 animate-pulse rounded-md bg-muted" />
+      <div className="h-10 animate-pulse rounded-md bg-muted" />
+      <div className="h-10 animate-pulse rounded-md bg-muted" />
+      <div className="h-10 animate-pulse rounded-md bg-muted" />
+    </div>
+  );
+}
+
+export default function RegisterPage() {
   const googleEnabled = Boolean(
     process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
   );
@@ -31,7 +51,9 @@ export default async function RegisterPage() {
           </p>
         </div>
 
-        <RegisterForm googleEnabled={googleEnabled} />
+        <Suspense fallback={<RegisterContentFallback />}>
+          <RegisterContent />
+        </Suspense>
       </div>
     </main>
   );
