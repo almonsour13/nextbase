@@ -3,8 +3,8 @@ import { notFound } from "next/navigation";
 
 import { ActionForm, Field } from "@/components/shared/action-form";
 import { PageHeader } from "@/components/shared/page-header";
-import { updateRoleAction } from "@/features/admin/actions";
-import { groupByCategory } from "@/features/admin/group-by-category";
+import { updateRoleAction } from "@/features/admin/roles/actions";
+import { groupByCategory } from "@/features/admin/permissions/group-by-category";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 import { prisma } from "@/server/infrastructure/prisma/client";
 

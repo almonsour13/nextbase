@@ -6,7 +6,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Notice } from "@/components/shared/notice";
 import { PageHeader } from "@/components/shared/page-header";
 import { buttonVariants } from "@/components/ui/button";
-import { createRoleAction, deleteRoleAction } from "@/features/admin/actions";
+import { createRoleAction, deleteRoleAction } from "@/features/admin/roles/actions";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 import { prisma } from "@/server/infrastructure/prisma/client";
 

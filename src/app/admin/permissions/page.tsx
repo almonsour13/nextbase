@@ -6,8 +6,8 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { buttonVariants } from "@/components/ui/button";
-import { createPermissionAction, deletePermissionAction } from "@/features/admin/actions";
-import { groupByCategory } from "@/features/admin/group-by-category";
+import { createPermissionAction, deletePermissionAction } from "@/features/admin/permissions/actions";
+import { groupByCategory } from "@/features/admin/permissions/group-by-category";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 import { prisma } from "@/server/infrastructure/prisma/client";
 

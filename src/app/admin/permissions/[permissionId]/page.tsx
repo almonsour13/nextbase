@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { ActionForm, Field } from "@/components/shared/action-form";
 import { PageHeader } from "@/components/shared/page-header";
-import { updatePermissionAction } from "@/features/admin/actions";
+import { updatePermissionAction } from "@/features/admin/permissions/actions";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 import { prisma } from "@/server/infrastructure/prisma/client";
 
