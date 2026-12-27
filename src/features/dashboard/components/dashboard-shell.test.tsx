@@ -5,49 +5,44 @@ import { describe, expect, it, vi } from "vitest";
 
 import { DashboardShell } from "./dashboard-shell";
 
-vi.mock("@/auth", () => ({
-  signOut: vi.fn(),
-}));
+vi.mock("@/features/auth/actions", () => ({ signOutAction: vi.fn() }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/admin/users/abc" }));
+
+const props = {
+  children: <p>Workspace content</p>,
+  area: "dashboard" as const,
+  userName: "Taylor User",
+  userEmail: "taylor@example.com",
+};
 
 describe("DashboardShell", () => {
-  const baseProps = {
-    children: <p>Workspace content</p>,
-    userName: "Taylor User",
-    userEmail: "taylor@example.com",
-    roleNames: ["Workspace member"],
-    permissionCount: 2,
-    canAccessAdministration: false,
-  };
+  it("renders the signed-in account and child content", () => {
+    render(<DashboardShell {...props} />);
 
-  it("renders the workspace identity and child content", () => {
-    render(<DashboardShell {...baseProps} />);
-
-    expect(screen.getAllByText("Nextbase").length).toBeGreaterThan(0);
     expect(screen.getByText("Workspace content")).toBeInTheDocument();
-    expect(screen.getAllByText("Taylor User").length).toBeGreaterThan(0);
-    expect(screen.getByText(/2 effective permissions/)).toBeInTheDocument();
+    expect(screen.getByText("Taylor User")).toBeInTheDocument();
   });
 
-  it("hides administration navigation without management permission", () => {
-    render(<DashboardShell {...baseProps} />);
+  it("keeps the user and admin navigation separate", () => {
+    const { unmount } = render(<DashboardShell {...props} />);
+    for (const link of screen.getAllByRole("link")) expect(link.getAttribute("href")).not.toMatch(/^\/admin/);
+    unmount();
 
-    expect(
-      screen.queryByRole("link", { name: "Administration" }),
-    ).not.toBeInTheDocument();
+    render(<DashboardShell {...props} area="admin" />);
+    for (const link of screen.getAllByRole("link")) expect(link.getAttribute("href")).not.toMatch(/^\/dashboard/);
   });
 
-  it("shows administration navigation when management access is granted", () => {
-    render(
-      <DashboardShell {...baseProps} canAccessAdministration />,
-    );
+  it("marks the current section, including its sub-pages", () => {
+    render(<DashboardShell {...props} area="admin" />);
 
-    expect(
-      screen.getAllByRole("link", { name: "Administration" }).length,
-    ).toBeGreaterThan(0);
+    for (const link of screen.getAllByRole("link", { name: "Users" })) {
+      expect(link).toHaveAttribute("aria-current", "page");
+    }
+    expect(screen.getAllByRole("link", { name: "Dashboard" })[0]).not.toHaveAttribute("aria-current");
   });
 
   it("renders sign-out controls for desktop and mobile layouts", () => {
-    render(<DashboardShell {...baseProps} />);
+    render(<DashboardShell {...props} />);
 
     expect(screen.getAllByRole("button", { name: "Sign out" })).toHaveLength(2);
   });

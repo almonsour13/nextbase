@@ -18,4 +18,4 @@ pnpm test:e2e
 pnpm build
 ```
 
-Use `pnpm db:push` only for disposable local/CI databases. Production and shared environments must use reviewed, committed Prisma migrations through `pnpm db:deploy`.
+CI applies migrations with `pnpm db:deploy`. Use `pnpm db:push` only for disposable local/CI databases. Production and shared environments must use reviewed, committed Prisma migrations through `pnpm db:deploy`.

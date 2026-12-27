@@ -1,6 +1,7 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const baseURL = "http://127.0.0.1:3000";
+// Must match AUTH_URL and APP_URL, or cookies and reset links use another host.
+const baseURL = "http://localhost:3000";
 
 export default defineConfig({
   testDir: "./e2e",
@@ -21,11 +22,13 @@ export default defineConfig({
     },
   ],
   webServer: {
-    command: "pnpm dev --hostname 127.0.0.1",
+    command: "pnpm dev",
     url: baseURL,
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     env: {
+      APP_URL: baseURL,
+      AUTH_URL: baseURL,
       AUTH_SECRET:
         process.env.AUTH_SECRET ??
         "nextbase-playwright-test-secret-change-before-deployment",

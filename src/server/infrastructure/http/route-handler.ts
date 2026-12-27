@@ -1,6 +1,7 @@
 import "server-only";
 
 import { randomUUID } from "node:crypto";
+import { unstable_rethrow } from "next/navigation";
 
 import { handleApiError } from "@/server/infrastructure/http/errors";
 
@@ -24,6 +25,8 @@ export function withApiHandler<TParams extends Record<string, string> = Record<s
     try {
       return await handler(request, context);
     } catch (error) {
+      // Let Next.js handle its own control-flow errors (redirect, notFound).
+      unstable_rethrow(error);
       return handleApiError(error, randomUUID());
     }
   };

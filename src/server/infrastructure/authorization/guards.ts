@@ -1,0 +1,72 @@
+import "server-only";
+
+import { redirect } from "next/navigation";
+import { connection } from "next/server";
+import { cache } from "react";
+
+import { auth } from "@/auth";
+import { AppError } from "@/server/infrastructure/http/errors";
+import { prisma } from "@/server/infrastructure/prisma/client";
+
+/**
+ * The signed-in, active account, read fresh from the database once per request.
+ * All ADMIN / USER checks go through this file.
+ */
+export const getCurrentUser = cache(async () => {
+  // Auth.js uses random values, so wait for a real request first.
+  await connection();
+  const session = await auth();
+  if (!session?.user?.id) return null;
+
+  const user = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      accountRole: true,
+      status: true,
+      createdAt: true,
+      lastLoginAt: true,
+      emailVerified: true,
+    },
+  });
+
+  return user?.status === "ACTIVE" ? user : null;
+});
+
+/** For Server Actions and Route Handlers: throws 401. */
+export async function requireUser() {
+  const user = await getCurrentUser();
+  if (!user) throw new AppError("Sign in to continue.", "UNAUTHENTICATED", 401);
+  return user;
+}
+
+/** For Server Actions and Route Handlers: throws 401 or 403. */
+export async function requireAdmin() {
+  const user = await requireUser();
+  if (user.accountRole !== "ADMIN") {
+    throw new AppError("You do not have permission to perform this action.", "FORBIDDEN", 403);
+  }
+  return user;
+}
+
+/** For pages and layouts: redirects instead of throwing. */
+export async function requireUserPage() {
+  const user = await getCurrentUser();
+  if (!user) redirect("/login");
+  return user;
+}
+
+export async function requireAdminPage() {
+  const user = await requireUserPage();
+  if (user.accountRole !== "ADMIN") redirect("/dashboard");
+  return user;
+}
+
+/** For the /dashboard area, which is for regular users. Admins have their own. */
+export async function requireMemberPage() {
+  const user = await requireUserPage();
+  if (user.accountRole === "ADMIN") redirect("/admin/dashboard");
+  return user;
+}

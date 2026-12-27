@@ -1,7 +1,7 @@
 # Testing foundation
 
 Nextbase uses Vitest for unit and component tests and Playwright for browser-level
-end-to-end smoke tests.
+end-to-end tests.
 
 ## Test layers
 
@@ -49,13 +49,20 @@ The Vitest suite is isolated from PostgreSQL. The test configuration replaces
 Next.js's `server-only` marker with a test-only stub so server-side utility
 modules can be unit tested without changing their production imports.
 
-Playwright starts the Next.js development server on
-`http://127.0.0.1:3000`. The current browser suite covers the public homepage,
-so it does not create users or mutate database records. Playwright supplies
-fallback `AUTH_SECRET` and `DATABASE_URL` values for local smoke testing;
-real credentials should be supplied through the environment when needed.
-The fallback database URL is not a substitute for configuring PostgreSQL
-before testing database-backed workflows.
+Run one file or one test:
+
+```bash
+pnpm test src/features/accounts/service.test.ts
+pnpm test:e2e e2e/homepage.spec.ts
+```
+
+Playwright starts the development server on `http://localhost:3000`. The smoke tests need no data. `e2e/account-management.spec.ts` covers the account flows end to end and **creates and deletes records**, so point it at a disposable database. It is skipped unless these are set:
+
+```bash
+pnpm db:deploy
+# create the administrator with pnpm db:bootstrap-admin, then:
+E2E_ADMIN_EMAIL=owner@example.com E2E_ADMIN_PASSWORD='...' pnpm test:e2e
+```
 
 ## Adding tests
 

@@ -2,7 +2,7 @@ import "server-only";
 
 import { ZodError } from "zod";
 
-import { logger } from "@/server/infrastructure/logging/logger";
+import { describeError, logger } from "@/server/infrastructure/logging/logger";
 import { apiFailure } from "@/server/infrastructure/http/response";
 
 export class AppError extends Error {
@@ -90,14 +90,7 @@ export function handleApiError(error: unknown, requestId?: string) {
     }
   }
 
-  logger.error("Unhandled API error", {
-    requestId,
-    errorName: error instanceof Error ? error.name : "UnknownError",
-    errorCode:
-      typeof error === "object" && error !== null && "code" in error
-        ? String(error.code)
-        : undefined,
-  });
+  logger.error("Unhandled API error", { requestId, ...describeError(error) });
 
   return apiFailure(
     { code: "INTERNAL_SERVER_ERROR", message: "An unexpected error occurred." },

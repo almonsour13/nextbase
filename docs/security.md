@@ -6,12 +6,12 @@ This foundation provides security primitives, not a substitute for a deployment-
 
 - Keep `.env*` files, secrets, signing keys, and provider credentials out of Git.
 - Use HTTPS in production and set a strong, unique `AUTH_SECRET`.
-- Keep Credentials sessions on JWT strategy; review session lifetime and cookie settings before production.
+- Keep Credentials sessions on JWT strategy. Sessions last 7 days and are re-checked against the database (see [Authentication](authentication.md)).
 - Validate all untrusted input with Zod at Route Handler and Server Action boundaries.
 - Authenticate and authorize every protected server action, route handler, and data access path. Navigation visibility is not authorization.
 - Use least-privilege roles and review privileged assignments regularly.
 - Never log passwords, tokens, cookies, authorization headers, or sensitive personal data.
-- Rate-limit public authentication and other abuse-prone endpoints at the edge or through a trusted infrastructure provider.
+- The built-in login and reset limits are per process; also rate-limit public authentication and other abuse-prone endpoints at the edge or through a trusted infrastructure provider.
 - Configure database backups, restore drills, TLS, network restrictions, and credential rotation.
 - Add CSRF/origin protections appropriate to any custom mutation endpoints; do not bypass Auth.js protections.
 - Review dependency updates and run the full CI checks before deployment.

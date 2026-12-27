@@ -10,6 +10,19 @@ datasource db {
   provider = "postgresql"
 }
 
+// Who may use the admin area. This is separate from the optional Role and
+// Permission records below, which are for application-specific permissions.
+enum AccountRole {
+  ADMIN
+  USER
+}
+
+enum AccountStatus {
+  ACTIVE
+  INACTIVE
+  SUSPENDED
+}
+
 enum NotificationStatus {
   PENDING
   SENT
@@ -30,6 +43,11 @@ model User {
   emailVerified DateTime?
   image         String?
   passwordHash  String?
+  accountRole   AccountRole   @default(USER)
+  status        AccountStatus @default(ACTIVE)
+  lastLoginAt   DateTime?
+  // Incremented to sign the account out everywhere (password change, deactivation).
+  sessionVersion Int          @default(0)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
 
@@ -38,6 +56,22 @@ model User {
   roles         UserRole[]
   auditEvents   AuditEvent[]
   notifications Notification[]
+  passwordResetTokens PasswordResetToken[]
+
+  @@index([accountRole, status])
+  @@index([createdAt])
+}
+
+model PasswordResetToken {
+  // SHA-256 of the token. The token itself is never stored.
+  tokenHash String   @id
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 model Role {
@@ -56,6 +90,8 @@ model Permission {
   id          String   @id @default(cuid())
   name        String
   key         String   @unique
+  // The module the permission belongs to, such as "Dashboard". Used for grouping.
+  category    String   @default("General")
   description String?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt

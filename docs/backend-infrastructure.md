@@ -62,6 +62,10 @@ failures. The handler maps Zod validation errors, common Prisma constraint
 errors, authentication failures, and authorization failures to appropriate
 HTTP statuses.
 
+## Server Actions
+
+Form actions use `runAction()` (`src/server/infrastructure/actions/run-action.ts`), which turns validation and application errors into an `ActionState` and logs unexpected ones with a reference. See [Adding features](development.md).
+
 ## Validation
 
 - `validateJson(request, schema)` parses and validates a JSON request body.

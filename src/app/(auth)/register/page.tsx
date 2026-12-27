@@ -1,16 +1,23 @@
+import { connection } from "next/server";
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/auth";
+import { AuthCard } from "@/features/auth/components/auth-card";
 import { RegisterForm } from "@/features/auth/components/register-form";
 
 export const metadata: Metadata = {
-  title: "Create account | Nextbase",
+  title: "Create account",
   description: "Create your Nextbase account.",
 };
 
+// The page checks the current request's session before rendering.
+export const instant = false;
+
 async function RegisterContent() {
+  // Auth.js uses random values, so wait for a real request first.
+  await connection();
   const session = await auth();
 
   if (session?.user) {
@@ -36,25 +43,11 @@ function RegisterContentFallback() {
 }
 
 export default function RegisterPage() {
-  const googleEnabled = Boolean(
-    process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET,
-  );
-
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted/30 px-4 py-12">
-      <div className="w-full max-w-md space-y-8 rounded-xl border bg-card p-6 shadow-sm sm:p-8">
-        <div className="space-y-2 text-center">
-          <p className="text-sm font-semibold tracking-tight">Nextbase</p>
-          <h1 className="text-2xl font-semibold tracking-tight">Create your account</h1>
-          <p className="text-sm text-muted-foreground">
-            Set up an account to get started{googleEnabled ? " with Google or email" : ""}.
-          </p>
-        </div>
-
-        <Suspense fallback={<RegisterContentFallback />}>
-          <RegisterContent />
-        </Suspense>
-      </div>
-    </main>
+    <AuthCard title="Create your account" description="Set up an account to get started.">
+      <Suspense fallback={<RegisterContentFallback />}>
+        <RegisterContent />
+      </Suspense>
+    </AuthCard>
   );
 }

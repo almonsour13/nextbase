@@ -4,20 +4,22 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { PageHeader } from "@/components/shared/page-header";
 import { SectionHeading } from "@/components/shared/section-heading";
 import { StatCard } from "@/components/shared/stat-card";
-import { auth } from "@/auth";
+import { formatDate } from "@/lib/format";
+import { requireMemberPage } from "@/server/infrastructure/authorization/guards";
 import { prisma } from "@/server/infrastructure/prisma/client";
 
+// Rendered per request: the content depends on who is signed in.
+export const instant = false;
+
 export const metadata: Metadata = {
-  title: "Overview | Dashboard",
+  title: "Dashboard",
 };
 
 export default async function DashboardPage() {
-  const session = await auth();
-
-  if (!session?.user?.id) return null;
+  const user = await requireMemberPage();
 
   const account = await prisma.user.findUnique({
-    where: { id: session.user.id },
+    where: { id: user.id },
     select: {
       createdAt: true,
       emailVerified: true,
@@ -50,7 +52,7 @@ export default async function DashboardPage() {
       ),
     ),
   ];
-  const displayName = session.user.name?.trim().split(/\s+/)[0] || "there";
+  const displayName = user.name?.trim().split(/\s+/)[0] || "there";
 
   return (
     <div className="space-y-8">
@@ -74,7 +76,7 @@ export default async function DashboardPage() {
         <StatCard
           label="Email verification"
           value={account.emailVerified ? "Verified" : "Pending"}
-          description={`Member since ${account.createdAt.toLocaleDateString()}`}
+          description={`Member since ${formatDate(account.createdAt)}`}
         />
       </section>
 
@@ -95,15 +97,15 @@ export default async function DashboardPage() {
           <dl className="mt-5 space-y-4">
             <div>
               <dt className="text-xs font-medium text-muted-foreground">Name</dt>
-              <dd className="mt-1 text-sm">{session.user.name || "Not provided"}</dd>
+              <dd className="mt-1 text-sm">{user.name || "Not provided"}</dd>
             </div>
             <div>
               <dt className="text-xs font-medium text-muted-foreground">Email</dt>
-              <dd className="mt-1 break-all text-sm">{session.user.email || "Not provided"}</dd>
+              <dd className="mt-1 break-all text-sm">{user.email || "Not provided"}</dd>
             </div>
             <div>
               <dt className="text-xs font-medium text-muted-foreground">User ID</dt>
-              <dd className="mt-1 break-all font-mono text-xs">{session.user.id}</dd>
+              <dd className="mt-1 break-all font-mono text-xs">{user.id}</dd>
             </div>
           </dl>
         </aside>

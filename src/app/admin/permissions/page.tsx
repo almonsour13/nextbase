@@ -1,8 +1,63 @@
-import { requireAdminPagePermission } from "@/features/admin/authorization";
-import { createPermissionAction,deletePermissionAction } from "@/features/admin/actions";
+import Link from "next/link";
+
+import { ActionForm, Field } from "@/components/shared/action-form";
+import { ConfirmAction } from "@/components/shared/confirm-action";
+import { EmptyState } from "@/components/shared/empty-state";
+import { PageHeader } from "@/components/shared/page-header";
+import { SectionHeading } from "@/components/shared/section-heading";
+import { buttonVariants } from "@/components/ui/button";
+import { createPermissionAction, deletePermissionAction } from "@/features/admin/actions";
+import { groupByCategory } from "@/features/admin/group-by-category";
+import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 import { prisma } from "@/server/infrastructure/prisma/client";
-export const metadata={title:"Permissions | Administration"};
-export default async function AdminPermissionsPage(){
- await requireAdminPagePermission("roles.manage");const permissions=await prisma.permission.findMany({orderBy:{key:"asc"},include:{_count:{select:{roles:true}}}});
- return <section className="space-y-6"><header><p className="text-sm text-muted-foreground">Administration</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">Permissions</h1><p className="mt-2 text-sm text-muted-foreground">Register the capabilities used by your application's authorization checks.</p></header><form action={createPermissionAction} className="grid gap-3 rounded-lg border bg-background p-5 sm:grid-cols-2"><div className="sm:col-span-2"><h2 className="text-sm font-semibold">Create permission</h2><p className="mt-1 text-xs text-muted-foreground">Use resource/action keys such as reports.export.</p></div><label className="space-y-1 text-sm"><span className="font-medium">Name</span><input name="name" required minLength={2} maxLength={80} placeholder="Export reports" className="h-10 w-full rounded-md border bg-background px-3"/></label><label className="space-y-1 text-sm"><span className="font-medium">Key</span><input name="key" required pattern="[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*" maxLength={120} placeholder="reports.export" className="h-10 w-full rounded-md border bg-background px-3"/></label><label className="space-y-1 text-sm sm:col-span-2"><span className="font-medium">Description</span><input name="description" maxLength={240} placeholder="What this permission allows" className="h-10 w-full rounded-md border bg-background px-3"/></label><div className="sm:col-span-2"><button className="h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground">Create permission</button></div></form><div className="overflow-hidden rounded-lg border bg-background"><div className="border-b px-5 py-3 text-sm font-medium">{permissions.length} permissions</div>{permissions.length===0?<p className="p-8 text-center text-sm text-muted-foreground">No permissions registered yet.</p>:<div className="divide-y">{permissions.map(permission=><article key={permission.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"><div><p className="text-sm font-semibold">{permission.name}</p><p className="mt-1 font-mono text-xs text-muted-foreground">{permission.key}</p>{permission.description&&<p className="mt-1 text-sm text-muted-foreground">{permission.description}</p>}<p className="mt-1 text-xs text-muted-foreground">Granted to {permission._count.roles} roles</p></div>{permission.key!=="users.manage"&&permission.key!=="roles.manage"&&<form action={deletePermissionAction}><input type="hidden" name="permissionId" value={permission.id}/><button className="rounded-md border px-3 py-2 text-sm text-destructive hover:bg-destructive/10">Delete</button></form>}</article>)}</div>}</div></section>;
+
+// Rendered per request: the content depends on who is signed in.
+export const instant = false;
+
+export const metadata = { title: "Permissions" };
+
+export default async function AdminPermissionsPage() {
+  await requireAdminPage();
+  const permissions = await prisma.permission.findMany({ include: { _count: { select: { roles: true } } } });
+  const groups = groupByCategory(permissions);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Permissions" description="Capabilities your own features check with requirePermission()." />
+      <ActionForm action={createPermissionAction} submitLabel="Create permission" resetOnSuccess className="grid gap-4 space-y-0 rounded-lg border bg-background p-5 sm:grid-cols-2">
+        <Field label="Name" name="name" required minLength={2} maxLength={80} placeholder="Export reports" />
+        <Field label="Key" name="key" required maxLength={120} placeholder="reports.export" />
+        <Field label="Category" name="category" required minLength={2} maxLength={60} list="permission-categories" placeholder="Dashboard" hint="The module it belongs to. Pick one or type a new one." />
+        <datalist id="permission-categories">
+          {groups.map(([category]) => <option key={category} value={category} />)}
+        </datalist>
+        <Field label="Description" name="description" maxLength={240} className="sm:col-span-2" />
+      </ActionForm>
+      {permissions.length === 0 ? (
+        <EmptyState title="No permissions yet" description="Add one when a feature needs its own access check." />
+      ) : (
+        groups.map(([category, items]) => (
+          <section key={category} aria-label={category} className="space-y-3">
+            <SectionHeading title={category} />
+            <ul className="divide-y rounded-lg border bg-background">
+              {items.map((permission) => (
+                <li key={permission.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+                  <div>
+                    <p className="text-sm font-semibold">{permission.name}</p>
+                    <p className="mt-1 font-mono text-xs text-muted-foreground">{permission.key}</p>
+                    <p className="mt-1 text-xs text-muted-foreground">Granted to roles: {permission._count.roles}</p>
+                  </div>
+                  <div className="flex gap-2">
+                    <Link href={`/admin/permissions/${permission.id}`} className={buttonVariants({ variant: "outline", className: "h-9 px-3" })}>Edit</Link>
+                    <ConfirmAction action={deletePermissionAction} fields={{ permissionId: permission.id }} label="Delete" destructive
+                      title={`Delete ${permission.name}?`} description="It is removed from every role." />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      )}
+    </div>
+  );
 }

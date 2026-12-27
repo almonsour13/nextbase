@@ -1,11 +1,15 @@
 import { PrismaAdapter } from "@auth/prisma-adapter";
-import NextAuth from "next-auth";
+import NextAuth, { CredentialsSignin } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Google from "next-auth/providers/google";
 
+import { authenticateCredentials } from "@/features/auth/authenticate";
+import { getValidSessionVersion, SESSION_MAX_AGE_SECONDS } from "@/features/auth/session";
 import { prisma } from "@/server/infrastructure/prisma/client";
-import { loginSchema } from "@/features/auth/schemas";
-import { verifyPassword } from "@/features/auth/password";
+
+class RateLimitedSignin extends CredentialsSignin {
+  code = "rate_limited";
+}
 
 const googleProvider =
   process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
@@ -22,10 +26,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   session: {
     // Credentials authentication requires JWT sessions.
     strategy: "jwt",
-    maxAge: 60 * 60 * 24 * 30,
+    maxAge: SESSION_MAX_AGE_SECONDS,
   },
   pages: {
     signIn: "/login",
+    error: "/login",
   },
   providers: [
     ...googleProvider,
@@ -35,47 +40,37 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
-        const parsed = loginSchema.safeParse(credentials);
-
-        if (!parsed.success) {
-          return null;
-        }
-
-        const email = parsed.data.email.toLowerCase();
-        const user = await prisma.user.findUnique({
-          where: { email },
-        });
-
-        if (!user?.passwordHash) {
-          return null;
-        }
-
-        const isValid = await verifyPassword(
-          parsed.data.password,
-          user.passwordHash,
-        );
-
-        if (!isValid) {
-          return null;
-        }
-
-        return {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          image: user.image,
-        };
+      async authorize(credentials, request) {
+        const result = await authenticateCredentials(credentials, request.headers);
+        if (result.status === "rate_limited") throw new RateLimitedSignin();
+        return result.status === "ok" ? result.user : null;
       },
     }),
   ],
   callbacks: {
+    // Blocks OAuth sign-in for deactivated and suspended accounts.
+    async signIn({ user }) {
+      if (!user.email) return true;
+      const existing = await prisma.user.findUnique({
+        where: { email: user.email },
+        select: { status: true },
+      });
+      return !existing || existing.status === "ACTIVE";
+    },
+    // Runs on every session read. Returning null signs the request out.
     async jwt({ token, user }) {
-      if (user) {
+      if (user?.id) {
+        const version = await getValidSessionVersion(user.id);
+        if (version === null) return null;
         token.sub = user.id;
+        token.sessionVersion = version;
+        return token;
       }
 
-      return token;
+      if (!token.sub) return null;
+      // Tokens issued before session versions existed count as version 0.
+      const version = await getValidSessionVersion(token.sub, Number(token.sessionVersion ?? 0));
+      return version === null ? null : token;
     },
     async session({ session, token }) {
       if (session.user && token.sub) {
@@ -83,6 +78,12 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
 
       return session;
+    },
+  },
+  events: {
+    async signIn({ user }) {
+      if (!user.id) return;
+      await prisma.user.updateMany({ where: { id: user.id }, data: { lastLoginAt: new Date() } });
     },
   },
 });

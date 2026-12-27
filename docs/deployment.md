@@ -5,9 +5,10 @@
 - Configure production PostgreSQL with TLS, backups, restricted network access, and a dedicated least-privilege database user.
 - Set `DATABASE_URL`, a unique `AUTH_SECRET`, and the correct `AUTH_URL` / `APP_URL`.
 - Replace all development credentials and configure the production domain and HTTPS.
-- Run `pnpm db:deploy` after committing reviewed Prisma migrations.
+- Back up the database, then run `pnpm db:deploy` to apply the committed migrations.
+- Create the first administrator with the [bootstrap command](admin-management.md).
 - Build with `pnpm build` and run the quality checks in CI.
-- Configure a trusted email/provider adapter if email verification or password recovery is required; those workflows are not enabled by the credentials starter.
+- Configure a trusted email/provider adapter if email verification or password recovery is required; self-service recovery stays off until a sender is added (see [Authentication](authentication.md)), and email verification is not implemented.
 - Configure rate limiting, monitoring, error reporting, backups, log retention, and alerting.
 - Implement and test a restore procedure before accepting production data.
 

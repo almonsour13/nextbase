@@ -1,72 +1,47 @@
 # Administration
 
-Nextbase includes a reusable administration area at `/admin`.
+## First administrator
 
-## Access model
+Run from a trusted shell that can reach the database, after `pnpm db:deploy`:
 
-The administration layout checks the current Auth.js session and reads current
-database permissions before rendering navigation. It exposes only sections the
-signed-in user can access:
-
-- `users.manage`: user directory, search, pagination, and role assignments.
-- `roles.manage`: role and permission registry, role editing, and permission grants.
-
-Each Server Action calls a server-only authorization management service. The
-service repeats the permission check; a hidden navigation item is never treated
-as an authorization boundary.
-
-## First administrator setup
-
-Public registration does not grant roles. Provision the first administrator
-only from a trusted local or deployment shell with database access.
-
-1. Start the application database and apply the initial Prisma migrations.
-2. Register the intended operator account through the normal registration flow.
-3. Set the following values in the trusted shell environment. Do not commit
-   these values to source control or expose them in a public browser form.
-
-```powershell
-$env:BOOTSTRAP_ADMIN_EMAIL = "operator@example.com"
-$env:BOOTSTRAP_ADMIN_ROLE_KEY = "platform.owner"
-$env:BOOTSTRAP_ADMIN_ROLE_NAME = "Platform owner"
-$env:BOOTSTRAP_ADMIN_CONFIRM = "I_UNDERSTAND"
+```bash
+BOOTSTRAP_ADMIN_CONFIRM=I_UNDERSTAND \
+BOOTSTRAP_ADMIN_EMAIL=owner@example.com \
+BOOTSTRAP_ADMIN_PASSWORD='choose-a-long-password' \
 pnpm db:bootstrap-admin
 ```
 
-The command also requires the normal `DATABASE_URL`. It fails if the account
-does not already exist. It creates or updates the requested role, ensures the
-two management permissions (`users.manage` and `roles.manage`) exist, grants
-both permissions to the role, and assigns the role to the selected account.
-The operation runs in a database transaction and can be safely repeated for
-the same operator and role key. If that role key is already assigned to any
-other account, the command stops instead of granting those accounts access.
-
-The role key and display name are configurable; Nextbase does not seed a
-hardcoded `ADMIN` role. The two permission keys are the foundation's
-management capabilities used by its administration screens.
-
-Treat the bootstrap command as privileged infrastructure tooling. Anyone who
-can run it with database credentials can provision administrative access.
-Unset the variables after use:
+PowerShell:
 
 ```powershell
-Remove-Item Env:BOOTSTRAP_ADMIN_EMAIL
-Remove-Item Env:BOOTSTRAP_ADMIN_ROLE_KEY
-Remove-Item Env:BOOTSTRAP_ADMIN_ROLE_NAME
-Remove-Item Env:BOOTSTRAP_ADMIN_CONFIRM
+$env:BOOTSTRAP_ADMIN_CONFIRM="I_UNDERSTAND"
+$env:BOOTSTRAP_ADMIN_EMAIL="owner@example.com"
+$env:BOOTSTRAP_ADMIN_PASSWORD="choose-a-long-password"
+pnpm db:bootstrap-admin
+Remove-Item Env:BOOTSTRAP_ADMIN_*
 ```
 
-## Management safeguards
+An existing account with that email is promoted; its password changes only if you supply one. `BOOTSTRAP_ADMIN_NAME` is optional. The command refuses to run while another active administrator exists, so it also serves as lockout recovery. Do not keep these values in `.env`.
 
-- Management permissions cannot be deleted from the permission registry.
-- A role carrying either core management permission cannot be deleted until
-  those permissions have been removed.
-- Removing an assignment or revoking a management permission is rejected when
-  it would leave no other account with that management capability.
-- Deleting a regular role removes its join records but does not delete users.
-- Permission and role keys should be treated as stable identifiers after
-  application code begins checking them.
+## Pages
 
-These safeguards reduce accidental lockout. They do not replace operational
-controls such as database backups, restricted production access, and a
-documented recovery process.
+| Page | Purpose |
+| --- | --- |
+| `/admin/dashboard` | Account totals and newest accounts (`/admin` redirects here) |
+| `/admin/users` | Search, filter, create and edit users |
+| `/admin/admins` | The same for administrators |
+| `/admin/account` | Your own name and password |
+| `/admin/roles`, `/admin/permissions` | Optional [application permissions](authorization.md) |
+
+## Account status
+
+`ACTIVE` can sign in. `INACTIVE` (switched off) and `SUSPENDED` (blocked) cannot, and existing sessions end. They behave the same; the label records why.
+
+## Safeguards
+
+- Administrators cannot change their own status or type, or delete themselves. The change transaction re-checks the actor, so two administrators cannot disable each other at once.
+- An administrator must be demoted before deletion.
+- Deleting a user permanently removes their linked accounts, role assignments and notifications. Audit events remain, without the actor reference. Deactivate instead if you need to keep the record.
+- Account changes are written to `AuditEvent`.
+
+The rules live in `src/features/accounts/service.ts`.

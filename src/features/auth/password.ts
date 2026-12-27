@@ -1,4 +1,4 @@
-import "server-only";
+// No "server-only" marker: prisma/bootstrap-admin.ts imports this outside Next.js.
 
 import { randomBytes, scrypt, timingSafeEqual } from "node:crypto";
 

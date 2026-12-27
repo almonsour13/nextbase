@@ -32,6 +32,9 @@ jobs:
       AUTH_URL: http://localhost:3000
       APP_URL: http://localhost:3000
       NEXT_PUBLIC_APP_URL: http://localhost:3000
+      # Disposable credentials for the throwaway CI database only.
+      E2E_ADMIN_EMAIL: ci-admin@example.test
+      E2E_ADMIN_PASSWORD: ci-only-admin-password
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -54,8 +57,14 @@ jobs:
         run: pnpm lint
       - name: Unit and component tests
         run: pnpm test
-      - name: Prepare disposable CI database
-        run: pnpm db:push
+      - name: Apply migrations to the disposable CI database
+        run: pnpm db:deploy
+      - name: Create the CI administrator
+        run: pnpm db:bootstrap-admin
+        env:
+          BOOTSTRAP_ADMIN_CONFIRM: I_UNDERSTAND
+          BOOTSTRAP_ADMIN_EMAIL: ${{ env.E2E_ADMIN_EMAIL }}
+          BOOTSTRAP_ADMIN_PASSWORD: ${{ env.E2E_ADMIN_PASSWORD }}
       - name: Build
         run: pnpm build
       - name: Install Playwright browser

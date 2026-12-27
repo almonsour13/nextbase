@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import Link from "next/link";
 
 import { auth } from "@/auth";
@@ -6,6 +7,8 @@ import { auth } from "@/auth";
 export const instant = false;
 
 export default async function Home() {
+  // Auth.js uses random values, so wait for a real request first.
+  await connection();
   const session = await auth();
 
   return (

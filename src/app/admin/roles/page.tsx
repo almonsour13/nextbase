@@ -1,9 +1,56 @@
 import Link from "next/link";
-import { requireAdminPagePermission } from "@/features/admin/authorization";
-import { createRoleAction,deleteRoleAction } from "@/features/admin/actions";
+
+import { ActionForm, Field } from "@/components/shared/action-form";
+import { ConfirmAction } from "@/components/shared/confirm-action";
+import { EmptyState } from "@/components/shared/empty-state";
+import { Notice } from "@/components/shared/notice";
+import { PageHeader } from "@/components/shared/page-header";
+import { buttonVariants } from "@/components/ui/button";
+import { createRoleAction, deleteRoleAction } from "@/features/admin/actions";
+import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 import { prisma } from "@/server/infrastructure/prisma/client";
-export const metadata={title:"Roles | Administration"};
-export default async function AdminRolesPage(){
- await requireAdminPagePermission("roles.manage");const roles=await prisma.role.findMany({orderBy:{name:"asc"},include:{_count:{select:{users:true,permissions:true}}}});
- return <section className="space-y-6"><header><p className="text-sm text-muted-foreground">Administration</p><h1 className="mt-1 text-2xl font-semibold tracking-tight">Roles</h1><p className="mt-2 text-sm text-muted-foreground">Create reusable roles and configure the permissions they grant.</p></header><form action={createRoleAction} className="grid gap-3 rounded-lg border bg-background p-5 sm:grid-cols-2"><div className="sm:col-span-2"><h2 className="text-sm font-semibold">Create role</h2><p className="mt-1 text-xs text-muted-foreground">Use a stable key such as project.editor.</p></div><label className="space-y-1 text-sm"><span className="font-medium">Name</span><input name="name" required minLength={2} maxLength={80} placeholder="Project editor" className="h-10 w-full rounded-md border bg-background px-3"/></label><label className="space-y-1 text-sm"><span className="font-medium">Key</span><input name="key" required pattern="[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*" maxLength={120} placeholder="project.editor" className="h-10 w-full rounded-md border bg-background px-3"/></label><label className="space-y-1 text-sm sm:col-span-2"><span className="font-medium">Description</span><input name="description" maxLength={240} placeholder="What this role is for" className="h-10 w-full rounded-md border bg-background px-3"/></label><div className="sm:col-span-2"><button className="h-9 rounded-md bg-primary px-4 text-sm font-medium text-primary-foreground">Create role</button></div></form><div className="overflow-hidden rounded-lg border bg-background"><div className="border-b px-5 py-3 text-sm font-medium">{roles.length} {roles.length===1?"role":"roles"}</div>{roles.length===0?<p className="p-8 text-center text-sm text-muted-foreground">No roles created yet.</p>:<div className="divide-y">{roles.map(role=><article key={role.id} className="flex flex-wrap items-center justify-between gap-4 p-5"><div className="min-w-0"><Link href={`/admin/roles/${role.id}`} className="text-sm font-semibold hover:underline">{role.name}</Link><p className="mt-1 font-mono text-xs text-muted-foreground">{role.key}</p>{role.description&&<p className="mt-1 text-sm text-muted-foreground">{role.description}</p>}<p className="mt-2 text-xs text-muted-foreground">{role._count.users} users · {role._count.permissions} permissions</p></div><div className="flex items-center gap-2"><Link href={`/admin/roles/${role.id}`} className="rounded-md border px-3 py-2 text-sm hover:bg-muted">Manage</Link><form action={deleteRoleAction}><input type="hidden" name="roleId" value={role.id}/><button className="rounded-md border px-3 py-2 text-sm text-destructive hover:bg-destructive/10">Delete</button></form></div></article>)}</div>}</div></section>;
+
+// Rendered per request: the content depends on who is signed in.
+export const instant = false;
+
+export const metadata = { title: "Roles" };
+
+export default async function AdminRolesPage({ searchParams }: PageProps<"/admin/roles">) {
+  await requireAdminPage();
+  const [{ notice }, roles] = await Promise.all([
+    searchParams,
+    prisma.role.findMany({ orderBy: { name: "asc" }, include: { _count: { select: { users: true, permissions: true } } } }),
+  ]);
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Roles" description="Optional groups of permissions for your own features. Administrator access is set on each account." />
+      <Notice value={notice} />
+      <ActionForm action={createRoleAction} submitLabel="Create role" resetOnSuccess className="grid gap-4 space-y-0 rounded-lg border bg-background p-5 sm:grid-cols-2">
+        <Field label="Name" name="name" required minLength={2} maxLength={80} placeholder="Project editor" />
+        <Field label="Key" name="key" required maxLength={120} placeholder="project.editor" />
+        <Field label="Description" name="description" maxLength={240} className="sm:col-span-2" />
+      </ActionForm>
+      {roles.length === 0 ? (
+        <EmptyState title="No roles yet" description="Create one when a feature needs finer access than administrator or user." />
+      ) : (
+        <ul className="divide-y rounded-lg border bg-background">
+          {roles.map((role) => (
+            <li key={role.id} className="flex flex-wrap items-center justify-between gap-4 p-5">
+              <div className="min-w-0">
+                <Link href={`/admin/roles/${role.id}`} className="text-sm font-semibold underline-offset-4 hover:underline">{role.name}</Link>
+                <p className="mt-1 font-mono text-xs text-muted-foreground">{role.key}</p>
+                <p className="mt-1 text-xs text-muted-foreground">Users: {role._count.users}. Permissions: {role._count.permissions}.</p>
+              </div>
+              <div className="flex gap-2">
+              <Link href={`/admin/roles/${role.id}`} className={buttonVariants({ variant: "outline", className: "h-9 px-3" })}>Edit</Link>
+              <ConfirmAction action={deleteRoleAction} fields={{ roleId: role.id }} label="Delete" destructive
+                title={`Delete ${role.name}?`} description="Everyone assigned to this role loses its permissions." />
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
 }

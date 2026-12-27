@@ -1,0 +1,33 @@
+# Authentication and sessions
+
+Auth.js with email/password and optional Google sign-in (see [Google OAuth](google-oauth.md)).
+
+| Concern | Where |
+| --- | --- |
+| Auth.js setup and callbacks | `src/auth.ts` |
+| Password check and login rate limit | `src/features/auth/authenticate.ts` |
+| Session validation | `src/features/auth/session.ts` |
+| Register, login, password actions | `src/features/auth/actions.ts` |
+| Reset tokens | `src/features/auth/password-reset.ts` |
+
+## Sessions
+
+Sessions are encrypted JWT cookies (HttpOnly, SameSite=Lax, Secure on HTTPS; Auth.js defaults) lasting 7 days. Every session read checks the database, so a session ends when the account is deleted, deactivated or suspended, or its `sessionVersion` changes (password change or reset, deactivation, suspension).
+
+Signing out clears the cookie in that browser only. It does not revoke a copy of the token; changing the password does.
+
+## Password recovery
+
+Reset links are single-use, last one hour, and only their SHA-256 hash is stored.
+
+- An administrator can create a link on any account's page and share it securely.
+- Self-service (`/forgot-password`) needs a delivery function. In `pnpm dev` the link is printed to the terminal. **In production it is off** until `getResetLinkSender()` in `src/features/auth/reset-sender.ts` returns a function that emails the link.
+
+## Rate limits
+
+Login, registration, password change and reset are limited **in process memory**. Each server instance counts separately and restarts clear the counts. Use a shared store or edge limiting for multi-instance or serverless deployments. Client IPs come from `X-Forwarded-For`, so run behind a proxy that overwrites it.
+
+## Limits to know about
+
+- Registration says when an email is already registered.
+- There is no email verification, multi-factor authentication or account self-deletion.

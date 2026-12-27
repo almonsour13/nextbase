@@ -11,6 +11,6 @@ Before marking a snapshot as a reusable template:
 7. Create a tagged release only after CI is green and a human has reviewed the security and migration changes.
 8. Enable GitHub Template Repository in repository settings after the release candidate is accepted.
 
-A template consumer should create a new repository from the template, replace the application name/metadata, configure secrets and database, generate and apply migrations, provision the first administrator, and add domain-specific modules in their own feature folders.
+A template consumer should create a new repository from the template, replace the application name/metadata, configure secrets and database, apply migrations, provision the first administrator, and add domain-specific modules in their own feature folders.
 
 Do not promise that optional adapters are ready for production until a concrete provider implementation and its integration tests have been added.

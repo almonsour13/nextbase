@@ -1,64 +1,23 @@
-# Authorization (RBAC)
+# Authorization
 
-Nextbase provides a domain-neutral role-based access control model. It does not
-create application-specific roles or permissions automatically.
+There are two layers. Most applications only need the first.
 
-## Data model
+## 1. Account type: `ADMIN` or `USER`
 
-- `Role`: a reusable named role with a unique machine-readable `key`.
-- `Permission`: a uniquely keyed capability, independent of any role.
-- `UserRole`: assigns one or more roles to a user.
-- `RolePermission`: grants permissions to a role.
+`User.accountRole` decides who can use `/admin` and administrative operations. All checks are in `src/server/infrastructure/authorization/guards.ts`:
 
-The composite keys prevent duplicate assignments. Deleting a role or permission
-cascades only its join records; it does not delete users or other roles.
+| Guard | Use in | On failure |
+| --- | --- | --- |
+| `requireUserPage()` | pages, layouts | redirect to `/login` |
+| `requireAdminPage()` | admin pages, layouts | redirect to `/login` or `/dashboard` |
+| `requireMemberPage()` | `/dashboard` pages, layout | redirect to `/login` or `/admin/dashboard` |
+| `requireUser()` | Server Actions, Route Handlers | 401 |
+| `requireAdmin()` | Server Actions, Route Handlers | 401 or 403 |
 
-## Permission keys
+The account type and status are read from the database on each request, so changes apply immediately. Hiding a link is never the security boundary: call a guard in every page and operation.
 
-Use stable, resource/action keys in the consuming application, for example
-`projects.read`, `projects.create`, or `users.manage`. These are examples,
-not permissions seeded by Nextbase. Keep keys lowercase and consistent.
+## 2. Optional application roles and permissions
 
-A user receives the union of permissions granted by all assigned roles.
-There is no implicit administrator, wildcard permission, or default role.
+`Role`, `Permission` and their join tables give finer access to **your own features**, for example `reports.export`. Manage them under `/admin/roles` and `/admin/permissions`. A role's name, description and permissions are edited on one screen. Each permission has a `category` (its module, such as Dashboard) used for grouping; you can change its name, category and description, but not its key. Creating a permission only registers it: it has an effect once your code checks it. Check permissions with `requirePermission("reports.export")` from `authorization/permissions.ts`. They never grant administrator access, and `ADMIN` does not implicitly hold them.
 
-## Server-side checks
-
-Use `hasPermission(userId, permissionKey)` for a boolean check,
-`getUserPermissions(userId)` to inspect effective permissions, and
-`requirePermission(permissionKey)` at the beginning of protected Server
-Actions and Route Handlers.
-
-`requirePermission` reads the signed-in user from Auth.js and checks current
-database assignments. It throws:
-
-- `AuthenticationRequiredError` when no authenticated user exists.
-- `PermissionDeniedError` when the user lacks the requested permission.
-
-Translate these into HTTP 401 and 403 responses in Route Handlers. For page
-requests, redirect unauthenticated users to login and render an access-denied
-state for authenticated users without permission. Never rely on hidden links,
-client-side checks, or middleware alone as the authorization boundary.
-
-## Guarded management services
-
-`src/server/infrastructure/authorization/management.ts` provides server-only
-services to create roles and permissions, grant/revoke role permissions, and
-assign/remove user roles. These functions enforce `roles.manage` or
-`users.manage` themselves; callers must not bypass them with direct client
-database access.
-
-The functions accept identifiers rather than trusting client-supplied role
-objects. Validate any surrounding form or API input at its boundary as well.
-
-## Provisioning
-
-The foundation intentionally does not grant a privileged role during public
-registration. Before enabling protected administrative workflows, provision
-the initial role, permissions, and trusted operator assignment through a
-controlled setup/seed process. Do not expose an unauthenticated role-assignment
-endpoint. Add application-specific roles and permission keys in the consuming
-project rather than hardcoding them in this foundation.
-
-The administration UI and trusted bootstrap command are documented in
-[Administration](admin-management.md).
+`users.manage` and `roles.manage` used to control the admin area and no longer do. The `account_access` migration made everyone who held either one an `ADMIN`.

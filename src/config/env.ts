@@ -2,17 +2,34 @@ import "server-only";
 
 import { z } from "zod";
 
-const serverEnvSchema = z.object({
-  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
-  DATABASE_URL: z.string().url(),
-  AUTH_SECRET: z.string().min(32),
-  AUTH_URL: z.string().url().optional(),
-  GOOGLE_CLIENT_ID: z.string().optional(),
-  GOOGLE_CLIENT_SECRET: z.string().optional(),
-  APP_NAME: z.string().trim().min(1).default("Nextbase"),
-  APP_URL: z.string().url().default("http://localhost:3000"),
-  APP_TIMEZONE: z.string().trim().min(1).default("UTC"),
-});
+// An empty value in .env means "not set".
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((value) => (value === "" ? undefined : value), schema);
+
+const timeZone = z.string().refine((value) => {
+  try {
+    new Intl.DateTimeFormat("en-US", { timeZone: value });
+    return true;
+  } catch {
+    return false;
+  }
+}, "Must be an IANA time zone such as UTC or Asia/Manila");
+
+const serverEnvSchema = z
+  .object({
+    NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+    DATABASE_URL: z.url("Set a PostgreSQL connection URL"),
+    AUTH_SECRET: z.string("Set a random secret").min(32, "Use at least 32 characters"),
+    AUTH_URL: optional(z.url().optional()),
+    GOOGLE_CLIENT_ID: optional(z.string().optional()),
+    GOOGLE_CLIENT_SECRET: optional(z.string().optional()),
+    APP_URL: optional(z.url().default("http://localhost:3000")),
+    APP_TIMEZONE: optional(timeZone.default("UTC")),
+  })
+  .refine((env) => Boolean(env.GOOGLE_CLIENT_ID) === Boolean(env.GOOGLE_CLIENT_SECRET), {
+    message: "GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be set together",
+    path: ["GOOGLE_CLIENT_ID"],
+  });
 
 let cached: z.infer<typeof serverEnvSchema> | undefined;
 
@@ -26,9 +43,6 @@ export function getServerEnv() {
       throw new Error(`Invalid server environment: ${details}`);
     }
     cached = parsed.data;
-  }
-  if (Boolean(cached.GOOGLE_CLIENT_ID) !== Boolean(cached.GOOGLE_CLIENT_SECRET)) {
-    throw new Error("GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET must be configured together.");
   }
   return cached;
 }

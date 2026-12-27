@@ -30,6 +30,7 @@ For schema changes, review the generated migration and test it against a clean d
 - Enforce authorization in the server operation, not only in navigation or page rendering.
 - Prefer small, typed provider contracts over hard-coding a vendor into the foundation.
 - Add tests for behavior and security boundaries.
+- Follow the patterns in [Adding features](docs/development.md).
 - Record sensitive administrative changes through the audit service without storing secrets in metadata.
 - Document environment variables and provider setup when adding infrastructure.
 
