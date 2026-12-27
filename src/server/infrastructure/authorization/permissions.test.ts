@@ -1,0 +1,115 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { auth } from "@/auth";
+import { prisma } from "@/server/infrastructure/prisma/client";
+
+import {
+  AuthenticationRequiredError,
+  PermissionDeniedError,
+  getUserPermissions,
+  hasPermission,
+  requirePermission,
+} from "./permissions";
+
+vi.mock("@/auth", () => ({
+  auth: vi.fn(),
+}));
+
+vi.mock("@/server/infrastructure/prisma/client", () => ({
+  prisma: {
+    userRole: {
+      findFirst: vi.fn(),
+      findMany: vi.fn(),
+    },
+  },
+}));
+
+describe("permission helpers", () => {
+  beforeEach(() => {
+    vi.mocked(auth).mockReset();
+    vi.mocked(prisma.userRole.findFirst).mockReset();
+    vi.mocked(prisma.userRole.findMany).mockReset();
+  });
+
+  it("checks a permission through the user's role assignments", async () => {
+    vi.mocked(prisma.userRole.findFirst).mockResolvedValue({
+      userId: "user-1",
+    } as never);
+
+    await expect(hasPermission("user-1", "projects.read")).resolves.toBe(true);
+    expect(prisma.userRole.findFirst).toHaveBeenCalledWith({
+      where: {
+        userId: "user-1",
+        role: {
+          permissions: {
+            some: {
+              permission: { key: "projects.read" },
+            },
+          },
+        },
+      },
+      select: { userId: true },
+    });
+  });
+
+  it("returns false when no matching assignment exists", async () => {
+    vi.mocked(prisma.userRole.findFirst).mockResolvedValue(null);
+
+    await expect(hasPermission("user-1", "projects.read")).resolves.toBe(false);
+  });
+
+  it("returns unique effective permission keys across roles", async () => {
+    vi.mocked(prisma.userRole.findMany).mockResolvedValue([
+      {
+        role: {
+          permissions: [
+            { permission: { key: "projects.read" } },
+            { permission: { key: "projects.write" } },
+          ],
+        },
+      },
+      {
+        role: {
+          permissions: [{ permission: { key: "projects.read" } }],
+        },
+      },
+    ] as never);
+
+    await expect(getUserPermissions("user-1")).resolves.toEqual([
+      "projects.read",
+      "projects.write",
+    ]);
+  });
+
+  it("requires an authenticated session", async () => {
+    vi.mocked(auth).mockResolvedValue(null as never);
+
+    await expect(requirePermission("projects.read")).rejects.toBeInstanceOf(
+      AuthenticationRequiredError,
+    );
+  });
+
+  it("rejects authenticated users without the requested permission", async () => {
+    vi.mocked(auth).mockResolvedValue({
+      user: { id: "user-1" },
+    } as never);
+    vi.mocked(prisma.userRole.findFirst).mockResolvedValue(null);
+
+    await expect(requirePermission("projects.read")).rejects.toBeInstanceOf(
+      PermissionDeniedError,
+    );
+  });
+
+  it("returns the authenticated user ID when permission is granted", async () => {
+    vi.mocked(auth).mockResolvedValue({
+      user: { id: "user-1" },
+    } as never);
+    vi.mocked(prisma.userRole.findFirst).mockResolvedValue({
+      userId: "user-1",
+    } as never);
+
+    await expect(requirePermission("projects.read")).resolves.toEqual({
+      userId: "user-1",
+    });
+  });
+});
