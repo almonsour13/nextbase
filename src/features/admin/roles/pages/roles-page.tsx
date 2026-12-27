@@ -1,13 +1,15 @@
-import Link from "next/link";
 
+import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
+
+import { roleKeys } from "@/features/admin/roles/api/roles-queries";
+import { RoleList } from "@/features/admin/roles/components/role-list";
+import { getQueryClient } from "@/shared/lib/query-client";
+import { serialize } from "@/shared/lib/serialize";
 import { Field } from "@/shared/components/action-form";
-import { EmptyState } from "@/shared/components/empty-state";
 import { Notice } from "@/shared/components/notice";
 import { PageHeader } from "@/shared/components/page-header";
-import { buttonVariants } from "@/shared/components/ui/button";
 import {
     CreateRoleForm,
-    DeleteRoleButton,
 } from "@/features/admin/roles/components/role-actions";
 import { listRoles } from "@/features/admin/roles/server/role.service";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
@@ -19,7 +21,14 @@ export const metadata = { title: "Roles" };
 
 export async function RolesPage({ searchParams }: PageProps<"/admin/roles">) {
     await requireAdminPage();
-    const [{ notice }, roles] = await Promise.all([searchParams, listRoles()]);
+    const queryClient = getQueryClient();
+    const [{ notice }] = await Promise.all([
+        searchParams,
+        queryClient.prefetchQuery({
+            queryKey: roleKeys.list(),
+            queryFn: async () => serialize(await listRoles()),
+        }),
+    ]);
 
     return (
         <div className="space-y-6">
@@ -55,52 +64,9 @@ export async function RolesPage({ searchParams }: PageProps<"/admin/roles">) {
                     className="sm:col-span-2"
                 />
             </CreateRoleForm>
-            {roles.length === 0 ? (
-                <EmptyState
-                    title="No roles yet"
-                    description="Create one when a feature needs finer access than administrator or user."
-                />
-            ) : (
-                <ul className="divide-y rounded-lg border bg-background">
-                    {roles.map((role) => (
-                        <li
-                            key={role.id}
-                            className="flex flex-wrap items-center justify-between gap-4 p-5"
-                        >
-                            <div className="min-w-0">
-                                <Link
-                                    href={`/admin/roles/${role.id}`}
-                                    className="text-sm font-semibold underline-offset-4 hover:underline"
-                                >
-                                    {role.name}
-                                </Link>
-                                <p className="mt-1 font-mono text-xs text-muted-foreground">
-                                    {role.key}
-                                </p>
-                                <p className="mt-1 text-xs text-muted-foreground">
-                                    Users: {role._count.users}. Permissions:{" "}
-                                    {role._count.permissions}.
-                                </p>
-                            </div>
-                            <div className="flex gap-2">
-                                <Link
-                                    href={`/admin/roles/${role.id}`}
-                                    className={buttonVariants({
-                                        variant: "outline",
-                                        className: "h-9 px-3",
-                                    })}
-                                >
-                                    Edit
-                                </Link>
-                                <DeleteRoleButton
-                                    roleId={role.id}
-                                    name={role.name}
-                                />
-                            </div>
-                        </li>
-                    ))}
-                </ul>
-            )}
+            <HydrationBoundary state={dehydrate(queryClient)}>
+                <RoleList />
+            </HydrationBoundary>
         </div>
     );
 }

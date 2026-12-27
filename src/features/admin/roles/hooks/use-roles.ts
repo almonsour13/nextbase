@@ -1,14 +1,24 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
 import { rolesApi } from "@/features/admin/roles/api/roles.api";
+import { invalidateRoles } from "@/features/admin/roles/api/roles-queries";
 import { toFormResult } from "@/shared/lib/api-client";
 import { formString } from "@/shared/lib/form-data";
 
 export function useRoleActions() {
     const router = useRouter();
-    const done = (message: string) => {
+    const queryClient = useQueryClient();
+    // Role and permission lists show counts of each other.
+    const invalidate = () =>
+        Promise.all([
+            invalidateRoles(queryClient),
+            queryClient.invalidateQueries({ queryKey: ["permissions"] }),
+        ]);
+    const done = async (message: string) => {
+        await invalidate();
         router.refresh();
         return { ok: true, message };
     };
@@ -35,6 +45,7 @@ export function useRoleActions() {
         remove: (id: string) =>
             toFormResult(async () => {
                 await rolesApi.remove(id);
+                await invalidate();
                 router.push("/admin/roles?notice=deleted");
                 router.refresh();
             }),

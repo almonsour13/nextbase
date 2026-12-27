@@ -38,7 +38,7 @@ Role replacement body: `{ "name": "...", "description": "...", "permissionIds": 
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| GET | `/api/v1/admin/permissions` | List permissions |
+| GET | `/api/v1/admin/permissions` | List permissions with their role counts, ordered by category and name |
 | POST | `/api/v1/admin/permissions` | Create a permission |
 | GET | `/api/v1/admin/permissions/:permissionId` | Read a permission |
 | PUT | `/api/v1/admin/permissions/:permissionId` | Update permission details |

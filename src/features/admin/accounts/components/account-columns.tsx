@@ -3,10 +3,12 @@ import Link from "next/link";
 import type { Column } from "@/shared/components/data-table";
 import { StatusBadge } from "@/shared/components/status-badge";
 import { accountPath } from "@/features/admin/accounts/account-paths";
-import type { Account } from "@/features/admin/accounts/types/account.types";
+import type { AccountListItem } from "@/features/admin/accounts/types/account.types";
 import { formatDate } from "@/shared/lib/format";
 
-export const accountColumns: Column<Account>[] = [
+export const getAccountColumns = (
+    timeZone?: string,
+): Column<AccountListItem>[] => [
     {
         header: "Name",
         cell: (account) => (
@@ -23,9 +25,11 @@ export const accountColumns: Column<Account>[] = [
         header: "Status",
         cell: (account) => <StatusBadge status={account.status} />,
     },
-    { header: "Registered", cell: (account) => formatDate(account.createdAt) },
+    { header: "Registered", cell: (account) => formatDate(account.createdAt, timeZone) },
     {
         header: "Last sign-in",
-        cell: (account) => formatDate(account.lastLoginAt),
+        cell: (account) => formatDate(account.lastLoginAt, timeZone),
     },
 ];
+
+export const accountColumns = getAccountColumns();

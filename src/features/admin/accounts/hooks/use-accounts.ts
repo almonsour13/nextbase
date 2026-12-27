@@ -1,7 +1,9 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
+import { invalidateAccounts } from "@/features/admin/accounts/api/account-queries";
 import { accountPath } from "@/features/admin/accounts/account-paths";
 import { accountsApi } from "@/features/admin/accounts/api/accounts.api";
 import type {
@@ -12,7 +14,9 @@ import { toFormResult } from "@/shared/lib/api-client";
 
 export function useAccountActions() {
     const router = useRouter();
-    const done = (message: string) => {
+    const queryClient = useQueryClient();
+    const done = async (message: string) => {
+        await invalidateAccounts(queryClient);
         router.refresh();
         return { ok: true, message };
     };
@@ -27,6 +31,7 @@ export function useAccountActions() {
                 const account = await accountsApi.create(
                     Object.fromEntries(data),
                 );
+                await invalidateAccounts(queryClient);
                 goTo(`${accountPath(account)}?notice=created`);
             }),
         update: (id: string, data: FormData) =>
@@ -42,11 +47,15 @@ export function useAccountActions() {
         setRole: (id: string, accountRole: AccountRole) =>
             toFormResult(async () => {
                 await accountsApi.setRole(id, accountRole);
+                await invalidateAccounts(queryClient);
                 goTo(`${accountPath({ id, accountRole })}?notice=role`);
             }),
         remove: (id: string) =>
             toFormResult(async () => {
                 await accountsApi.remove(id);
+                // Deleting also changes the user counts shown for roles.
+                await queryClient.invalidateQueries({ queryKey: ["roles"] });
+                await invalidateAccounts(queryClient);
                 goTo("/admin/users?notice=deleted");
             }),
         createResetLink: (id: string) =>

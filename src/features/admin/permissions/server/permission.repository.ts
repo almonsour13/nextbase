@@ -5,6 +5,7 @@ import { prisma } from "@/server/infrastructure/prisma/client";
 
 export const findPermissionsWithRoleCount = () =>
     prisma.permission.findMany({
+        orderBy: [{ category: "asc" }, { name: "asc" }],
         include: { _count: { select: { roles: true } } },
     });
 

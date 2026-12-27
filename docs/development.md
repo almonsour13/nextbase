@@ -23,7 +23,7 @@ export const POST = withAdminHandler(async (request) =>
 ```
 
 4. `api/`: a method that calls `apiRequest("POST", "/api/v1/things", input)`.
-5. `hooks/`: wrap it in `toFormResult`, then `router.refresh()`.
+5. `hooks/`: wrap it in `toFormResult`, invalidate the affected queries, then `router.refresh()`.
 6. `components/`: pass the hook to `<ActionForm>` or `<ConfirmAction>`. Field errors appear beside the `Field` with the same `name` as the schema key.
 
 ## A user field or database model

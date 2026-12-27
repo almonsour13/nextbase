@@ -14,25 +14,12 @@ export class ApiError extends Error {
     }
 }
 
-/** The single HTTP client used by feature API modules. Resolves to `data`. */
-export async function apiRequest<T = null>(
-    method: "POST" | "PUT" | "PATCH" | "DELETE",
-    path: string,
-    body?: unknown,
-): Promise<T> {
-    const response = await fetch(path, {
-        method,
-        ...(body === undefined
-            ? {}
-            : {
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify(body),
-              }),
-    });
+async function send<T>(path: string, init: RequestInit) {
+    const response = await fetch(path, init);
     const payload = (await response.json().catch(() => null)) as
         ApiSuccess<T> | ApiFailure | null;
 
-    if (payload?.success) return payload.data;
+    if (payload?.success) return payload;
 
     throw new ApiError(
         payload?.error.message ?? "Something went wrong. Try again.",
@@ -41,6 +28,42 @@ export async function apiRequest<T = null>(
         payload?.error.details,
         payload?.requestId,
     );
+}
+
+/** Reads for queries. Keeps `meta`, which carries pagination totals. */
+export async function apiGet<T>(path: string, signal?: AbortSignal) {
+    const { data, meta } = await send<T>(path, { method: "GET", signal });
+    return { data, meta };
+}
+
+/** Writes for feature API modules. Resolves to `data`. */
+export async function apiRequest<T = null>(
+    method: "POST" | "PUT" | "PATCH" | "DELETE",
+    path: string,
+    body?: unknown,
+): Promise<T> {
+    const { data } = await send<T>(path, {
+        method,
+        ...(body === undefined
+            ? {}
+            : {
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(body),
+              }),
+    });
+    return data;
+}
+
+/** An expired session goes to sign-in with a full load, which drops all caches. */
+export function redirectIfSignedOut(error: unknown) {
+    if (
+        error instanceof ApiError &&
+        error.code === "UNAUTHENTICATED" &&
+        typeof window !== "undefined"
+    )
+        // A full load on purpose: it discards cached data.
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign("/login");
 }
 
 function toActionState(error: unknown): ActionState {
@@ -77,6 +100,7 @@ export async function toFormResult(
     try {
         return await request();
     } catch (error) {
+        redirectIfSignedOut(error);
         return toActionState(error);
     }
 }

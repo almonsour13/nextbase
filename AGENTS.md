@@ -17,10 +17,11 @@ This repository is the Nextbase foundation for the Court Scheduling & Management
 - Auth.js / next-auth
 - Prisma 7 with PostgreSQL
 - Zod 4
+- TanStack Query 5
 - Lucide React and Sonner
 - Vitest and Playwright
 
-Use the versions and APIs installed in this repository. Do not assume TanStack Query, Axios, React Hook Form, Zustand, or Recharts are installed; do not introduce them without approval.
+Use the versions and APIs installed in this repository. Do not assume Axios, React Hook Form, Zustand, or Recharts are installed; do not introduce them without approval.
 
 Prisma Client is generated at src/generated/prisma. Never edit generated files manually.
 
@@ -87,6 +88,35 @@ Server Components read by calling a service directly; they never fetch this app'
 ### Server Actions
 
 Only plain `<form action>` redirects (Google sign-in, sign-out) remain, in `features/auth/actions.ts`. Do not add an action that duplicates an endpoint.
+
+### Rendering and queries
+
+- Server-first: pages render initial data. Client Components handle interaction, refetching and mutations. Static and read-only content stays server-rendered.
+- Interactive lists prefetch through the service, `serialize` the result to the API shape and pass it with `HydrationBoundary`. There is no second fetch on first load.
+- One provider (`shared/components/query-provider.tsx`): a new client per server render, one in the browser.
+- Keys live in `api/<feature>-queries.ts` and include every filter and page value. Query hooks live in `hooks/`.
+- Search, filters and page live in the URL. Change them with `window.history`, and read them with `useSearchParams`.
+- After a mutation, invalidate only affected queries, then `router.refresh()` for server-rendered content. Another feature's queries are invalidated by key root (`["roles"]`).
+
+### Security
+
+- Reads use `apiGet`, writes use `apiRequest`. A 401 `UNAUTHENTICATED` response leads to sign-in; 401 and 403 are not retried.
+- Sign-out clears the query cache (`SignOutButton`).
+
+Example:
+
+~~~tsx
+const client = getQueryClient();
+await client.prefetchQuery({
+    queryKey: roleKeys.list(),
+    queryFn: async () => serialize(await listRoles()),
+});
+return (
+    <HydrationBoundary state={dehydrate(client)}>
+        <RoleList />
+    </HydrationBoundary>
+);
+~~~
 
 ## Dependency boundaries
 

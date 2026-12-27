@@ -52,3 +52,16 @@ Two API error messages changed to match the wording forms already showed (Prisma
 ## Import aliases
 
 `@/components/shared/*`, `@/components/ui/*`, `@/lib/*` and `@/types/*` were removed. Use `@/shared/...`.
+
+## Server-first hybrid rendering
+
+- Account, role and permission lists are prefetched on the server, hydrated, and refetched through `/api/v1` with TanStack Query.
+- Account filters and permission search update the URL without a server navigation.
+- `GET /api/v1/admin/permissions` now also returns `_count.roles` (additive).
+- The dashboards are unchanged: they are read-only and stay server-rendered.
+
+Remaining:
+
+- Run the Playwright tests against a disposable database.
+- Detail pages and profile forms still refresh through `router.refresh()`.
+- Administrators can assign application roles to themselves. No code calls `requirePermission()` yet; decide on a rule before one does.

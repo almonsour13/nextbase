@@ -1,13 +1,13 @@
 import {
     createPermission,
-    listAllPermissions,
+    listPermissions,
 } from "@/features/admin/permissions/server/permission.service";
 import { withAdminHandler } from "@/server/infrastructure/http/handlers";
 import { readJsonObject } from "@/server/infrastructure/http/handlers/validation";
 import { apiSuccess } from "@/server/infrastructure/http/responses";
 
 export const GET = withAdminHandler(async () =>
-    apiSuccess(await listAllPermissions()),
+    apiSuccess(await listPermissions()),
 );
 
 export const POST = withAdminHandler(async (request) =>

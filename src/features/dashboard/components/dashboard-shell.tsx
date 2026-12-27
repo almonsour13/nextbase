@@ -1,9 +1,9 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { Button } from "@/shared/components/ui/button";
 import { appConfig } from "@/config/app";
 import { signOutAction } from "@/features/auth/actions";
+import { SignOutButton } from "@/shared/components/sign-out-button";
 import {
     NavLinks,
     type NavItem,
@@ -75,13 +75,7 @@ export function DashboardShell({
                         </p>
                     </div>
                     <form action={signOutAction}>
-                        <Button
-                            type="submit"
-                            variant="ghost"
-                            className="h-9 w-full justify-start px-3"
-                        >
-                            Sign out
-                        </Button>
+                        <SignOutButton variant="ghost" className="h-9 w-full justify-start px-3" />
                     </form>
                 </div>
             </aside>
@@ -93,13 +87,7 @@ export function DashboardShell({
                             {sectionName}
                         </span>
                         <form action={signOutAction} className="lg:hidden">
-                            <Button
-                                type="submit"
-                                variant="outline"
-                                className="h-9 px-3"
-                            >
-                                Sign out
-                            </Button>
+                            <SignOutButton variant="outline" className="h-9 px-3" />
                         </form>
                     </div>
                     <NavLinks

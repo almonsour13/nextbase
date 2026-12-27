@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { apiRequest, toFormResult } from "./api-client";
+import { apiGet, apiRequest, toFormResult } from "./api-client";
 
 const respond = (status: number, body: unknown) =>
     vi.stubGlobal(
@@ -44,5 +44,28 @@ describe("api client", () => {
     it("handles network failures", async () => {
         vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError()));
         await expect(run()).resolves.toMatchObject({ ok: false });
+    });
+});
+
+describe("api reads", () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it("returns data with pagination meta", async () => {
+        respond(200, { success: true, data: [1], meta: { total: 1 } });
+        await expect(apiGet("/x")).resolves.toEqual({
+            data: [1],
+            meta: { total: 1 },
+        });
+    });
+
+    it.each([
+        ["UNAUTHENTICATED", 401, 1],
+        ["FORBIDDEN", 403, 0],
+    ])("%s: redirects to sign-in only when signed out", async (code, status, times) => {
+        const assign = vi.fn();
+        vi.stubGlobal("window", { location: { assign } });
+        respond(status, { success: false, error: { code, message: "No." } });
+        await toFormResult(async () => void (await apiGet("/x")));
+        expect(assign).toHaveBeenCalledTimes(times);
     });
 });

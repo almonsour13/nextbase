@@ -1,11 +1,13 @@
 "use client";
 
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
 import {
     permissionsApi,
     type PermissionDetails,
 } from "@/features/admin/permissions/api/permissions.api";
+import { invalidatePermissions } from "@/features/admin/permissions/api/permissions-queries";
 import { toFormResult } from "@/shared/lib/api-client";
 import { formString } from "@/shared/lib/form-data";
 
@@ -17,7 +19,15 @@ const details = (data: FormData): PermissionDetails => ({
 
 export function usePermissionActions() {
     const router = useRouter();
-    const done = (message: string) => {
+    const queryClient = useQueryClient();
+    // Role and permission lists show counts of each other.
+    const invalidate = () =>
+        Promise.all([
+            invalidatePermissions(queryClient),
+            queryClient.invalidateQueries({ queryKey: ["roles"] }),
+        ]);
+    const done = async (message: string) => {
+        await invalidate();
         router.refresh();
         return { ok: true, message };
     };
