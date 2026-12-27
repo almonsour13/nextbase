@@ -10,6 +10,9 @@ export const metadata: Metadata = {
   description: "Sign in to your account.",
 };
 
+// The login page checks the current request's session before rendering.
+export const instant = false;
+
 type LoginPageProps = {
   searchParams: Promise<{ registered?: string }>;
 };
