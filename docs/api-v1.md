@@ -1,0 +1,59 @@
+# Versioned REST API
+
+All application REST endpoints use the `/api/v1` prefix and the shared JSON envelope:
+
+- Success: `{ "success": true, "data": ..., "meta"?: ... }`
+- Failure: `{ "success": false, "error": { "code": "...", "message": "..." }, "requestId"?: "..." }`
+
+Admin endpoints require an active administrator session. Profile endpoints require an active signed-in account. Authentication remains managed by Auth.js under `/api/auth/[...nextauth]`.
+
+## Admin accounts
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/admin/accounts?accountRole=USER&page=1&q=&status=` | List accounts (defaults to USER) |
+| POST | `/api/v1/admin/accounts` | Create an account |
+| GET | `/api/v1/admin/accounts/:accountId` | Read an account |
+| PATCH | `/api/v1/admin/accounts/:accountId` | Update name/email, status, and/or account role |
+| DELETE | `/api/v1/admin/accounts/:accountId` | Delete an eligible user account |
+| POST | `/api/v1/admin/accounts/:accountId/reset-link` | Create a one-hour password reset link |
+| POST | `/api/v1/admin/accounts/:accountId/roles` | Assign an application role; JSON body: `{ "roleId": "..." }` |
+| DELETE | `/api/v1/admin/accounts/:accountId/roles` | Remove an application role; JSON body: `{ "roleId": "..." }` |
+
+Account list responses include pagination metadata. Account records never include password hashes.
+
+## Roles
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/admin/roles` | List roles and assignment counts |
+| POST | `/api/v1/admin/roles` | Create a role |
+| GET | `/api/v1/admin/roles/:roleId` | Read a role and its permissions |
+| PUT | `/api/v1/admin/roles/:roleId` | Replace role details and permission assignments |
+| DELETE | `/api/v1/admin/roles/:roleId` | Delete a role |
+
+Role replacement body: `{ "name": "...", "description": "...", "permissionIds": ["..."] }`.
+
+## Permissions
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/admin/permissions` | List permissions |
+| POST | `/api/v1/admin/permissions` | Create a permission |
+| GET | `/api/v1/admin/permissions/:permissionId` | Read a permission |
+| PUT | `/api/v1/admin/permissions/:permissionId` | Update permission details |
+| DELETE | `/api/v1/admin/permissions/:permissionId` | Delete a permission |
+
+Permission keys are immutable after creation because application authorization checks reference them.
+
+## Self-service and dashboard
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| GET | `/api/v1/profile` | Read the current account's safe profile fields |
+| PATCH | `/api/v1/profile` | Update the current account name |
+| GET | `/api/v1/dashboard` | Read administrator account overview metrics |
+
+## Migration note
+
+The existing Server Actions and legacy `/api/admin/users` endpoint remain in place for existing server-rendered forms and consumers. They have not yet been removed or switched to these endpoints. Migrate each UI consumer to its feature-owned API client before deleting its legacy action; do not maintain duplicate mutation paths indefinitely.

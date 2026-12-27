@@ -114,8 +114,22 @@ Ownership rules:
 - Convert Prisma-specific values (including Decimal) to API-safe values at the server/service/mapper boundary, not in UI components.
 - Reuse select objects and mappers when doing so removes real duplication; avoid premature abstractions.
 - Keep permission checks centralized through the existing authorization infrastructure.
-- Do not add a new API version prefix or migrate server actions to REST during a folder-only refactor. A future REST migration, including any /api/v1 convention, must be a separately scoped task.
+- Versioned REST endpoints live under `src/app/api/v1/`; Auth.js handlers remain under `src/app/api/auth/`.
+- Keep route handlers thin: parse HTTP input, call the owning feature's server service, and return the shared API envelope.
+- Feature API clients live under the owning feature's `api/` directory and call `/api/v1` endpoints. Do not call Prisma or import server-only modules from client code.
+- Feature-owned business logic belongs under `src/features/<feature>/server/`. Keep `src/server/infrastructure/` limited to cross-cutting infrastructure such as auth guards, Prisma, HTTP helpers, audit primitives, logging, rate limiting, jobs, notifications, and storage.
+- Use REST for browser-driven CRUD and data mutations. Retain Server Actions only where they are appropriate Next.js form/navigation workflows or Auth.js control flows; do not keep duplicate mutation paths after a feature client has migrated.
+- Use consistent HTTP methods: GET for reads, POST for creation/actions, PATCH for partial updates, PUT for full replacement, and DELETE for removal. Validate every untrusted path, query, and body value with Zod.
+- Admin management endpoints are grouped under `/api/v1/admin/`; self-service endpoints use `/api/v1/profile`; dashboard endpoints use `/api/v1/dashboard`.
+- Preserve existing routes and response contracts during migration. When a legacy endpoint is retained temporarily, document its replacement and avoid adding new consumers.
 - Do not add client data-fetching or state-management libraries that are not already installed without approval.
+
+## REST API conventions
+
+- Success responses use the `{ success: true, data, meta? }` envelope from `apiSuccess`; failures use the shared error envelope.
+- Protect admin endpoints with server-side administrator authorization and self-service endpoints with authenticated-user authorization.
+- Never expose password hashes, reset tokens, internal Prisma errors, or other sensitive fields.
+- Keep pagination and filtering validated and bounded. Document endpoint methods, request bodies, response data, and authorization in the relevant feature documentation.
 
 ## Tests and validation
 
