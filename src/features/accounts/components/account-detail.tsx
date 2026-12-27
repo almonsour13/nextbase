@@ -18,7 +18,7 @@ import {
 import { accountPath } from "@/features/accounts/components/account-columns";
 import type { AccountRole } from "@/features/accounts/schemas";
 import { getAccount } from "@/features/accounts/service";
-import { assignRoleAction, removeUserRoleAction } from "@/features/admin/actions";
+import { assignRoleAction, removeUserRoleAction } from "@/features/admin/roles/actions";
 import { formatDate } from "@/lib/format";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 import { prisma } from "@/server/infrastructure/prisma/client";
