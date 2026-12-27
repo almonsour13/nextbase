@@ -4,6 +4,9 @@ import { auth } from "@/auth";
 import { DashboardShell } from "@/features/dashboard/components/dashboard-shell";
 import { prisma } from "@/server/infrastructure/prisma/client";
 
+// Authentication and user permissions are request-specific.
+export const instant = false;
+
 export default async function DashboardLayout({
   children,
 }: LayoutProps<"/dashboard">) {
