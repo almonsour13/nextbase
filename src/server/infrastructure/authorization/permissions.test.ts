@@ -82,7 +82,7 @@ describe("permission helpers", () => {
   });
 
   it("requires an authenticated session", async () => {
-    vi.mocked(auth).mockResolvedValue(null);
+    vi.mocked(auth).mockResolvedValue(null as never);
 
     await expect(requirePermission("projects.read")).rejects.toBeInstanceOf(
       AuthenticationRequiredError,
