@@ -45,3 +45,12 @@ next-env.d.ts
 
 # Patch files
 *.patch
+
+# AI agents and configurations
+.claude/
+.cursor/
+.windsurf/
+.copilot/
+AGENTS.md
+CLAUDE.md
+GEMINI.md
