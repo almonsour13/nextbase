@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 
-import { Button } from "@/components/ui/button";
+import { Button } from "@/shared/components/ui/button";
 
 /** Body of the error.tsx boundaries. The server logs hold the matching digest. */
 export function ErrorState({

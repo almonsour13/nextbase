@@ -1,4 +1,4 @@
-/** Result returned by every form Server Action. Safe to send to the browser. */
+/** Result returned by every form action. Safe to send to the browser. */
 export type ActionState = {
     ok?: boolean;
     /** Success message. */

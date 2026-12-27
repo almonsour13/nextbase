@@ -1,4 +1,4 @@
-import { AdminAccountPage } from "@/features/admin/accounts/pages/admin-account-page";
+import { AdminAccountPage } from "@/features/admin/accounts";
 
 export const instant = false;
 export const metadata = { title: "My account" };

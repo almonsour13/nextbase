@@ -8,8 +8,8 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 import { PrismaClient } from "../src/generated/prisma/client";
-import { hashPassword } from "../src/features/auth/password";
-import { newPasswordSchema } from "../src/features/auth/schemas";
+import { hashPassword } from "../src/server/infrastructure/auth/password";
+import { newPasswordSchema } from "../src/shared/lib/validation";
 import { accounts, permissions, roles } from "./seed-data";
 
 const LOCAL_HOSTS = ["localhost", "127.0.0.1", "[::1]"];

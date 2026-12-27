@@ -52,11 +52,11 @@ modules can be unit tested without changing their production imports.
 Run one file or one test:
 
 ```bash
-pnpm test src/features/admin/accounts/service.test.ts
-pnpm test:e2e e2e/homepage.spec.ts
+pnpm test src/features/admin/accounts/server/account.service.test.ts
+pnpm test:e2e tests/e2e/homepage.spec.ts
 ```
 
-Playwright starts the development server on `http://localhost:3000`. The smoke tests need no data. `e2e/account-management.spec.ts` covers the account flows end to end and **creates and deletes records**, so point it at a disposable database. It is skipped unless these are set:
+Playwright starts the development server on `http://localhost:3000`. The smoke tests need no data. `tests/e2e/account-management.spec.ts` and `admin-crud.spec.ts` cover account and administration flows end to end and **create and delete records**, so point them at a disposable database. They are skipped unless these are set:
 
 ```bash
 pnpm db:deploy
@@ -68,7 +68,7 @@ E2E_ADMIN_EMAIL=owner@example.com E2E_ADMIN_PASSWORD='...' pnpm test:e2e
 
 -   Keep unit and component tests next to the feature or infrastructure module
     they cover, using `.test.ts` or `.test.tsx`.
--   Keep browser tests in `e2e/` using `.spec.ts`.
+-   Keep browser tests in `tests/e2e/` using `.spec.ts`.
 -   Mock external boundaries such as Auth.js and Prisma in isolated unit tests.
 -   Prefer testing observable behavior and public contracts over implementation
     details.

@@ -11,8 +11,8 @@ There are two layers. Most applications only need the first.
 | `requireUserPage()`   | pages, layouts                 | redirect to `/login`                       |
 | `requireAdminPage()`  | admin pages, layouts           | redirect to `/login` or `/dashboard`       |
 | `requireMemberPage()` | `/dashboard` pages, layout     | redirect to `/login` or `/admin/dashboard` |
-| `requireUser()`       | Server Actions, Route Handlers | 401                                        |
-| `requireAdmin()`      | Server Actions, Route Handlers | 401 or 403                                 |
+| `requireUser()`       | Services, Route Handlers      | 401                                        |
+| `requireAdmin()`      | Services, Route Handlers      | 401 or 403                                 |
 
 The account type and status are read from the database on each request, so changes apply immediately. Hiding a link is never the security boundary: call a guard in every page and operation.
 

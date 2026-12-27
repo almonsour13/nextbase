@@ -1,4 +1,4 @@
-import { DashboardShell } from "@/features/dashboard/components/dashboard-shell";
+import { DashboardShell } from "@/features/dashboard";
 import { requireMemberPage } from "@/server/infrastructure/authorization/guards";
 
 // Authentication is request-specific.

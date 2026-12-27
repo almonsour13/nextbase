@@ -1,4 +1,4 @@
-import { RoleDetailPage } from "@/features/admin/roles/pages/role-detail-page";
+import { RoleDetailPage } from "@/features/admin/roles";
 
 export const instant = false;
 export const metadata = { title: "Edit role" };

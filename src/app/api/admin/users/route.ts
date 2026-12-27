@@ -1,6 +1,7 @@
-import { listAccounts } from "@/features/admin/accounts/service";
-import { apiSuccess } from "@/server/infrastructure/http/response";
-import { withApiHandler } from "@/server/infrastructure/http/route-handler";
+/** Deprecated: use GET /api/v1/admin/accounts. */
+import { listAccounts } from "@/features/admin/accounts/server/account.service";
+import { apiSuccess } from "@/server/infrastructure/http/responses";
+import { withApiHandler } from "@/server/infrastructure/http/handlers";
 
 /** GET /api/admin/users?q=&status=&page= (admin session required). */
 export const GET = withApiHandler(async (request) => {

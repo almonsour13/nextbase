@@ -1,17 +1,16 @@
 import Link from "next/link";
 
-import { ActionForm, Field } from "@/components/shared/action-form";
-import { ConfirmAction } from "@/components/shared/confirm-action";
-import { EmptyState } from "@/components/shared/empty-state";
-import { Notice } from "@/components/shared/notice";
-import { PageHeader } from "@/components/shared/page-header";
-import { buttonVariants } from "@/components/ui/button";
+import { Field } from "@/shared/components/action-form";
+import { EmptyState } from "@/shared/components/empty-state";
+import { Notice } from "@/shared/components/notice";
+import { PageHeader } from "@/shared/components/page-header";
+import { buttonVariants } from "@/shared/components/ui/button";
 import {
-    createRoleAction,
-    deleteRoleAction,
-} from "@/features/admin/roles/actions";
+    CreateRoleForm,
+    DeleteRoleButton,
+} from "@/features/admin/roles/components/role-actions";
+import { listRoles } from "@/features/admin/roles/server/role.service";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
-import { prisma } from "@/server/infrastructure/prisma/client";
 
 // Rendered per request: the content depends on who is signed in.
 export const instant = false;
@@ -20,13 +19,7 @@ export const metadata = { title: "Roles" };
 
 export async function RolesPage({ searchParams }: PageProps<"/admin/roles">) {
     await requireAdminPage();
-    const [{ notice }, roles] = await Promise.all([
-        searchParams,
-        prisma.role.findMany({
-            orderBy: { name: "asc" },
-            include: { _count: { select: { users: true, permissions: true } } },
-        }),
-    ]);
+    const [{ notice }, roles] = await Promise.all([searchParams, listRoles()]);
 
     return (
         <div className="space-y-6">
@@ -35,8 +28,7 @@ export async function RolesPage({ searchParams }: PageProps<"/admin/roles">) {
                 description="Optional groups of permissions for your own features. Administrator access is set on each account."
             />
             <Notice value={notice} />
-            <ActionForm
-                action={createRoleAction}
+            <CreateRoleForm
                 submitLabel="Create role"
                 resetOnSuccess
                 className="grid gap-4 space-y-0 rounded-lg border bg-background p-5 sm:grid-cols-2"
@@ -62,7 +54,7 @@ export async function RolesPage({ searchParams }: PageProps<"/admin/roles">) {
                     maxLength={240}
                     className="sm:col-span-2"
                 />
-            </ActionForm>
+            </CreateRoleForm>
             {roles.length === 0 ? (
                 <EmptyState
                     title="No roles yet"
@@ -100,13 +92,9 @@ export async function RolesPage({ searchParams }: PageProps<"/admin/roles">) {
                                 >
                                     Edit
                                 </Link>
-                                <ConfirmAction
-                                    action={deleteRoleAction}
-                                    fields={{ roleId: role.id }}
-                                    label="Delete"
-                                    destructive
-                                    title={`Delete ${role.name}?`}
-                                    description="Everyone assigned to this role loses its permissions."
+                                <DeleteRoleButton
+                                    roleId={role.id}
+                                    name={role.name}
                                 />
                             </div>
                         </li>

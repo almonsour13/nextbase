@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 
-import { ActionForm, Field } from "@/components/shared/action-form";
-import { registerAction } from "@/features/auth/actions";
+import { ActionForm, Field } from "@/shared/components/action-form";
 import { GoogleSignInButton } from "@/features/auth/components/google-sign-in-button";
+import { useAuthActions } from "@/features/auth/hooks/use-auth";
 
 export function RegisterForm({
     googleEnabled = false,
 }: {
     googleEnabled?: boolean;
 }) {
+    const { register } = useAuthActions();
+
     return (
         <div className="space-y-5">
             {googleEnabled ? (
@@ -30,7 +32,7 @@ export function RegisterForm({
             ) : null}
 
             <ActionForm
-                action={registerAction}
+                action={register}
                 submitLabel="Create account"
                 pendingLabel="Creating account..."
                 submitClassName="w-full"

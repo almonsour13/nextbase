@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ActionForm, Field } from "@/components/shared/action-form";
-import { PageHeader } from "@/components/shared/page-header";
-import { updatePermissionAction } from "@/features/admin/permissions/actions";
+import { Field } from "@/shared/components/action-form";
+import { PageHeader } from "@/shared/components/page-header";
+import { EditPermissionForm } from "@/features/admin/permissions/components/permission-actions";
+import { getPermissionForEdit } from "@/features/admin/permissions/server/permission.service";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
-import { prisma } from "@/server/infrastructure/prisma/client";
 
 // Rendered per request: the content depends on who is signed in.
 export const instant = false;
@@ -17,14 +17,7 @@ export async function PermissionDetailPage({
 }: PageProps<"/admin/permissions/[permissionId]">) {
     await requireAdminPage();
     const { permissionId } = await params;
-    const [permission, categories] = await Promise.all([
-        prisma.permission.findUnique({ where: { id: permissionId } }),
-        prisma.permission.findMany({
-            distinct: ["category"],
-            select: { category: true },
-            orderBy: { category: "asc" },
-        }),
-    ]);
+    const { permission, categories } = await getPermissionForEdit(permissionId);
     if (!permission) notFound();
 
     return (
@@ -36,15 +29,10 @@ export async function PermissionDetailPage({
                 Back to permissions
             </Link>
             <PageHeader title={permission.name} description={permission.key} />
-            <ActionForm
-                action={updatePermissionAction}
+            <EditPermissionForm
+                permissionId={permission.id}
                 submitLabel="Save changes"
             >
-                <input
-                    type="hidden"
-                    name="permissionId"
-                    value={permission.id}
-                />
                 <Field
                     label="Name"
                     name="name"
@@ -73,7 +61,7 @@ export async function PermissionDetailPage({
                     maxLength={240}
                     defaultValue={permission.description ?? ""}
                 />
-            </ActionForm>
+            </EditPermissionForm>
             <p className="text-sm text-muted-foreground">
                 The key cannot change, because application code checks it.
             </p>

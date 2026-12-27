@@ -1,4 +1,4 @@
-import { MyAccount } from "@/features/accounts/components/my-account";
+import { MyAccount } from "@/features/profile";
 import { requireMemberPage } from "@/server/infrastructure/authorization/guards";
 
 // Rendered per request: the content depends on who is signed in.

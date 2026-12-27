@@ -1,4 +1,4 @@
-import { AdminDashboardPage } from "@/features/admin/dashboard/pages/admin-dashboard-page";
+import { AdminDashboardPage } from "@/features/admin/dashboard";
 
 export const instant = false;
 export const metadata = { title: "Admin dashboard" };

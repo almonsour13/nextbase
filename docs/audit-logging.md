@@ -1,6 +1,6 @@
 # Audit logging
 
-Sensitive role and permission administration operations are recorded in the same database transaction as their state change through the shared authorization management services. Events include role and permission creation, updates, deletion, grants/revocations, and user-role assignments/removals.
+Sensitive role and permission administration operations are recorded in the same database transaction as their state change through the role and permission services. Events include role and permission creation, updates, deletion, grants/revocations, and user-role assignments/removals.
 
 Use `recordAuditEvent` for additional sensitive workflows. Audit metadata must be minimal and must never contain passwords, access tokens, session cookies, payment credentials, or full request bodies.
 

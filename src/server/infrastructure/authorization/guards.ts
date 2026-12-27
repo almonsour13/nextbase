@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
 
-import { auth } from "@/auth";
+import { auth } from "@/server/infrastructure/auth/auth";
 import { AppError } from "@/server/infrastructure/http/errors";
 import { prisma } from "@/server/infrastructure/prisma/client";
 

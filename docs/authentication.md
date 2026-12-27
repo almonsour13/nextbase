@@ -4,11 +4,11 @@ Auth.js with email/password and optional Google sign-in (see [Google OAuth](goog
 
 | Concern                             | Where                                 |
 | ----------------------------------- | ------------------------------------- |
-| Auth.js setup and callbacks         | `src/auth.ts`                         |
-| Password check and login rate limit | `src/features/auth/authenticate.ts`   |
-| Session validation                  | `src/features/auth/session.ts`        |
-| Register, login, password actions   | `src/features/auth/actions.ts`        |
-| Reset tokens                        | `src/features/auth/password-reset.ts` |
+| Auth.js setup and callbacks         | `src/server/infrastructure/auth/auth.ts`                         |
+| Password check and login rate limit | `src/server/infrastructure/auth/authenticate.ts`   |
+| Session validation                  | `src/server/infrastructure/auth/session.ts`        |
+| Register, login, password actions   | `src/features/auth/server/auth.service.ts`        |
+| Reset tokens                        | `src/server/infrastructure/auth/password-reset.ts` |
 
 ## Sessions
 
@@ -21,7 +21,7 @@ Signing out clears the cookie in that browser only. It does not revoke a copy of
 Reset links are single-use, last one hour, and only their SHA-256 hash is stored.
 
 -   An administrator can create a link on any account's page and share it securely.
--   Self-service (`/forgot-password`) needs a delivery function. In `pnpm dev` the link is printed to the terminal. **In production it is off** until `getResetLinkSender()` in `src/features/auth/reset-sender.ts` returns a function that emails the link.
+-   Self-service (`/forgot-password`) needs a delivery function. In `pnpm dev` the link is printed to the terminal. **In production it is off** until `getResetLinkSender()` in `src/features/auth/server/reset-sender.ts` returns a function that emails the link.
 
 ## Rate limits
 

@@ -1,4 +1,4 @@
-import { AccountDetail } from "@/features/admin/accounts/components/account-detail";
+import { AccountDetailPage } from "@/features/admin/accounts";
 
 // Rendered per request: the content depends on who is signed in.
 export const instant = false;
@@ -10,5 +10,5 @@ export default async function UsersDetailPage({
     searchParams,
 }: PageProps<"/admin/users/[userId]">) {
     const [{ userId }, { notice }] = await Promise.all([params, searchParams]);
-    return <AccountDetail role="USER" id={userId} notice={notice} />;
+    return <AccountDetailPage role="USER" id={userId} notice={notice} />;
 }

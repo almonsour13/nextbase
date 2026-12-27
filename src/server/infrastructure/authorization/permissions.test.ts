@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { auth } from "@/auth";
+import { auth } from "@/server/infrastructure/auth/auth";
 import { prisma } from "@/server/infrastructure/prisma/client";
 
 import {
@@ -11,7 +11,7 @@ import {
     requirePermission,
 } from "./permissions";
 
-vi.mock("@/auth", () => ({
+vi.mock("@/server/infrastructure/auth/auth", () => ({
     auth: vi.fn(),
 }));
 

@@ -1,0 +1,57 @@
+import "server-only";
+
+import type { Prisma } from "@/generated/prisma/client";
+import { prisma } from "@/server/infrastructure/prisma/client";
+
+/** The only account fields that leave this feature. Never add passwordHash. */
+export const accountSelect = {
+    id: true,
+    name: true,
+    email: true,
+    accountRole: true,
+    status: true,
+    createdAt: true,
+    lastLoginAt: true,
+} satisfies Prisma.UserSelect;
+
+export function findAccountPage(
+    where: Prisma.UserWhereInput,
+    skip: number,
+    take: number,
+) {
+    return Promise.all([
+        prisma.user.findMany({
+            where,
+            select: accountSelect,
+            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            skip,
+            take,
+        }),
+        prisma.user.count({ where }),
+    ]);
+}
+
+export const findAccountWithRoles = (id: string) =>
+    prisma.user.findUnique({
+        where: { id },
+        select: {
+            ...accountSelect,
+            roles: { select: { role: { select: { id: true, name: true } } } },
+        },
+    });
+
+export const countAccounts = (where: Prisma.UserWhereInput) =>
+    prisma.user.count({ where });
+
+export const findNewestAccounts = (take: number) =>
+    prisma.user.findMany({
+        select: accountSelect,
+        orderBy: { createdAt: "desc" },
+        take,
+    });
+
+export const findAccountIdByEmail = (email: string) =>
+    prisma.user.findUnique({ where: { email }, select: { id: true } });
+
+export const findAccount = (db: Prisma.TransactionClient, id: string) =>
+    db.user.findUnique({ where: { id }, select: accountSelect });

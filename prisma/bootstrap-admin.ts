@@ -8,12 +8,12 @@ import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 import { PrismaClient } from "../src/generated/prisma/client";
-import { hashPassword } from "../src/features/auth/password";
+import { hashPassword } from "../src/server/infrastructure/auth/password";
 import {
     emailSchema,
     nameSchema,
     newPasswordSchema,
-} from "../src/features/auth/schemas";
+} from "../src/shared/lib/validation";
 
 const { DATABASE_URL, BOOTSTRAP_ADMIN_CONFIRM, BOOTSTRAP_ADMIN_EMAIL } =
     process.env;

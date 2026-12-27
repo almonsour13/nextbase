@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { auth } from "@/auth";
+import { auth } from "@/server/infrastructure/auth/auth";
 import { prisma } from "@/server/infrastructure/prisma/client";
 
 import {
@@ -10,7 +10,7 @@ import {
     requireUser,
 } from "./guards";
 
-vi.mock("@/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/server/infrastructure/auth/auth", () => ({ auth: vi.fn() }));
 vi.mock("next/server", () => ({ connection: vi.fn() }));
 vi.mock("next/navigation", () => ({
     redirect: (path: string) => {

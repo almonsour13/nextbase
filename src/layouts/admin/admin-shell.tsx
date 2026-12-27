@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { DashboardShell } from "@/features/dashboard/components/dashboard-shell";
+import { DashboardShell } from "@/features/dashboard";
 
 type AdminShellProps = {
     children: ReactNode;

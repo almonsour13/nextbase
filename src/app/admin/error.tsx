@@ -1,3 +1,3 @@
 "use client";
 
-export { ErrorState as default } from "@/components/shared/route-states";
+export { ErrorState as default } from "@/shared/components/route-states";

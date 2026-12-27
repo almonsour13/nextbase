@@ -25,18 +25,6 @@
         "paths": {
             "@/*": [
                 "./src/*"
-            ],
-            "@/components/shared/*": [
-                "./src/shared/components/*"
-            ],
-            "@/components/ui/*": [
-                "./src/shared/components/ui/*"
-            ],
-            "@/lib/*": [
-                "./src/shared/lib/*"
-            ],
-            "@/types/*": [
-                "./src/shared/types/*"
             ]
         }
     },

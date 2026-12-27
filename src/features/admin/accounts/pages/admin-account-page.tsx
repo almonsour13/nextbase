@@ -1,4 +1,4 @@
-import { MyAccount } from "@/features/accounts/components/my-account";
+import { MyAccount } from "@/features/profile";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 
 /** Administrator self-service account screen, reusing the shared profile experience. */

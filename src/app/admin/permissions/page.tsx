@@ -1,4 +1,4 @@
-import { PermissionsPage } from "@/features/admin/permissions/pages/permissions-page";
+import { PermissionsPage } from "@/features/admin/permissions";
 
 export const instant = false;
 export const metadata = { title: "Permissions" };

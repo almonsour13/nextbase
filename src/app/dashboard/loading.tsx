@@ -1,1 +1,1 @@
-export { PageLoading as default } from "@/components/shared/page-loading";
+export { PageLoading as default } from "@/shared/components/page-loading";

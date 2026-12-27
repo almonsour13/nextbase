@@ -1,6 +1,6 @@
 import "server-only";
 
-import { auth } from "@/auth";
+import { auth } from "@/server/infrastructure/auth/auth";
 import { AppError } from "@/server/infrastructure/http/errors";
 import { prisma } from "@/server/infrastructure/prisma/client";
 

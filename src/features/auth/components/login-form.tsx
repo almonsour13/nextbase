@@ -2,15 +2,17 @@
 
 import Link from "next/link";
 
-import { ActionForm, Field } from "@/components/shared/action-form";
-import { loginAction } from "@/features/auth/actions";
+import { ActionForm, Field } from "@/shared/components/action-form";
 import { GoogleSignInButton } from "@/features/auth/components/google-sign-in-button";
+import { useAuthActions } from "@/features/auth/hooks/use-auth";
 
 export function LoginForm({
     googleEnabled = false,
 }: {
     googleEnabled?: boolean;
 }) {
+    const { login } = useAuthActions();
+
     return (
         <div className="space-y-5">
             {googleEnabled ? (
@@ -30,7 +32,7 @@ export function LoginForm({
             ) : null}
 
             <ActionForm
-                action={loginAction}
+                action={login}
                 submitLabel="Sign in"
                 pendingLabel="Signing in..."
                 submitClassName="w-full"

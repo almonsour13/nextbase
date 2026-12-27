@@ -1,4 +1,4 @@
-import { AdminShell } from "@/layouts/admin/admin-shell";
+import { AdminShell } from "@/layouts/admin";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 
 // Authentication is request-specific.

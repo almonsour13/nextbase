@@ -1,12 +1,10 @@
 import Link from "next/link";
 
-import type { Column } from "@/components/shared/data-table";
-import { StatusBadge } from "@/components/shared/status-badge";
-import type { Account } from "@/features/admin/accounts/service";
-import { formatDate } from "@/lib/format";
-
-export const accountPath = (account: Pick<Account, "id" | "accountRole">) =>
-    `/admin/${account.accountRole === "ADMIN" ? "admins" : "users"}/${account.id}`;
+import type { Column } from "@/shared/components/data-table";
+import { StatusBadge } from "@/shared/components/status-badge";
+import { accountPath } from "@/features/admin/accounts/account-paths";
+import type { Account } from "@/features/admin/accounts/types/account.types";
+import { formatDate } from "@/shared/lib/format";
 
 export const accountColumns: Column<Account>[] = [
     {

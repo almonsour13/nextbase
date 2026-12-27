@@ -12,14 +12,14 @@ import {
 } from "react";
 import { toast } from "sonner";
 
-import { inputClass } from "@/components/shared/input-class";
-import { Button } from "@/components/ui/button";
-import type { ActionState, FormAction } from "@/lib/action-state";
-import { cn } from "@/lib/utils";
+import { inputClass } from "@/shared/components/input-class";
+import { Button } from "@/shared/components/ui/button";
+import type { ActionState, FormAction } from "@/shared/lib/action-state";
+import { cn } from "@/shared/lib/utils";
 
 const FieldErrors = createContext<Record<string, string>>({});
 
-type ActionFormProps = {
+export type ActionFormProps = {
     action: FormAction;
     children: ReactNode;
     submitLabel: string;
@@ -30,7 +30,7 @@ type ActionFormProps = {
 };
 
 /**
- * A form wired to a Server Action, with pending, error and success feedback.
+ * A form wired to an async action (usually a feature hook), with pending, error and success feedback.
  * It submits from JavaScript so React does not clear the fields after an error.
  * method="post" keeps passwords out of the URL if submitted before hydration.
  */

@@ -1,18 +1,17 @@
 import Link from "next/link";
 
-import { ActionForm, Field } from "@/components/shared/action-form";
-import { ConfirmAction } from "@/components/shared/confirm-action";
-import { EmptyState } from "@/components/shared/empty-state";
-import { PageHeader } from "@/components/shared/page-header";
-import { SectionHeading } from "@/components/shared/section-heading";
-import { buttonVariants } from "@/components/ui/button";
+import { Field } from "@/shared/components/action-form";
+import { EmptyState } from "@/shared/components/empty-state";
+import { PageHeader } from "@/shared/components/page-header";
+import { SectionHeading } from "@/shared/components/section-heading";
+import { buttonVariants } from "@/shared/components/ui/button";
 import {
-    createPermissionAction,
-    deletePermissionAction,
-} from "@/features/admin/permissions/actions";
+    CreatePermissionForm,
+    DeletePermissionButton,
+} from "@/features/admin/permissions/components/permission-actions";
 import { groupByCategory } from "@/features/admin/permissions/group-by-category";
+import { listPermissions } from "@/features/admin/permissions/server/permission.service";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
-import { prisma } from "@/server/infrastructure/prisma/client";
 
 // Rendered per request: the content depends on who is signed in.
 export const instant = false;
@@ -21,9 +20,7 @@ export const metadata = { title: "Permissions" };
 
 export async function PermissionsPage() {
     await requireAdminPage();
-    const permissions = await prisma.permission.findMany({
-        include: { _count: { select: { roles: true } } },
-    });
+    const permissions = await listPermissions();
     const groups = groupByCategory(permissions);
 
     return (
@@ -32,8 +29,7 @@ export async function PermissionsPage() {
                 title="Permissions"
                 description="Capabilities your own features check with requirePermission()."
             />
-            <ActionForm
-                action={createPermissionAction}
+            <CreatePermissionForm
                 submitLabel="Create permission"
                 resetOnSuccess
                 className="grid gap-4 space-y-0 rounded-lg border bg-background p-5 sm:grid-cols-2"
@@ -74,7 +70,7 @@ export async function PermissionsPage() {
                     maxLength={240}
                     className="sm:col-span-2"
                 />
-            </ActionForm>
+            </CreatePermissionForm>
             {permissions.length === 0 ? (
                 <EmptyState
                     title="No permissions yet"
@@ -116,15 +112,9 @@ export async function PermissionsPage() {
                                         >
                                             Edit
                                         </Link>
-                                        <ConfirmAction
-                                            action={deletePermissionAction}
-                                            fields={{
-                                                permissionId: permission.id,
-                                            }}
-                                            label="Delete"
-                                            destructive
-                                            title={`Delete ${permission.name}?`}
-                                            description="It is removed from every role."
+                                        <DeletePermissionButton
+                                            permissionId={permission.id}
+                                            name={permission.name}
                                         />
                                     </div>
                                 </li>

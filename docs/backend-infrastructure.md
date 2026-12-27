@@ -43,7 +43,7 @@ return the response envelope.
 ```ts
 import { apiSuccess } from "@/server/infrastructure/http/response";
 import { validateJson } from "@/server/infrastructure/http/validation";
-import { withApiHandler } from "@/server/infrastructure/http/route-handler";
+import { withApiHandler } from "@/server/infrastructure/http/handlers";
 import { requirePermission } from "@/server/infrastructure/authorization/permissions";
 
 // Define the Zod schema in the owning feature.
@@ -62,9 +62,9 @@ failures. The handler maps Zod validation errors, common Prisma constraint
 errors, authentication failures, and authorization failures to appropriate
 HTTP statuses.
 
-## Server Actions
+## Form errors
 
-Form actions use `runAction()` (`src/server/infrastructure/actions/run-action.ts`), which turns validation and application errors into an `ActionState` and logs unexpected ones with a reference. See [Adding features](development.md).
+Forms call `/api/v1` through `shared/lib/api-client.ts`, which turns validation errors into field messages and unexpected errors into `Reference: xxxxxxxx`. Search the server log for that reference. See [Adding features](development.md).
 
 ## Validation
 
@@ -111,8 +111,7 @@ React components. A useful feature layout is:
 ```text
 src/features/<feature>/
   schemas/
-  services/
-  repositories/
+  server/        # services and repositories
   components/
   hooks/
   types/

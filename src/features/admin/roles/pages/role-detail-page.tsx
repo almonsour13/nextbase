@@ -1,12 +1,15 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { ActionForm, Field } from "@/components/shared/action-form";
-import { PageHeader } from "@/components/shared/page-header";
-import { updateRoleAction } from "@/features/admin/roles/actions";
-import { groupByCategory } from "@/features/admin/permissions/group-by-category";
+import { Field } from "@/shared/components/action-form";
+import { PageHeader } from "@/shared/components/page-header";
+import {
+    groupByCategory,
+    listAllPermissions,
+} from "@/features/admin/permissions";
+import { EditRoleForm } from "@/features/admin/roles/components/role-actions";
+import { getRole } from "@/features/admin/roles/server/role.service";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
-import { prisma } from "@/server/infrastructure/prisma/client";
 
 // Rendered per request: the content depends on who is signed in.
 export const instant = false;
@@ -19,11 +22,8 @@ export async function RoleDetailPage({
     await requireAdminPage();
     const { roleId } = await params;
     const [role, permissions] = await Promise.all([
-        prisma.role.findUnique({
-            where: { id: roleId },
-            include: { permissions: true },
-        }),
-        prisma.permission.findMany(),
+        getRole(roleId),
+        listAllPermissions(),
     ]);
     if (!role) notFound();
 
@@ -40,8 +40,7 @@ export async function RoleDetailPage({
                 Back to roles
             </Link>
             <PageHeader title={role.name} description={role.key} />
-            <ActionForm action={updateRoleAction} submitLabel="Save role">
-                <input type="hidden" name="roleId" value={role.id} />
+            <EditRoleForm roleId={role.id} submitLabel="Save role">
                 <Field
                     label="Name"
                     name="name"
@@ -106,7 +105,7 @@ export async function RoleDetailPage({
                         </fieldset>
                     ))
                 )}
-            </ActionForm>
+            </EditRoleForm>
         </div>
     );
 }

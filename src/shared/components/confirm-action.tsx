@@ -4,20 +4,20 @@ import { AlertDialog } from "@base-ui/react/alert-dialog";
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { Button } from "@/components/ui/button";
-import type { FormAction } from "@/lib/action-state";
+import { Button } from "@/shared/components/ui/button";
+import type { FormAction } from "@/shared/lib/action-state";
 
-type ConfirmActionProps = {
+export type ConfirmActionProps = {
     action: FormAction;
     /** Values sent to the action as form fields. */
-    fields: Record<string, string>;
+    fields?: Record<string, string>;
     label: string;
     title: string;
     description: string;
     destructive?: boolean;
 };
 
-/** A button that asks for confirmation before running a Server Action. */
+/** A button that asks for confirmation before running an action. */
 export function ConfirmAction({
     action,
     fields,
@@ -32,7 +32,8 @@ export function ConfirmAction({
 
     function confirm() {
         const data = new FormData();
-        for (const [key, value] of Object.entries(fields)) data.set(key, value);
+        for (const [key, value] of Object.entries(fields ?? {}))
+            data.set(key, value);
 
         startTransition(async () => {
             // Toasts survive even when the refreshed page removes this button.

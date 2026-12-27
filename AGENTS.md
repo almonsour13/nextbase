@@ -28,50 +28,73 @@ Prisma Client is generated at src/generated/prisma. Never edit generated files m
 
 ~~~text
 src/
-├── app/                         # URL routes and API route handlers
+├── app/                    # Routes, layouts, boundaries, metadata
+│   └── api/v1/             # REST route handlers
 ├── features/
-│   ├── admin/
-│   │   ├── accounts/
-│   │   ├── dashboard/
-│   │   ├── permissions/
-│   │   └── roles/
+│   ├── admin/{accounts,dashboard,permissions,roles}/
 │   ├── auth/
-│   └── dashboard/               # Shared dashboard shell/navigation
-├── layouts/
-│   └── admin/                   # Admin shell composition
-├── server/
-│   └── infrastructure/          # Prisma, authorization, audit, HTTP, logging, etc.
-├── shared/
-│   ├── components/
-│   │   └── ui/                  # Shared and shadcn UI components
-│   ├── lib/
-│   └── types/
-└── generated/
-    └── prisma/                  # Generated; do not edit
+│   ├── dashboard/          # Member overview and the shared sidebar shell
+│   ├── home/
+│   └── profile/            # Self-service profile
+├── layouts/admin/          # Admin shell composition
+├── server/infrastructure/  # auth, authorization, audit, http, prisma, logging, jobs, ...
+├── shared/                 # components (and ui/), lib, types
+├── config/                 # App metadata and environment validation
+└── generated/prisma/       # Generated; never edit
+tests/{e2e,integration,fixtures}/
 ~~~
 
-This describes the current organization; do not create empty directories to match it.
+A feature uses only the parts it needs: `components/`, `pages/`, `hooks/`, `api/`, `schemas/`, `server/`, `types/`, `index.ts`. Do not create empty directories.
 
-Ownership rules:
-- All administrator-specific business features belong under src/features/admin/<feature>/. Do not create top-level feature folders for admin accounts, roles, permissions, or other admin-only capabilities.
-- Application-wide authentication belongs in src/features/auth/.
-- Shared non-admin functionality belongs in its own top-level feature when it has a distinct domain.
-- Admin shell composition belongs in src/layouts/admin/.
-- src/app/ contains route entry points. Keep page files thin and delegate UI and business behavior to the owning feature. API route files handle HTTP concerns and delegate business operations.
-- Reusable, feature-independent components and utilities belong in src/shared/.
-- Server-only cross-cutting infrastructure belongs in src/server/infrastructure/.
-- Keep feature-specific services, schemas, actions, tests, and components with their owning feature unless genuinely shared.
-- Do not introduce src/server/modules/ alongside feature-owned business logic.
+### Responsibilities
+
+- `app/`: route entry points and route config only. Pages live in `features/*/pages`.
+- `features/`: all business behaviour. Admin-only capabilities go under `features/admin/`.
+- `layouts/`: composes application shells from feature exports.
+- `server/infrastructure/`: cross-cutting server code. Never imports from `features/`, `layouts/` or `app/`.
+- `shared/`: feature-independent UI and helpers. Never imports from `features/`, `layouts/` or `app/`.
+
+### Request flow
+
+Client component → feature hook → feature API client → `/api/v1` route handler → authorization → service → repository → Prisma.
+
+Server Components read by calling a service directly; they never fetch this app's own API.
+
+### API routes
+
+- Admin management goes under `/api/v1/admin/`, self-service under `/api/v1/profile`, the account overview at `/api/v1/dashboard`.
+- GET reads, POST creates or runs an action, PATCH updates part, PUT replaces, DELETE removes.
+- Validate every path, query and body value with Zod. Keep pagination and filters bounded.
+- Never return password hashes, reset tokens or internal errors. Document endpoints in `docs/api-v1.md`.
+- New endpoints go under `/api/v1`. Auth.js stays at `/api/auth/[...nextauth]`. `/api/admin/users` is a deprecated alias.
+- Wrap handlers with `withAdminHandler`, `withUserHandler` or `withApiHandler` (public). The wrappers map errors, return the standard envelope and reject cross-origin writes.
+- Handlers parse the request, call a service and respond. No Prisma and no business rules.
+- Read bodies with `readJsonObject` (1 MB limit). Zod field rules run in the service.
+
+### Feature API clients, hooks and components
+
+- `api/<feature>.api.ts` owns the endpoint paths and calls `apiRequest`.
+- `hooks/use-<feature>.ts` turns calls into form results with `toFormResult`, then refreshes or navigates. Session changes use a full page load.
+- Server pages cannot pass functions to client components, so each mutation has a small client component in `components/*-actions.tsx` or `*-form.tsx`.
+
+### Services and repositories
+
+- `server/<name>.service.ts`: authorization, validation, business rules, transactions, audit. Every exported function that needs a user checks it itself.
+- `server/<name>.repository.ts`: Prisma queries only. Pass the transaction client into writes that belong to a transaction.
+- Zod schemas live in `schemas/`; add a separate validation module only for rules Zod cannot express.
+- Mark server modules with `import "server-only"`.
+
+### Server Actions
+
+Only plain `<form action>` redirects (Google sign-in, sign-out) remain, in `features/auth/actions.ts`. Do not add an action that duplicates an endpoint.
 
 ## Dependency boundaries
 
-- App routes may compose features and shared code.
-- Features may depend on shared code and server infrastructure where appropriate.
-- Shared must never import from features, layouts, or route files.
-- A feature must not import another feature's private implementation. Move genuinely shared code to shared; otherwise expose a deliberate public API from the owning feature.
-- Public/storefront functionality must never depend on administrator-only features.
-- Layouts may compose features and shared components, but reusable domain components and business logic belong to their owning feature or shared.
-- Keep server-only modules out of client component import graphs.
+- `app/` imports a feature's `index.ts`, its `pages/`, or (in route handlers) its `server/*.service.ts` and `schemas/`.
+- Another feature is used through its `index.ts`, or its `schemas/` and `server/*.service.ts`. Never its components, hooks or repositories.
+- `index.ts` of a feature is a server entry: client components must not import it.
+- API clients and client components never import Prisma or server modules (type-only imports of schema types are fine).
+- No circular imports.
 
 ## Restructuring rules
 
@@ -104,18 +127,11 @@ Ownership rules:
 
 ## Server, API, and data rules
 
-- Authentication and authorization must be enforced on the server. Hidden UI controls are not access control.
-- Apply the appropriate authorization checks to pages, API route handlers, and server actions.
-- Keep HTTP parsing, validation, status codes, and response construction in route handlers or shared HTTP infrastructure. Delegate business operations to the owning feature's server-side service.
-- Validate untrusted input with the repository's Zod conventions.
-- Use the shared HTTP response/error helpers in src/server/infrastructure/http/ where applicable. Preserve the established error envelope and status codes. Keep errors user-safe; never expose stack traces, raw database errors, secrets, or internal diagnostics.
-- Stop and ask before changing an API contract, route URL, authorization behavior, or database behavior.
-- Keep Prisma access server-side and use the established Prisma infrastructure/client.
-- Convert Prisma-specific values (including Decimal) to API-safe values at the server/service/mapper boundary, not in UI components.
-- Reuse select objects and mappers when doing so removes real duplication; avoid premature abstractions.
-- Keep permission checks centralized through the existing authorization infrastructure.
-- Do not add a new API version prefix or migrate server actions to REST during a folder-only refactor. A future REST migration, including any /api/v1 convention, must be a separately scoped task.
-- Do not add client data-fetching or state-management libraries that are not already installed without approval.
+- Enforce authentication and authorization on the server. Hidden UI controls are not access control.
+- Keep the error envelope and status codes from `server/infrastructure/http/`. Never expose stack traces, database errors or secrets.
+- Stop and ask before changing an API contract, route URL, authorization behaviour or database behaviour.
+- Keep Prisma access in repositories and infrastructure. Convert Prisma-specific values to API-safe values on the server.
+- Do not add client data-fetching or state-management libraries without approval.
 
 ## Tests and validation
 
@@ -127,6 +143,8 @@ After each coherent change, run:
 - pnpm test
 
 Run pnpm test:e2e when a change affects an end-to-end flow and the environment supports it. Fix errors introduced by the change. Never claim a check passed unless it actually completed successfully. If a check cannot run, state why and what remains unverified.
+
+Unit tests sit beside their source. Route handler tests go in `tests/integration/`, browser tests in `tests/e2e/`, and test doubles in `tests/fixtures/`.
 
 Do not run migrations or seed scripts as validation.
 
@@ -142,9 +160,9 @@ Do not run migrations or seed scripts as validation.
 
 ## This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in node_modules/next/dist/docs/ (resolved from this file's directory; in monorepos the next package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
-This block is written and re-added by next dev — verify at node_modules/next/dist/server/lib/generate-agent-files.js. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
 
@@ -152,7 +170,7 @@ This block is written and re-added by next dev — verify at node_modules/next/d
 
 ## Next.js upgrade reminders
 
-Upgrade reminders emitted by this project's installed Next.js CLI during next dev or next build are part of the experimental.agentUpgrade workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
 
 <!-- END:nextjs-agent-upgrade -->
 
@@ -160,7 +178,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during next de
 
 ## Report Next.js feedback
 
-The project owner enabled experimental.agentFeedback, authorizing this feedback pass. When enabled, next dev writes this block and restores it if removed. Commit AGENTS.md with your work to keep the tree clean.
+The project owner enabled `experimental.agentFeedback`, authorizing this feedback pass. When enabled, `next dev` writes this block and restores it if removed. Commit `AGENTS.md` with your work to keep the tree clean.
 
 During the current user request, retain anonymized facts as feedback candidates for meaningful or recurring Next.js issues:
 
@@ -173,6 +191,6 @@ Continue the current user request without reporting immediately. Routine debuggi
 
 Retain qualifying friction even if it is later fixed or worked around; record the final outcome during the reporting pass.
 
-Before the final response, run one reporting pass. If candidates remain, run npx --no-install next internal agent-feedback-instructions once from the directory whose package.json declares next without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
+Before the final response, run one reporting pass. If candidates remain, run `npx --no-install next internal agent-feedback-instructions` once from the directory whose `package.json` declares `next` without piping or truncating its output. Follow its output or error guidance. If a network sandbox blocks it, retry with network access; if it still returns no output, continue normally.
 
 <!-- END:nextjs-agent-feedback -->

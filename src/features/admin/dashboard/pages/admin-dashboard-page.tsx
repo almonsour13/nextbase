@@ -1,9 +1,8 @@
-import { DataTable } from "@/components/shared/data-table";
-import { PageHeader } from "@/components/shared/page-header";
-import { SectionHeading } from "@/components/shared/section-heading";
-import { StatCard } from "@/components/shared/stat-card";
-import { accountColumns } from "@/features/admin/accounts/components/account-columns";
-import { getAccountOverview } from "@/features/admin/accounts/service";
+import { DataTable } from "@/shared/components/data-table";
+import { PageHeader } from "@/shared/components/page-header";
+import { SectionHeading } from "@/shared/components/section-heading";
+import { StatCard } from "@/shared/components/stat-card";
+import { accountColumns, getAccountOverview } from "@/features/admin/accounts";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 
 // Rendered per request: the content depends on who is signed in.
