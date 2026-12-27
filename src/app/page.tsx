@@ -2,6 +2,9 @@ import Link from "next/link";
 
 import { auth } from "@/auth";
 
+// This page reads the request-specific session and must not be prerendered.
+export const instant = false;
+
 export default async function Home() {
   const session = await auth();
 
