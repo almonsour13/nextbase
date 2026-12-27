@@ -6,8 +6,8 @@ Both areas share `src/features/dashboard/components/dashboard-shell.tsx`. Add a 
 
 Shared pieces in `src/components/shared`:
 
-- `PageHeader`, `SectionHeading`, `StatCard`, `EmptyState` for page structure.
-- `DataTable` for tables (define columns as `{ header, cell }`).
-- `ActionForm` and `Field` for forms with pending, error and success states.
-- `ConfirmAction` for operations that need confirmation.
-- `StatusBadge`, `Notice`, `PageLoading`, `ErrorState`.
+-   `PageHeader`, `SectionHeading`, `StatCard`, `EmptyState` for page structure.
+-   `DataTable` for tables (define columns as `{ header, cell }`).
+-   `ActionForm` and `Field` for forms with pending, error and success states.
+-   `ConfirmAction` for operations that need confirmation.
+-   `StatusBadge`, `Notice`, `PageLoading`, `ErrorState`.

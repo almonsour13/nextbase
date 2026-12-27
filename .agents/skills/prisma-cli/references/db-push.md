@@ -10,26 +10,26 @@ prisma db push [options]
 
 ## What It Does
 
-- Syncs your Prisma schema to the database
-- Creates database if it doesn't exist
-- Does NOT create migration files
-- Does NOT track migration history
+-   Syncs your Prisma schema to the database
+-   Creates database if it doesn't exist
+-   Does NOT create migration files
+-   Does NOT track migration history
 
 ## Options
 
-| Option | Description |
-|--------|-------------|
-| `--force-reset` | Force a reset of the database before push |
-| `--accept-data-loss` | Ignore data loss warnings |
-| `--schema` | Custom path to your Prisma schema |
-| `--config` | Custom path to your Prisma config file |
-| `--url` | Override the datasource URL from the Prisma config file |
+| Option               | Description                                             |
+| -------------------- | ------------------------------------------------------- |
+| `--force-reset`      | Force a reset of the database before push               |
+| `--accept-data-loss` | Ignore data loss warnings                               |
+| `--schema`           | Custom path to your Prisma schema                       |
+| `--config`           | Custom path to your Prisma config file                  |
+| `--url`              | Override the datasource URL from the Prisma config file |
 
 When Prisma detects an AI agent, `--force-reset` and `--accept-data-loss` require explicit user consent. Follow `agent-safety.md`; never infer or fabricate the consent text.
 
 ### Follow-up Command
 
-- Run `prisma generate` explicitly when you need refreshed client output
+-   Run `prisma generate` explicitly when you need refreshed client output
 
 ## Examples
 
@@ -64,27 +64,27 @@ prisma generate
 
 ## When to Use
 
-- **Prototyping** - Rapid schema iteration
-- **Local development** - Quick schema changes
-- **MongoDB** - Primary workflow (migrations not supported)
-- **Testing** - Setting up test databases
+-   **Prototyping** - Rapid schema iteration
+-   **Local development** - Quick schema changes
+-   **MongoDB** - Primary workflow (migrations not supported)
+-   **Testing** - Setting up test databases
 
 ## When NOT to Use
 
-- **Production** - Use `migrate deploy`
-- **Team collaboration** - Use migrations for trackable changes
-- **When you need rollback** - Migrations provide history
+-   **Production** - Use `migrate deploy`
+-   **Team collaboration** - Use migrations for trackable changes
+-   **When you need rollback** - Migrations provide history
 
 ## Comparison with migrate dev
 
-| Feature | db push | migrate dev |
-|---------|---------|-------------|
-| Creates migration files | No | Yes |
-| Tracks history | No | Yes |
-| Requires shadow database | No | Yes |
-| Speed | Faster | Slower |
-| Rollback capability | No | Yes |
-| Best for | Prototyping | Development |
+| Feature                  | db push     | migrate dev |
+| ------------------------ | ----------- | ----------- |
+| Creates migration files  | No          | Yes         |
+| Tracks history           | No          | Yes         |
+| Requires shadow database | No          | Yes         |
+| Speed                    | Faster      | Slower      |
+| Rollback capability      | No          | Yes         |
+| Best for                 | Prototyping | Development |
 
 ## MongoDB Workflow
 
@@ -128,7 +128,7 @@ If `db push` can't apply changes safely:
 ```
 Error: The following changes cannot be applied:
   - Removing field `email` would cause data loss
-  
+
 Use --accept-data-loss to proceed
 ```
 

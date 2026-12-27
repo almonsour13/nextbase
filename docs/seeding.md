@@ -20,18 +20,18 @@ Every account the seed creates gets that password. It refuses to run with `NODE_
 
 All addresses end in `@example.test`.
 
-| Account | Type | Status | Roles |
-| --- | --- | --- | --- |
-| `admin` | Administrator | Active | Analyst, Publisher |
-| `operations` | Administrator | Active | Support agent, Analyst |
-| `content.admin` | Administrator | Active | Publisher |
-| `former.admin` | Administrator | Inactive | None |
-| `viewer`, `editor`, `publisher`, `analyst`, `support` | User | Active | The matching role |
-| `multi` | User | Active | Editor, Analyst, Support agent |
-| `new` | User | Active | None |
-| `inactive` | User | Inactive | Viewer |
-| `suspended` | User | Suspended | Editor |
-| `member01` to `member18` | User | Active | Every third one is a Viewer |
+| Account                                               | Type          | Status    | Roles                          |
+| ----------------------------------------------------- | ------------- | --------- | ------------------------------ |
+| `admin`                                               | Administrator | Active    | Analyst, Publisher             |
+| `operations`                                          | Administrator | Active    | Support agent, Analyst         |
+| `content.admin`                                       | Administrator | Active    | Publisher                      |
+| `former.admin`                                        | Administrator | Inactive  | None                           |
+| `viewer`, `editor`, `publisher`, `analyst`, `support` | User          | Active    | The matching role              |
+| `multi`                                               | User          | Active    | Editor, Analyst, Support agent |
+| `new`                                                 | User          | Active    | None                           |
+| `inactive`                                            | User          | Inactive  | Viewer                         |
+| `suspended`                                           | User          | Suspended | Editor                         |
+| `member01` to `member18`                              | User          | Active    | Every third one is a Viewer    |
 
 ## Changing it
 

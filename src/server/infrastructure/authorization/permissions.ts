@@ -5,19 +5,24 @@ import { AppError } from "@/server/infrastructure/http/errors";
 import { prisma } from "@/server/infrastructure/prisma/client";
 
 export class AuthenticationRequiredError extends AppError {
-  constructor() {
-    super("Authentication is required.", "UNAUTHENTICATED", 401);
-    this.name = "AuthenticationRequiredError";
-  }
+    constructor() {
+        super("Authentication is required.", "UNAUTHENTICATED", 401);
+        this.name = "AuthenticationRequiredError";
+    }
 }
 
 export class PermissionDeniedError extends AppError {
-  constructor(permissionKey: string) {
-    super("You do not have permission to perform this action.", "FORBIDDEN", 403, {
-      permission: permissionKey,
-    });
-    this.name = "PermissionDeniedError";
-  }
+    constructor(permissionKey: string) {
+        super(
+            "You do not have permission to perform this action.",
+            "FORBIDDEN",
+            403,
+            {
+                permission: permissionKey,
+            },
+        );
+        this.name = "PermissionDeniedError";
+    }
 }
 
 /**
@@ -25,50 +30,52 @@ export class PermissionDeniedError extends AppError {
  * effect without waiting for a JWT session to expire.
  */
 export async function hasPermission(
-  userId: string,
-  permissionKey: string,
+    userId: string,
+    permissionKey: string,
 ): Promise<boolean> {
-  const assignment = await prisma.userRole.findFirst({
-    where: {
-      userId,
-      role: {
-        permissions: {
-          some: {
-            permission: { key: permissionKey },
-          },
+    const assignment = await prisma.userRole.findFirst({
+        where: {
+            userId,
+            role: {
+                permissions: {
+                    some: {
+                        permission: { key: permissionKey },
+                    },
+                },
+            },
         },
-      },
-    },
-    select: { userId: true },
-  });
+        select: { userId: true },
+    });
 
-  return assignment !== null;
+    return assignment !== null;
 }
 
 /** Returns the effective permission keys for a user. */
 export async function getUserPermissions(userId: string): Promise<string[]> {
-  const assignments = await prisma.userRole.findMany({
-    where: { userId },
-    select: {
-      role: {
+    const assignments = await prisma.userRole.findMany({
+        where: { userId },
         select: {
-          permissions: {
-            select: {
-              permission: { select: { key: true } },
+            role: {
+                select: {
+                    permissions: {
+                        select: {
+                            permission: { select: { key: true } },
+                        },
+                    },
+                },
             },
-          },
         },
-      },
-    },
-  });
+    });
 
-  return [
-    ...new Set(
-      assignments.flatMap((assignment) =>
-        assignment.role.permissions.map(({ permission }) => permission.key),
-      ),
-    ),
-  ];
+    return [
+        ...new Set(
+            assignments.flatMap((assignment) =>
+                assignment.role.permissions.map(
+                    ({ permission }) => permission.key,
+                ),
+            ),
+        ),
+    ];
 }
 
 /**
@@ -77,18 +84,18 @@ export async function getUserPermissions(userId: string): Promise<string[]> {
  * AuthenticationRequiredError to HTTP 401 (or redirect for page requests).
  */
 export async function requirePermission(permissionKey: string) {
-  const session = await auth();
-  const userId = session?.user?.id;
+    const session = await auth();
+    const userId = session?.user?.id;
 
-  if (!userId) {
-    throw new AuthenticationRequiredError();
-  }
+    if (!userId) {
+        throw new AuthenticationRequiredError();
+    }
 
-  const allowed = await hasPermission(userId, permissionKey);
+    const allowed = await hasPermission(userId, permissionKey);
 
-  if (!allowed) {
-    throw new PermissionDeniedError(permissionKey);
-  }
+    if (!allowed) {
+        throw new PermissionDeniedError(permissionKey);
+    }
 
-  return { userId };
+    return { userId };
 }

@@ -8,17 +8,17 @@ CRITICAL
 
 ## Why It Matters
 
-A v6 → Prisma 8 migration is a *client and workflow* migration against the **same MongoDB
+A v6 → Prisma 8 migration is a _client and workflow_ migration against the **same MongoDB
 database** — there is no data export/import step, and introducing one (or pointing the new
 stack at a fresh database) turns a code migration into an outage. The checklist below keeps
 the cutover observable and reversible.
 
 ## Ground rules
 
-- **No data moves.** The Prisma 8 contract is authored to describe the existing collections;
-  both stacks read the same database during the staged phase.
-- **v6 stays runnable until cutover is verified.** Do not delete the v6 client, schema, or
-  dependencies until the checklist passes.
+-   **No data moves.** The Prisma 8 contract is authored to describe the existing collections;
+    both stacks read the same database during the staged phase.
+-   **v6 stays runnable until cutover is verified.** Do not delete the v6 client, schema, or
+    dependencies until the checklist passes.
 
 ## Checklist
 
@@ -56,5 +56,5 @@ in `SKILL.md`).
 
 ## References
 
-- [v6 MongoDB documentation](https://www.prisma.io/docs/orm/v6/overview/databases/mongodb)
-- [Prisma ORM 6 to 8 (MongoDB) guide, step 5](https://www.prisma.io/docs/guides/upgrade-prisma-orm/mongodb#5-pre-flight-checklist-before-production-cutover)
+-   [v6 MongoDB documentation](https://www.prisma.io/docs/orm/v6/overview/databases/mongodb)
+-   [Prisma ORM 6 to 8 (MongoDB) guide, step 5](https://www.prisma.io/docs/guides/upgrade-prisma-orm/mongodb#5-pre-flight-checklist-before-production-cutover)

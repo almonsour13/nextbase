@@ -7,6 +7,6 @@ export const instant = false;
 export const metadata = { title: "My account" };
 
 export default async function MyAccountPage() {
-  await requireMemberPage();
-  return <MyAccount />;
+    await requireMemberPage();
+    return <MyAccount />;
 }

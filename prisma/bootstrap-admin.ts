@@ -9,60 +9,98 @@ import { PrismaPg } from "@prisma/adapter-pg";
 
 import { PrismaClient } from "../src/generated/prisma/client";
 import { hashPassword } from "../src/features/auth/password";
-import { emailSchema, nameSchema, newPasswordSchema } from "../src/features/auth/schemas";
+import {
+    emailSchema,
+    nameSchema,
+    newPasswordSchema,
+} from "../src/features/auth/schemas";
 
-const { DATABASE_URL, BOOTSTRAP_ADMIN_CONFIRM, BOOTSTRAP_ADMIN_EMAIL } = process.env;
+const { DATABASE_URL, BOOTSTRAP_ADMIN_CONFIRM, BOOTSTRAP_ADMIN_EMAIL } =
+    process.env;
 const { BOOTSTRAP_ADMIN_NAME, BOOTSTRAP_ADMIN_PASSWORD } = process.env;
 
 async function main() {
-  if (BOOTSTRAP_ADMIN_CONFIRM !== "I_UNDERSTAND") {
-    throw new Error("Set BOOTSTRAP_ADMIN_CONFIRM=I_UNDERSTAND to run this privileged setup command.");
-  }
-  if (!DATABASE_URL || !BOOTSTRAP_ADMIN_EMAIL) {
-    throw new Error("Set DATABASE_URL and BOOTSTRAP_ADMIN_EMAIL.");
-  }
-  const email = emailSchema.parse(BOOTSTRAP_ADMIN_EMAIL);
-  const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: DATABASE_URL }) });
-
-  try {
-    const existing = await prisma.user.findUnique({ where: { email } });
-    if (existing?.accountRole === "ADMIN" && existing.status === "ACTIVE") {
-      return "That account is already an active administrator. Nothing changed.";
+    if (BOOTSTRAP_ADMIN_CONFIRM !== "I_UNDERSTAND") {
+        throw new Error(
+            "Set BOOTSTRAP_ADMIN_CONFIRM=I_UNDERSTAND to run this privileged setup command.",
+        );
     }
-    if (await prisma.user.count({ where: { accountRole: "ADMIN", status: "ACTIVE" } })) {
-      throw new Error("An active administrator already exists. Add more from the admin area.");
+    if (!DATABASE_URL || !BOOTSTRAP_ADMIN_EMAIL) {
+        throw new Error("Set DATABASE_URL and BOOTSTRAP_ADMIN_EMAIL.");
     }
-
-    // A password is only needed when the account has none or does not exist.
-    const passwordHash = BOOTSTRAP_ADMIN_PASSWORD
-      ? await hashPassword(newPasswordSchema.parse(BOOTSTRAP_ADMIN_PASSWORD))
-      : undefined;
-    if (!existing && !passwordHash) {
-      throw new Error("No account exists for that email. Set BOOTSTRAP_ADMIN_PASSWORD to create one.");
-    }
-    const access = { accountRole: "ADMIN", status: "ACTIVE", passwordHash } as const;
-
-    await prisma.$transaction(async (tx) => {
-      const user = existing
-        ? await tx.user.update({ where: { email }, data: { ...access, sessionVersion: { increment: 1 } } })
-        : await tx.user.create({
-            data: { ...access, email, name: nameSchema.parse(BOOTSTRAP_ADMIN_NAME || "Administrator") },
-          });
-      await tx.auditEvent.create({
-        data: { action: "account.admin_bootstrapped", resourceType: "user", resourceId: user.id },
-      });
+    const email = emailSchema.parse(BOOTSTRAP_ADMIN_EMAIL);
+    const prisma = new PrismaClient({
+        adapter: new PrismaPg({ connectionString: DATABASE_URL }),
     });
 
-    return "Administrator is ready.";
-  } finally {
-    await prisma.$disconnect();
-  }
+    try {
+        const existing = await prisma.user.findUnique({ where: { email } });
+        if (existing?.accountRole === "ADMIN" && existing.status === "ACTIVE") {
+            return "That account is already an active administrator. Nothing changed.";
+        }
+        if (
+            await prisma.user.count({
+                where: { accountRole: "ADMIN", status: "ACTIVE" },
+            })
+        ) {
+            throw new Error(
+                "An active administrator already exists. Add more from the admin area.",
+            );
+        }
+
+        // A password is only needed when the account has none or does not exist.
+        const passwordHash = BOOTSTRAP_ADMIN_PASSWORD
+            ? await hashPassword(
+                  newPasswordSchema.parse(BOOTSTRAP_ADMIN_PASSWORD),
+              )
+            : undefined;
+        if (!existing && !passwordHash) {
+            throw new Error(
+                "No account exists for that email. Set BOOTSTRAP_ADMIN_PASSWORD to create one.",
+            );
+        }
+        const access = {
+            accountRole: "ADMIN",
+            status: "ACTIVE",
+            passwordHash,
+        } as const;
+
+        await prisma.$transaction(async (tx) => {
+            const user = existing
+                ? await tx.user.update({
+                      where: { email },
+                      data: { ...access, sessionVersion: { increment: 1 } },
+                  })
+                : await tx.user.create({
+                      data: {
+                          ...access,
+                          email,
+                          name: nameSchema.parse(
+                              BOOTSTRAP_ADMIN_NAME || "Administrator",
+                          ),
+                      },
+                  });
+            await tx.auditEvent.create({
+                data: {
+                    action: "account.admin_bootstrapped",
+                    resourceType: "user",
+                    resourceId: user.id,
+                },
+            });
+        });
+
+        return "Administrator is ready.";
+    } finally {
+        await prisma.$disconnect();
+    }
 }
 
 main().then(
-  (message) => process.stdout.write(`${message}\n`),
-  (error: unknown) => {
-    process.stderr.write(`Admin bootstrap failed: ${error instanceof Error ? error.message : "Unknown error"}\n`);
-    process.exitCode = 1;
-  },
+    (message) => process.stdout.write(`${message}\n`),
+    (error: unknown) => {
+        process.stderr.write(
+            `Admin bootstrap failed: ${error instanceof Error ? error.message : "Unknown error"}\n`,
+        );
+        process.exitCode = 1;
+    },
 );

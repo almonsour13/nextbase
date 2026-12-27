@@ -14,19 +14,19 @@ change. Checks the agent writes for itself prove only what the agent expected.
 
 ## Rules
 
-- **Use what the repo has.** Find the type check, build, lint and test scripts in `package.json`
-  and CI config, and run exactly those.
-- **Same commands before and after.** Record each command and its result before step 1. Run
-  the identical commands after step 5. A check that was already failing before is reported as
-  such, not fixed silently.
-- **Do not invent checks.** Do not write or commit new tests or smoke scripts to stand in for
-  missing ones, and do not change existing tests to make them pass.
-- **Comparing pages by hand is fine, and it is not a test.** Requesting a few read-only pages
-  before and after, against the same database, catches templates `tsc` never checks. Report it
-  as a manual comparison, never as test coverage.
-- **No tests? Say so.** If the repository has no tests, tell the user plainly that the upgrade
-  is verified only by type check, build and the app starting, and leave the change for them to
-  review before it ships.
+-   **Use what the repo has.** Find the type check, build, lint and test scripts in `package.json`
+    and CI config, and run exactly those.
+-   **Same commands before and after.** Record each command and its result before step 1. Run
+    the identical commands after step 5. A check that was already failing before is reported as
+    such, not fixed silently.
+-   **Do not invent checks.** Do not write or commit new tests or smoke scripts to stand in for
+    missing ones, and do not change existing tests to make them pass.
+-   **Comparing pages by hand is fine, and it is not a test.** Requesting a few read-only pages
+    before and after, against the same database, catches templates `tsc` never checks. Report it
+    as a manual comparison, never as test coverage.
+-   **No tests? Say so.** If the repository has no tests, tell the user plainly that the upgrade
+    is verified only by type check, build and the app starting, and leave the change for them to
+    review before it ships.
 
 ## Checklist
 
@@ -58,4 +58,4 @@ app starts. Not verified: behavior the tests do not cover.
 
 ## References
 
-- [Guide, step 5.3](https://www.prisma.io/docs/guides/upgrade-prisma-orm/postgresql#53-run-the-app-locally)
+-   [Guide, step 5.3](https://www.prisma.io/docs/guides/upgrade-prisma-orm/postgresql#53-run-the-app-locally)

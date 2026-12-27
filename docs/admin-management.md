@@ -25,13 +25,13 @@ An existing account with that email is promoted; its password changes only if yo
 
 ## Pages
 
-| Page | Purpose |
-| --- | --- |
-| `/admin/dashboard` | Account totals and newest accounts (`/admin` redirects here) |
-| `/admin/users` | Search, filter, create and edit users |
-| `/admin/admins` | The same for administrators |
-| `/admin/account` | Your own name and password |
-| `/admin/roles`, `/admin/permissions` | Optional [application permissions](authorization.md) |
+| Page                                 | Purpose                                                      |
+| ------------------------------------ | ------------------------------------------------------------ |
+| `/admin/dashboard`                   | Account totals and newest accounts (`/admin` redirects here) |
+| `/admin/users`                       | Search, filter, create and edit users                        |
+| `/admin/admins`                      | The same for administrators                                  |
+| `/admin/account`                     | Your own name and password                                   |
+| `/admin/roles`, `/admin/permissions` | Optional [application permissions](authorization.md)         |
 
 ## Account status
 
@@ -39,9 +39,9 @@ An existing account with that email is promoted; its password changes only if yo
 
 ## Safeguards
 
-- Administrators cannot change their own status or type, or delete themselves. The change transaction re-checks the actor, so two administrators cannot disable each other at once.
-- An administrator must be demoted before deletion.
-- Deleting a user permanently removes their linked accounts, role assignments and notifications. Audit events remain, without the actor reference. Deactivate instead if you need to keep the record.
-- Account changes are written to `AuditEvent`.
+-   Administrators cannot change their own status or type, or delete themselves. The change transaction re-checks the actor, so two administrators cannot disable each other at once.
+-   An administrator must be demoted before deletion.
+-   Deleting a user permanently removes their linked accounts, role assignments and notifications. Audit events remain, without the actor reference. Deactivate instead if you need to keep the record.
+-   Account changes are written to `AuditEvent`.
 
 The rules live in `src/features/accounts/service.ts`.

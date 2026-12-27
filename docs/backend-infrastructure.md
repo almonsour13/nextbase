@@ -9,7 +9,7 @@ Use `apiSuccess(data, options)` for successful responses:
 
 ```ts
 return apiSuccess(projects, {
-  meta: buildPaginationMeta(pagination, total),
+    meta: buildPaginationMeta(pagination, total),
 });
 ```
 
@@ -18,14 +18,14 @@ standard response shape is:
 
 ```json
 {
-  "success": true,
-  "data": {},
-  "meta": {
-    "page": 1,
-    "pageSize": 20,
-    "total": 0,
-    "totalPages": 0
-  }
+    "success": true,
+    "data": {},
+    "meta": {
+        "page": 1,
+        "pageSize": 20,
+        "total": 0,
+        "totalPages": 0
+    }
 }
 ```
 
@@ -48,11 +48,11 @@ import { requirePermission } from "@/server/infrastructure/authorization/permiss
 
 // Define the Zod schema in the owning feature.
 export const POST = withApiHandler(async (request) => {
-  await requirePermission("resources.create");
-  const input = await validateJson(request, createResourceSchema);
-  const resource = await createResource(input);
+    await requirePermission("resources.create");
+    const input = await validateJson(request, createResourceSchema);
+    const resource = await createResource(input);
 
-  return apiSuccess(resource, { status: 201 });
+    return apiSuccess(resource, { status: 201 });
 });
 ```
 
@@ -68,10 +68,10 @@ Form actions use `runAction()` (`src/server/infrastructure/actions/run-action.ts
 
 ## Validation
 
-- `validateJson(request, schema)` parses and validates a JSON request body.
-- `validateQuery(searchParams, schema)` validates URL query parameters.
-- Keep feature-specific schemas in the feature that owns the input.
-- Validate route parameters and identifiers as well as request bodies.
+-   `validateJson(request, schema)` parses and validates a JSON request body.
+-   `validateQuery(searchParams, schema)` validates URL query parameters.
+-   Keep feature-specific schemas in the feature that owns the input.
+-   Validate route parameters and identifiers as well as request bodies.
 
 Invalid JSON is treated as a validation error. Zod issue paths and messages
 are returned as structured details.
@@ -90,15 +90,15 @@ snapshot between the two reads.
 
 ## Error handling
 
-| Error | HTTP status | API code |
-| --- | ---: | --- |
-| Invalid Zod input | 422 | `VALIDATION_ERROR` |
-| Missing authentication | 401 | `UNAUTHENTICATED` |
-| Missing permission | 403 | `FORBIDDEN` |
-| Missing record | 404 | `NOT_FOUND` |
-| Unique constraint conflict | 409 | `CONFLICT` |
-| Relation constraint conflict | 409 | `RELATION_CONFLICT` |
-| Unexpected failure | 500 | `INTERNAL_SERVER_ERROR` |
+| Error                        | HTTP status | API code                |
+| ---------------------------- | ----------: | ----------------------- |
+| Invalid Zod input            |         422 | `VALIDATION_ERROR`      |
+| Missing authentication       |         401 | `UNAUTHENTICATED`       |
+| Missing permission           |         403 | `FORBIDDEN`             |
+| Missing record               |         404 | `NOT_FOUND`             |
+| Unique constraint conflict   |         409 | `CONFLICT`              |
+| Relation constraint conflict |         409 | `RELATION_CONFLICT`     |
+| Unexpected failure           |         500 | `INTERNAL_SERVER_ERROR` |
 
 Never send internal exception messages, SQL, stack traces, credentials, or
 tokens to clients. Unexpected errors are logged server-side with a request ID.

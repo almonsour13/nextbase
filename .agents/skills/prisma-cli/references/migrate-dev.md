@@ -18,18 +18,18 @@ prisma migrate dev [options]
 
 ## Options
 
-| Option | Description |
-|--------|-------------|
-| `--name` / `-n` | Name the migration |
-| `--create-only` | Create a new migration but do not apply it |
-| `--schema` | Custom path to your Prisma schema |
-| `--config` | Custom path to your Prisma config file |
-| `--url` | Override the datasource URL from the Prisma config file |
+| Option          | Description                                             |
+| --------------- | ------------------------------------------------------- |
+| `--name` / `-n` | Name the migration                                      |
+| `--create-only` | Create a new migration but do not apply it              |
+| `--schema`      | Custom path to your Prisma schema                       |
+| `--config`      | Custom path to your Prisma config file                  |
+| `--url`         | Override the datasource URL from the Prisma config file |
 
 ### Follow-up Commands
 
-- Run `prisma generate` explicitly when you need refreshed client output
-- Run `prisma db seed` explicitly when you need seed data
+-   Run `prisma generate` explicitly when you need refreshed client output
+-   Run `prisma db seed` explicitly when you need seed data
 
 Run `prisma generate` as an explicit follow-up when you need refreshed generated artifacts. Do not rely on historical CLI help that described generators as part of `migrate dev`.
 
@@ -90,16 +90,16 @@ Do you want to reset your database? All data will be lost.
 
 ## When to Use
 
-- Local development
-- Adding new models/fields
-- Changing relations
-- Creating indexes
+-   Local development
+-   Adding new models/fields
+-   Changing relations
+-   Creating indexes
 
 ## When NOT to Use
 
-- Production deployments (use `migrate deploy`)
-- CI/CD pipelines (use `migrate deploy`)
-- MongoDB (use `db push` instead)
+-   Production deployments (use `migrate deploy`)
+-   CI/CD pipelines (use `migrate deploy`)
+-   MongoDB (use `db push` instead)
 
 ## Common Patterns
 
@@ -135,11 +135,11 @@ prisma migrate dev --name remove_field
 
 ```typescript
 export default defineConfig({
-  datasource: {
-    url: env('DATABASE_URL'),
-    shadowDatabaseUrl: env('SHADOW_DATABASE_URL'),
-  },
-})
+    datasource: {
+        url: env("DATABASE_URL"),
+        shadowDatabaseUrl: env("SHADOW_DATABASE_URL"),
+    },
+});
 ```
 
 For local Prisma Postgres (`prisma dev`), shadow database is handled automatically.

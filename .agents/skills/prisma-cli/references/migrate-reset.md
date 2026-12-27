@@ -21,11 +21,11 @@ When Prisma detects an AI agent, this command is blocked until the user gives ex
 
 ## Options
 
-| Option | Description |
-|--------|-------------|
-| `--force` / `-f` | Skip confirmation prompt |
-| `--schema` | Path to schema file |
-| `--config` | Custom path to your Prisma config file |
+| Option           | Description                            |
+| ---------------- | -------------------------------------- |
+| `--force` / `-f` | Skip confirmation prompt               |
+| `--schema`       | Path to schema file                    |
+| `--config`       | Custom path to your Prisma config file |
 
 ## Examples
 
@@ -51,9 +51,9 @@ prisma migrate reset --schema=./custom/schema.prisma
 
 ## When to Use
 
-- **Development**: When you want a fresh start
-- **Testing**: Resetting test database before suites
-- **Drift Recovery**: When the database is out of sync and you can't migrate
+-   **Development**: When you want a fresh start
+-   **Testing**: Resetting test database before suites
+-   **Drift Recovery**: When the database is out of sync and you can't migrate
 
 ## Follow-up Steps
 
@@ -65,10 +65,10 @@ Configure the seed script in `prisma.config.ts`, then run it explicitly after re
 
 ```typescript
 export default defineConfig({
-  migrations: {
-    seed: 'tsx prisma/seed.ts',
-  },
-})
+    migrations: {
+        seed: "tsx prisma/seed.ts",
+    },
+});
 ```
 
 Typical workflow:

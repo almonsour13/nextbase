@@ -10,16 +10,17 @@ export const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
  * Returns the current version, or null when the session must be rejected.
  */
 export async function getValidSessionVersion(
-  userId: string,
-  tokenVersion?: number,
+    userId: string,
+    tokenVersion?: number,
 ): Promise<number | null> {
-  const user = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { status: true, sessionVersion: true },
-  });
+    const user = await prisma.user.findUnique({
+        where: { id: userId },
+        select: { status: true, sessionVersion: true },
+    });
 
-  if (!user || user.status !== "ACTIVE") return null;
-  if (tokenVersion !== undefined && tokenVersion !== user.sessionVersion) return null;
+    if (!user || user.status !== "ACTIVE") return null;
+    if (tokenVersion !== undefined && tokenVersion !== user.sessionVersion)
+        return null;
 
-  return user.sessionVersion;
+    return user.sessionVersion;
 }

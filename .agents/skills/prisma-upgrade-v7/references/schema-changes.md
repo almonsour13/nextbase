@@ -99,47 +99,51 @@ datasource db {
 
 ```typescript
 export default defineConfig({
-  datasource: {
-    url: env('DATABASE_URL'),
-    directUrl: env('DIRECT_URL'),
-    shadowDatabaseUrl: env('SHADOW_DATABASE_URL'),
-  },
-})
+    datasource: {
+        url: env("DATABASE_URL"),
+        directUrl: env("DIRECT_URL"),
+        shadowDatabaseUrl: env("SHADOW_DATABASE_URL"),
+    },
+});
 ```
 
 ## After Schema Changes
 
 1. Run `prisma generate`:
-   ```bash
-   npx prisma generate
-   ```
+
+    ```bash
+    npx prisma generate
+    ```
 
 2. Update imports throughout your codebase:
-   ```typescript
-   import { PrismaClient } from '../generated/prisma/client'
-   ```
+
+    ```typescript
+    import { PrismaClient } from "../generated/prisma/client";
+    ```
 
 3. Update `.gitignore` if you manage this manually:
-   ```
-   /generated/prisma
-   ```
+
+    ```
+    /generated/prisma
+    ```
 
 4. Replace `Prisma.validator()` with TypeScript `satisfies` when using `prisma-client`:
-   ```typescript
-   import { Prisma } from '../generated/prisma/client'
 
-   const userSelect = {
-     id: true,
-     email: true,
-   } satisfies Prisma.UserSelect
-   ```
+    ```typescript
+    import { Prisma } from "../generated/prisma/client";
+
+    const userSelect = {
+        id: true,
+        email: true,
+    } satisfies Prisma.UserSelect;
+    ```
 
 ## Generated Entrypoints
 
-- `client` - server-side Prisma Client and Prisma namespace
-- `browser` - browser-safe types and enums without a real `PrismaClient`
-- `enums` - slim enum-only entrypoint
-- `models` - model types and derived helper types
+-   `client` - server-side Prisma Client and Prisma namespace
+-   `browser` - browser-safe types and enums without a real `PrismaClient`
+-   `enums` - slim enum-only entrypoint
+-   `models` - model types and derived helper types
 
 ## Preview Features
 

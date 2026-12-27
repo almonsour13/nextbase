@@ -1,21 +1,21 @@
 export type StoredObject = {
-  key: string;
-  url: string;
-  contentType: string;
-  size: number;
+    key: string;
+    url: string;
+    contentType: string;
+    size: number;
 };
 
 export type UploadObjectInput = {
-  key: string;
-  body: Uint8Array;
-  contentType: string;
-  cacheControl?: string;
+    key: string;
+    body: Uint8Array;
+    contentType: string;
+    cacheControl?: string;
 };
 
 export interface StorageAdapter {
-  upload(input: UploadObjectInput): Promise<StoredObject>;
-  delete(key: string): Promise<void>;
-  getUrl(key: string): Promise<string>;
+    upload(input: UploadObjectInput): Promise<StoredObject>;
+    delete(key: string): Promise<void>;
+    getUrl(key: string): Promise<string>;
 }
 
 /**
@@ -23,5 +23,5 @@ export interface StorageAdapter {
  * at the application boundary. Never expose provider credentials to the client.
  */
 export function createStorage(adapter: StorageAdapter): StorageAdapter {
-  return adapter;
+    return adapter;
 }

@@ -6,5 +6,5 @@ export const instant = false;
 export const metadata = { title: "Add user" };
 
 export default function NewUsersPage() {
-  return <NewAccount role="USER" />;
+    return <NewAccount role="USER" />;
 }

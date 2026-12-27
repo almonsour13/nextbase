@@ -18,27 +18,27 @@ Verified with `create-prisma` 0.14.1.
 npx create-prisma@latest --help
 ```
 
-| Flag | Meaning |
-|------|---------|
-| `[project-name]`, `--name` | Project directory and root module name |
-| `--template` | `minimal`, `hono`, `elysia`, `nest`, `next`, `turborepo`, `svelte`, `astro`, `nuxt`, `tanstack-start` |
-| `--provider` | `postgres` or `mongo` |
-| `--authoring` | `psl` or `typescript` for the data contract |
-| `--package-manager` | `npm`, `pnpm`, `yarn`, `bun` |
-| `--deploy` | Build and deploy after scaffolding |
-| `--workspace` | Workspace id or name to deploy into |
-| `--skills` | Agents to install package skills for (`claude,cursor,agents,devin`), or `none` |
-| `--yes` | Accept defaults; does not deploy |
-| `--json` | One JSON result, non-interactive; deploys unless `--no-deploy` |
+| Flag                       | Meaning                                                                                               |
+| -------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `[project-name]`, `--name` | Project directory and root module name                                                                |
+| `--template`               | `minimal`, `hono`, `elysia`, `nest`, `next`, `turborepo`, `svelte`, `astro`, `nuxt`, `tanstack-start` |
+| `--provider`               | `postgres` or `mongo`                                                                                 |
+| `--authoring`              | `psl` or `typescript` for the data contract                                                           |
+| `--package-manager`        | `npm`, `pnpm`, `yarn`, `bun`                                                                          |
+| `--deploy`                 | Build and deploy after scaffolding                                                                    |
+| `--workspace`              | Workspace id or name to deploy into                                                                   |
+| `--skills`                 | Agents to install package skills for (`claude,cursor,agents,devin`), or `none`                        |
+| `--yes`                    | Accept defaults; does not deploy                                                                      |
+| `--json`                   | One JSON result, non-interactive; deploys unless `--no-deploy`                                        |
 
 When to deploy:
 
-| Invocation | Deploys |
-|------------|---------|
-| `--deploy` | Yes |
-| `--json` without `--no-deploy` | Yes |
-| `--yes` without `--deploy` or `--json` | No |
-| Interactive | Asks |
+| Invocation                             | Deploys |
+| -------------------------------------- | ------- |
+| `--deploy`                             | Yes     |
+| `--json` without `--no-deploy`         | Yes     |
+| `--yes` without `--deploy` or `--json` | No      |
+| Interactive                            | Asks    |
 
 For an unattended scaffold with no deploy, pass both:
 
@@ -48,11 +48,11 @@ npx create-prisma@latest my-api --template hono --provider postgres --yes --json
 
 ## What It Generates
 
-- `module.ts` provisioning one service named `app`. With `--provider postgres`, it also provisions `postgres({ name: "database", contract, config: "./prisma.config.ts" })` from `@prisma/composer-prisma-cloud/orm`, so the deploy applies the generated migrations. With `--provider mongo`, it binds `envSecret("MONGODB_URL")` to the service input.
-- `service.ts` with the build adapter for the template; see [`app-framework-builds.md`](app-framework-builds.md).
-- `prisma.config.ts` with `orm`, `skills`, and `composer` sections. The `composer` section uses `prismaCloud({ region: "us-east-1" })`; change the region before the first deploy if the app belongs elsewhere.
-- Scripts: `composer:dev`, `composer:deploy`, `dev:composer` (build, then `composer:dev`), and `deploy` (build, then `composer:deploy`). 0.14.1 wrote `prisma dev module.ts` and `prisma deploy module.ts`; 0.14.13 writes `prisma dev` and `prisma deploy` with `entry: "./module.ts"` in the `composer` section. The `deploy` script targets production; deploy a preview with `npm run build && npx prisma deploy --environment <name>` instead.
-- `/.prisma-composer` in `.gitignore`.
+-   `module.ts` provisioning one service named `app`. With `--provider postgres`, it also provisions `postgres({ name: "database", contract, config: "./prisma.config.ts" })` from `@prisma/composer-prisma-cloud/orm`, so the deploy applies the generated migrations. With `--provider mongo`, it binds `envSecret("MONGODB_URL")` to the service input.
+-   `service.ts` with the build adapter for the template; see [`app-framework-builds.md`](app-framework-builds.md).
+-   `prisma.config.ts` with `orm`, `skills`, and `composer` sections. The `composer` section uses `prismaCloud({ region: "us-east-1" })`; change the region before the first deploy if the app belongs elsewhere.
+-   Scripts: `composer:dev`, `composer:deploy`, `dev:composer` (build, then `composer:dev`), and `deploy` (build, then `composer:deploy`). 0.14.1 wrote `prisma dev module.ts` and `prisma deploy module.ts`; 0.14.13 writes `prisma dev` and `prisma deploy` with `entry: "./module.ts"` in the `composer` section. The `deploy` script targets production; deploy a preview with `npm run build && npx prisma deploy --environment <name>` instead.
+-   `/.prisma-composer` in `.gitignore`.
 
 ## Deploy Flow
 
@@ -60,9 +60,9 @@ With deploy enabled, `create-prisma` runs `prisma auth whoami`, selects the work
 
 ## Rules
 
-- Do not run `create-prisma` inside an existing app to deploy it. Deploy it with `prisma deploy` as it is ([`deploy-existing-app.md`](deploy-existing-app.md)), or port it to Composer ([`app-composer-setup.md`](app-composer-setup.md)) when it needs Composer.
-- Use the scripts the scaffold actually wrote; read `package.json` rather than reconstructing them.
-- A scaffold's first deploy is production. Ask the user before using `--deploy` or `--json` without `--no-deploy`.
+-   Do not run `create-prisma` inside an existing app to deploy it. Deploy it with `prisma deploy` as it is ([`deploy-existing-app.md`](deploy-existing-app.md)), or port it to Composer ([`app-composer-setup.md`](app-composer-setup.md)) when it needs Composer.
+-   Use the scripts the scaffold actually wrote; read `package.json` rather than reconstructing them.
+-   A scaffold's first deploy is production. Ask the user before using `--deploy` or `--json` without `--no-deploy`.
 
 ## Bad
 
@@ -84,5 +84,5 @@ Verify locally, then deploy a preview with `npm run build && npx prisma deploy -
 
 ## References
 
-- [create-prisma on npm](https://www.npmjs.com/package/create-prisma)
-- [Deploy your first app](https://www.prisma.io/docs/prisma-compute/deploy)
+-   [create-prisma on npm](https://www.npmjs.com/package/create-prisma)
+-   [Deploy your first app](https://www.prisma.io/docs/prisma-compute/deploy)

@@ -3,8 +3,8 @@ name: prisma-postgres-upgrade
 description: Upgrade a PostgreSQL app from Prisma ORM 6 or 7 straight to Prisma 8 in one pass, keeping the existing schema.prisma, database and data. Use when a Postgres project on Prisma 6 or 7 wants Prisma 8, including before deploying it on Prisma Compute, which runs only Prisma 8. Triggers on "upgrade prisma 6 to 8", "upgrade prisma 7 to 8", "upgrade to prisma 8 postgres", "prisma7Schema", "migrations/app", "move off @prisma/client", "Console says move to Prisma 8".
 license: MIT
 metadata:
-  author: prisma
-  version: "2.0.0"
+    author: prisma
+    version: "2.0.0"
 ---
 
 # Prisma Postgres Upgrade: Prisma ORM 6 or 7 to Prisma 8
@@ -26,17 +26,17 @@ is the source of truth for the steps.
 
 **Never do either of these:**
 
-- Never route a PostgreSQL Prisma ORM 6 app through Prisma ORM 7 first. Prisma 8 reads a
-  Prisma ORM 6 `schema.prisma` unchanged, so `prisma-upgrade-v7` is only for apps that stay on 7.
-- Never install `prisma@latest` or `@prisma/orm-postgres@latest` when the app will deploy on
-  Prisma Compute: the latest pair does not work with the Composer version the Console's setup
-  installs, so the deploy fails.
+-   Never route a PostgreSQL Prisma ORM 6 app through Prisma ORM 7 first. Prisma 8 reads a
+    Prisma ORM 6 `schema.prisma` unchanged, so `prisma-upgrade-v7` is only for apps that stay on 7.
+-   Never install `prisma@latest` or `@prisma/orm-postgres@latest` when the app will deploy on
+    Prisma Compute: the latest pair does not work with the Composer version the Console's setup
+    installs, so the deploy fails.
 
 ## When to Apply
 
-- A PostgreSQL project on Prisma ORM 6 or 7 asks to upgrade to Prisma 8 in one pass
-- A Prisma ORM 6 or 7 app wants to deploy on Prisma Compute, or the Console blocked its setup
-  with "move to Prisma 8": upgrade here, then deploy with `prisma-compute`
+-   A PostgreSQL project on Prisma ORM 6 or 7 asks to upgrade to Prisma 8 in one pass
+-   A Prisma ORM 6 or 7 app wants to deploy on Prisma Compute, or the Console blocked its setup
+    with "move to Prisma 8": upgrade here, then deploy with `prisma-compute`
 
 Not for: deploying on Compute (use `prisma-compute`, `deploy-existing-app`), MongoDB (use
 `prisma-mongodb-upgrade`), a Prisma ORM 7 app moving one route at a time beside Prisma 8
@@ -53,15 +53,15 @@ use those. Use Node.js 24.11 or newer if the app will run under `prisma dev`.
 
 ## The path
 
-| Step | What happens | Where the detail is |
-|------|--------------|---------------------|
-| 0 | Run the repo's own checks and record the results | `verify-upgrade-checklist` |
-| 1 | Remove `prisma`, install the versions above, remove `prisma generate` from scripts | this file |
-| 2 | Write the Prisma 8 `prisma.config.ts`, then `npx prisma skills sync` | `adopt-schema-and-migrations` |
-| 3 | `contract emit`, `db sign`, baseline migration, retire `prisma/migrations` | `adopt-schema-and-migrations` |
-| 4 | Create the Prisma 8 client and rewrite every query | `client-api-mapping` |
-| 5 | Remove `@prisma/client`, the adapter and the generated client | this file |
-| 6 | Run the same checks again and start the app | `verify-upgrade-checklist` |
+| Step | What happens                                                                       | Where the detail is           |
+| ---- | ---------------------------------------------------------------------------------- | ----------------------------- |
+| 0    | Run the repo's own checks and record the results                                   | `verify-upgrade-checklist`    |
+| 1    | Remove `prisma`, install the versions above, remove `prisma generate` from scripts | this file                     |
+| 2    | Write the Prisma 8 `prisma.config.ts`, then `npx prisma skills sync`               | `adopt-schema-and-migrations` |
+| 3    | `contract emit`, `db sign`, baseline migration, retire `prisma/migrations`         | `adopt-schema-and-migrations` |
+| 4    | Create the Prisma 8 client and rewrite every query                                 | `client-api-mapping`          |
+| 5    | Remove `@prisma/client`, the adapter and the generated client                      | this file                     |
+| 6    | Run the same checks again and start the app                                        | `verify-upgrade-checklist`    |
 
 In step 1, also remove `prisma generate` from `build`, `postinstall` and any other script: the
 Prisma 8 CLI has no `generate` and fails with `CLI.UNKNOWN_COMMAND`. Step 1 removes the only
@@ -90,18 +90,18 @@ finished first.
 
 The agent cannot do these; stop and ask:
 
-- Decide what to do about a database time zone other than UTC (see `client-api-mapping`).
-- Sign every other existing database (staging, production) with `npx prisma db sign`. The agent
-  has only the local one.
-- Review the change before it ships, especially when the repository has no tests.
+-   Decide what to do about a database time zone other than UTC (see `client-api-mapping`).
+-   Sign every other existing database (staging, production) with `npx prisma db sign`. The agent
+    has only the local one.
+-   Review the change before it ships, especially when the repository has no tests.
 
 ## Reference files
 
-| Reference | What it covers |
-|-----------|----------------|
+| Reference                                   | What it covers                                                                                                                             |
+| ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `references/adopt-schema-and-migrations.md` | The first `prisma.config.ts`, keeping `schema.prisma` as the contract, CommonJS `tsconfig`, the baseline, retiring the old migration setup |
-| `references/client-api-mapping.md` | The Prisma 8 client, Prisma ORM 6/7 calls to Prisma 8, and the differences that break rewrites |
-| `references/verify-upgrade-checklist.md` | Proving the upgrade with the repo's own checks |
+| `references/client-api-mapping.md`          | The Prisma 8 client, Prisma ORM 6/7 calls to Prisma 8, and the differences that break rewrites                                             |
+| `references/verify-upgrade-checklist.md`    | Proving the upgrade with the repo's own checks                                                                                             |
 
 ## Verified against
 

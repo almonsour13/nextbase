@@ -4,10 +4,10 @@ This reference configures **Prisma ORM 6 MongoDB** applications. Preserve an exi
 
 ## Prerequisites
 
-- MongoDB 4.2+
-- Replica Set configured (required for transactions)
-- Latest Prisma 6.x release, or your team's pinned Prisma 6 version
-- A Node.js and TypeScript version supported by the selected Prisma 6 release
+-   MongoDB 4.2+
+-   Replica Set configured (required for transactions)
+-   Latest Prisma 6.x release, or your team's pinned Prisma 6 version
+-   A Node.js and TypeScript version supported by the selected Prisma 6 release
 
 ## 1. Schema Configuration
 
@@ -65,9 +65,9 @@ DATABASE_URL="mongodb+srv://user:password@cluster.mongodb.net/mydb?retryWrites=t
 
 ## Migrations vs Introspection
 
-- **No Migrations**: MongoDB is schema-less. `prisma migrate` commands **do not work**.
-- **db push**: Use `prisma db push` to sync indexes and constraints.
-- **db pull**: Use `prisma db pull` to generate schema from existing data (sampling).
+-   **No Migrations**: MongoDB is schema-less. `prisma migrate` commands **do not work**.
+-   **db push**: Use `prisma db push` to sync indexes and constraints.
+-   **db pull**: Use `prisma db pull` to generate schema from existing data (sampling).
 
 ## Client setup
 
@@ -81,10 +81,10 @@ npm install @prisma/client@6 dotenv
 Generate with the matching CLI, then initialize the client without a SQL adapter:
 
 ```typescript
-import 'dotenv/config'
-import { PrismaClient } from '@prisma/client'
+import "dotenv/config";
+import { PrismaClient } from "@prisma/client";
 
-const prisma = new PrismaClient()
+const prisma = new PrismaClient();
 ```
 
 Use a read-only model query to verify connectivity. Review any index changes before applying `db push` to an existing database.
@@ -92,11 +92,13 @@ Use a read-only model query to verify connectivity. Review any index changes bef
 ## Common Issues
 
 ### "Transactions not supported"
+
 Ensure your MongoDB instance is a **Replica Set**. Standalone instances do not support transactions. Atlas clusters are replica sets by default.
 
 ### "Invalid ObjectID"
+
 Ensure fields referencing IDs are decorated with `@db.ObjectId` if the target is an ObjectID.
 
 ## References
 
-- [Prisma 6 MongoDB connector](https://www.prisma.io/docs/orm/v6/overview/databases/mongodb)
+-   [Prisma 6 MongoDB connector](https://www.prisma.io/docs/orm/v6/overview/databases/mongodb)

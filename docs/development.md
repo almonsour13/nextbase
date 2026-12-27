@@ -20,14 +20,16 @@ prisma/                     schema, migrations, bootstrap script
 ```ts
 "use server";
 
-export async function createThingAction(formData: FormData): Promise<ActionState> {
-  return runAction("things.create", async () => {
-    await requireAdmin();
-    const data = createThingSchema.parse(Object.fromEntries(formData));
-    await prisma.thing.create({ data });
-    revalidatePath("/admin/things");
-    return { ok: true, message: "Thing created." };
-  });
+export async function createThingAction(
+    formData: FormData,
+): Promise<ActionState> {
+    return runAction("things.create", async () => {
+        await requireAdmin();
+        const data = createThingSchema.parse(Object.fromEntries(formData));
+        await prisma.thing.create({ data });
+        revalidatePath("/admin/things");
+        return { ok: true, message: "Thing created." };
+    });
 }
 ```
 

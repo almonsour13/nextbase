@@ -1,73 +1,73 @@
 name: CI
 
 on:
-  push:
-    branches: ["main", "feature/**"]
-  pull_request:
-    branches: ["main"]
+    push:
+        branches: ["main", "feature/**"]
+    pull_request:
+        branches: ["main"]
 
 permissions:
-  contents: read
+    contents: read
 
 jobs:
-  quality:
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17
+    quality:
+        runs-on: ubuntu-latest
+        services:
+            postgres:
+                image: postgres:17
+                env:
+                    POSTGRES_USER: nextbase
+                    POSTGRES_PASSWORD: nextbase_dev
+                    POSTGRES_DB: nextbase
+                ports:
+                    - 5433:5432
+                options: >-
+                    --health-cmd "pg_isready -U nextbase -d nextbase"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
         env:
-          POSTGRES_USER: nextbase
-          POSTGRES_PASSWORD: nextbase_dev
-          POSTGRES_DB: nextbase
-        ports:
-          - 5433:5432
-        options: >-
-          --health-cmd "pg_isready -U nextbase -d nextbase"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
-    env:
-      DATABASE_URL: postgresql://nextbase:nextbase_dev@localhost:5433/nextbase
-      AUTH_SECRET: nextbase-ci-secret-value-that-is-not-used-in-production
-      AUTH_URL: http://localhost:3000
-      APP_URL: http://localhost:3000
-      NEXT_PUBLIC_APP_URL: http://localhost:3000
-      # Disposable credentials for the throwaway CI database only.
-      E2E_ADMIN_EMAIL: ci-admin@example.test
-      E2E_ADMIN_PASSWORD: ci-only-admin-password
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-      - name: Setup Node
-        uses: actions/setup-node@v4
-        with:
-          node-version: 22
-          cache: pnpm
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
-      - name: Generate Prisma Client
-        run: pnpm db:generate
-      - name: Validate database schema
-        run: pnpm db:validate
-      - name: Typecheck
-        run: pnpm typecheck
-      - name: Lint
-        run: pnpm lint
-      - name: Unit and component tests
-        run: pnpm test
-      - name: Apply migrations to the disposable CI database
-        run: pnpm db:deploy
-      - name: Create the CI administrator
-        run: pnpm db:bootstrap-admin
-        env:
-          BOOTSTRAP_ADMIN_CONFIRM: I_UNDERSTAND
-          BOOTSTRAP_ADMIN_EMAIL: ${{ env.E2E_ADMIN_EMAIL }}
-          BOOTSTRAP_ADMIN_PASSWORD: ${{ env.E2E_ADMIN_PASSWORD }}
-      - name: Build
-        run: pnpm build
-      - name: Install Playwright browser
-        run: pnpm exec playwright install --with-deps chromium
-      - name: Browser smoke tests
-        run: pnpm test:e2e
+            DATABASE_URL: postgresql://nextbase:nextbase_dev@localhost:5433/nextbase
+            AUTH_SECRET: nextbase-ci-secret-value-that-is-not-used-in-production
+            AUTH_URL: http://localhost:3000
+            APP_URL: http://localhost:3000
+            NEXT_PUBLIC_APP_URL: http://localhost:3000
+            # Disposable credentials for the throwaway CI database only.
+            E2E_ADMIN_EMAIL: ci-admin@example.test
+            E2E_ADMIN_PASSWORD: ci-only-admin-password
+        steps:
+            - name: Checkout
+              uses: actions/checkout@v4
+            - name: Setup pnpm
+              uses: pnpm/action-setup@v4
+            - name: Setup Node
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 22
+                  cache: pnpm
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
+            - name: Generate Prisma Client
+              run: pnpm db:generate
+            - name: Validate database schema
+              run: pnpm db:validate
+            - name: Typecheck
+              run: pnpm typecheck
+            - name: Lint
+              run: pnpm lint
+            - name: Unit and component tests
+              run: pnpm test
+            - name: Apply migrations to the disposable CI database
+              run: pnpm db:deploy
+            - name: Create the CI administrator
+              run: pnpm db:bootstrap-admin
+              env:
+                  BOOTSTRAP_ADMIN_CONFIRM: I_UNDERSTAND
+                  BOOTSTRAP_ADMIN_EMAIL: ${{ env.E2E_ADMIN_EMAIL }}
+                  BOOTSTRAP_ADMIN_PASSWORD: ${{ env.E2E_ADMIN_PASSWORD }}
+            - name: Build
+              run: pnpm build
+            - name: Install Playwright browser
+              run: pnpm exec playwright install --with-deps chromium
+            - name: Browser smoke tests
+              run: pnpm test:e2e

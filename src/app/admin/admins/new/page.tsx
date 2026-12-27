@@ -6,5 +6,5 @@ export const instant = false;
 export const metadata = { title: "Add administrator" };
 
 export default function NewAdministratorsPage() {
-  return <NewAccount role="ADMIN" />;
+    return <NewAccount role="ADMIN" />;
 }

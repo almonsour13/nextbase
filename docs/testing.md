@@ -5,11 +5,11 @@ end-to-end tests.
 
 ## Test layers
 
-| Layer | Tool | Purpose |
-| --- | --- | --- |
-| Unit | Vitest | Validate schemas, password hashing, pagination, API errors, and authorization helpers. |
-| Component | Vitest + Testing Library + jsdom | Verify reusable UI behavior and permission-aware navigation. |
-| End-to-end | Playwright | Exercise the application through a real browser. |
+| Layer      | Tool                             | Purpose                                                                                |
+| ---------- | -------------------------------- | -------------------------------------------------------------------------------------- |
+| Unit       | Vitest                           | Validate schemas, password hashing, pagination, API errors, and authorization helpers. |
+| Component  | Vitest + Testing Library + jsdom | Verify reusable UI behavior and permission-aware navigation.                           |
+| End-to-end | Playwright                       | Exercise the application through a real browser.                                       |
 
 ## Run tests
 
@@ -66,15 +66,15 @@ E2E_ADMIN_EMAIL=owner@example.com E2E_ADMIN_PASSWORD='...' pnpm test:e2e
 
 ## Adding tests
 
-- Keep unit and component tests next to the feature or infrastructure module
-  they cover, using `.test.ts` or `.test.tsx`.
-- Keep browser tests in `e2e/` using `.spec.ts`.
-- Mock external boundaries such as Auth.js and Prisma in isolated unit tests.
-- Prefer testing observable behavior and public contracts over implementation
-  details.
-- Never place real credentials, production data, or secrets in test fixtures.
-- Add database-backed integration tests only with an isolated test database
-  and an explicit reset/cleanup strategy.
+-   Keep unit and component tests next to the feature or infrastructure module
+    they cover, using `.test.ts` or `.test.tsx`.
+-   Keep browser tests in `e2e/` using `.spec.ts`.
+-   Mock external boundaries such as Auth.js and Prisma in isolated unit tests.
+-   Prefer testing observable behavior and public contracts over implementation
+    details.
+-   Never place real credentials, production data, or secrets in test fixtures.
+-   Add database-backed integration tests only with an isolated test database
+    and an explicit reset/cleanup strategy.
 
 The initial suite intentionally focuses on domain-neutral foundation behavior.
 Project-specific features should add their own fixtures and tests when the

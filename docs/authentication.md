@@ -2,13 +2,13 @@
 
 Auth.js with email/password and optional Google sign-in (see [Google OAuth](google-oauth.md)).
 
-| Concern | Where |
-| --- | --- |
-| Auth.js setup and callbacks | `src/auth.ts` |
-| Password check and login rate limit | `src/features/auth/authenticate.ts` |
-| Session validation | `src/features/auth/session.ts` |
-| Register, login, password actions | `src/features/auth/actions.ts` |
-| Reset tokens | `src/features/auth/password-reset.ts` |
+| Concern                             | Where                                 |
+| ----------------------------------- | ------------------------------------- |
+| Auth.js setup and callbacks         | `src/auth.ts`                         |
+| Password check and login rate limit | `src/features/auth/authenticate.ts`   |
+| Session validation                  | `src/features/auth/session.ts`        |
+| Register, login, password actions   | `src/features/auth/actions.ts`        |
+| Reset tokens                        | `src/features/auth/password-reset.ts` |
 
 ## Sessions
 
@@ -20,8 +20,8 @@ Signing out clears the cookie in that browser only. It does not revoke a copy of
 
 Reset links are single-use, last one hour, and only their SHA-256 hash is stored.
 
-- An administrator can create a link on any account's page and share it securely.
-- Self-service (`/forgot-password`) needs a delivery function. In `pnpm dev` the link is printed to the terminal. **In production it is off** until `getResetLinkSender()` in `src/features/auth/reset-sender.ts` returns a function that emails the link.
+-   An administrator can create a link on any account's page and share it securely.
+-   Self-service (`/forgot-password`) needs a delivery function. In `pnpm dev` the link is printed to the terminal. **In production it is off** until `getResetLinkSender()` in `src/features/auth/reset-sender.ts` returns a function that emails the link.
 
 ## Rate limits
 
@@ -29,5 +29,5 @@ Login, registration, password change and reset are limited **in process memory**
 
 ## Limits to know about
 
-- Registration says when an email is already registered.
-- There is no email verification, multi-factor authentication or account self-deletion.
+-   Registration says when an email is already registered.
+-   There is no email verification, multi-factor authentication or account self-deletion.

@@ -61,9 +61,9 @@ npx prisma service version start cpv_123
 npx prisma service version delete cpv_123 --confirm cpv_123
 ```
 
-- `promote` takes a version from a preview branch to production by rebuilding it with production env vars.
-- `rollback` puts production back on an existing version without a rebuild. Without `--to` it picks the version before the live one (`SERVICE.NO_PREVIOUS_VERSION` or `SERVICE.LIVE_VERSION_UNKNOWN` when it cannot), and it asks for consent with the target version id. In a non-interactive run, list versions first and pass `--to <id> --confirm <id>`.
-- A later production deploy creates a new version and makes it live, so fix the code before the next deploy after a rollback.
+-   `promote` takes a version from a preview branch to production by rebuilding it with production env vars.
+-   `rollback` puts production back on an existing version without a rebuild. Without `--to` it picks the version before the live one (`SERVICE.NO_PREVIOUS_VERSION` or `SERVICE.LIVE_VERSION_UNKNOWN` when it cannot), and it asks for consent with the target version id. In a non-interactive run, list versions first and pass `--to <id> --confirm <id>`.
+-   A later production deploy creates a new version and makes it live, so fix the code before the next deploy after a rollback.
 
 ## Custom Domains
 
@@ -93,13 +93,13 @@ npx prisma project variable delete STRIPE_KEY --group preview --confirm STRIPE_K
 npx prisma project variable group create staging --equals staging
 ```
 
-- Every write names its group with `--group`. `add` fails when the key exists in that group; use `update`.
-- Values are write-only. `list` shows keys and where they come from, never values, and nothing pulls them back into a `.env`.
-- Values resolve at deploy time. A change applies on the next deploy (or `promote`).
-- Keys match `[A-Z_][A-Z0-9_]*`; values are non-empty, up to 8 KB.
-- Passing only `KEY` reads the value from the current environment and keeps it out of shell history.
-- `COMPOSER_*` variables belong to the deploy. Do not edit them. Since Composer 0.45.0, the variables Composer sets (such as `DATABASE_URL` for a declared database) are stored on each service and win over a group value of the same name.
-- `project env add|update|list|delete` (`--role production|preview`, `--branch <name>`) still works and warns `PROJECT.ENV_SOON_DEPRECATED`. Its `--branch` writes branch overrides (warning `PROJECT.ENV_OVERRIDE_SOON_DEPRECATED`), which win over the group's value until Prisma Cloud removes them; do not add new ones. `project variable list --branch` marks existing ones `Override`. A workspace without variable groups gets `VARIABLE.GROUPS_NOT_ENABLED` from `project variable`; use `project env` there.
+-   Every write names its group with `--group`. `add` fails when the key exists in that group; use `update`.
+-   Values are write-only. `list` shows keys and where they come from, never values, and nothing pulls them back into a `.env`.
+-   Values resolve at deploy time. A change applies on the next deploy (or `promote`).
+-   Keys match `[A-Z_][A-Z0-9_]*`; values are non-empty, up to 8 KB.
+-   Passing only `KEY` reads the value from the current environment and keeps it out of shell history.
+-   `COMPOSER_*` variables belong to the deploy. Do not edit them. Since Composer 0.45.0, the variables Composer sets (such as `DATABASE_URL` for a declared database) are stored on each service and win over a group value of the same name.
+-   `project env add|update|list|delete` (`--role production|preview`, `--branch <name>`) still works and warns `PROJECT.ENV_SOON_DEPRECATED`. Its `--branch` writes branch overrides (warning `PROJECT.ENV_OVERRIDE_SOON_DEPRECATED`), which win over the group's value until Prisma Cloud removes them; do not add new ones. `project variable list --branch` marks existing ones `Override`. A workspace without variable groups gets `VARIABLE.GROUPS_NOT_ENABLED` from `project variable`; use `project env` there.
 
 ## Databases and Buckets
 
@@ -156,7 +156,7 @@ npx prisma service logs api --project my-app --branch feat-search --tail 200 --j
 
 ## References
 
-- [Deployments](https://www.prisma.io/docs/compute/deployments)
-- [Environment variables](https://www.prisma.io/docs/compute/environment-variables)
-- [Domains](https://www.prisma.io/docs/compute/domains)
-- [`service` command](https://www.prisma.io/docs/cli/service)
+-   [Deployments](https://www.prisma.io/docs/compute/deployments)
+-   [Environment variables](https://www.prisma.io/docs/compute/environment-variables)
+-   [Domains](https://www.prisma.io/docs/compute/domains)
+-   [`service` command](https://www.prisma.io/docs/cli/service)

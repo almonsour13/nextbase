@@ -2,9 +2,9 @@
 
 Prisma detects common AI-agent environments and blocks these commands until the user gives explicit consent:
 
-- `prisma migrate reset`
-- `prisma db push --force-reset`
-- `prisma db push --accept-data-loss`
+-   `prisma migrate reset`
+-   `prisma db push --force-reset`
+-   `prisma db push --accept-data-loss`
 
 ## Required workflow
 
@@ -24,4 +24,4 @@ The MCP server has no `migrate-reset` tool. Use the shell command only after con
 
 ## Reference
 
-- [Prisma ORM 7.9.0 release](https://github.com/prisma/prisma/releases/tag/7.9.0)
+-   [Prisma ORM 7.9.0 release](https://github.com/prisma/prisma/releases/tag/7.9.0)

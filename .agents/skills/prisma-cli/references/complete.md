@@ -19,4 +19,4 @@ Prisma also integrates with supported package-manager completion flows. `npx` an
 
 ## Reference
 
-- [Prisma ORM 7.9.0 release](https://github.com/prisma/prisma/releases/tag/7.9.0)
+-   [Prisma ORM 7.9.0 release](https://github.com/prisma/prisma/releases/tag/7.9.0)

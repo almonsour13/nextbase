@@ -28,10 +28,10 @@ Restart the Next.js development server after changing environment variables. The
 
 ## 3. Verify
 
-- Visit `/login` and `/register`.
-- Select **Continue with Google**.
-- Complete Google's consent flow and verify that the browser returns to `/dashboard`.
-- Confirm that the user and OAuth account are persisted in PostgreSQL.
-- Test an existing email/password account with the same Google email. Account linking is deliberately not enabled automatically; Auth.js may require the user to authenticate through the original method first. Do not enable dangerous email-based account linking just to bypass this protection.
+-   Visit `/login` and `/register`.
+-   Select **Continue with Google**.
+-   Complete Google's consent flow and verify that the browser returns to `/dashboard`.
+-   Confirm that the user and OAuth account are persisted in PostgreSQL.
+-   Test an existing email/password account with the same Google email. Account linking is deliberately not enabled automatically; Auth.js may require the user to authenticate through the original method first. Do not enable dangerous email-based account linking just to bypass this protection.
 
 The provider is configured with the standard Auth.js Google provider and uses the existing Prisma adapter. Sessions remain JWT-based because Credentials authentication is still enabled.

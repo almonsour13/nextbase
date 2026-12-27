@@ -1,21 +1,33 @@
 import type { ReactNode } from "react";
 
 type StatCardProps = {
-  label: string;
-  value: string | number;
-  description?: string;
-  icon?: ReactNode;
+    label: string;
+    value: string | number;
+    description?: string;
+    icon?: ReactNode;
 };
 
 export function StatCard({ label, value, description, icon }: StatCardProps) {
-  return (
-    <article className="rounded-lg border bg-card p-5">
-      <div className="flex items-center justify-between gap-3">
-        <p className="text-sm font-medium text-muted-foreground">{label}</p>
-        {icon ? <span className="text-muted-foreground" aria-hidden="true">{icon}</span> : null}
-      </div>
-      <p className="mt-3 text-3xl font-semibold tabular-nums tracking-tight">{value}</p>
-      {description ? <p className="mt-2 text-xs leading-5 text-muted-foreground">{description}</p> : null}
-    </article>
-  );
+    return (
+        <article className="rounded-lg border bg-card p-5">
+            <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-medium text-muted-foreground">
+                    {label}
+                </p>
+                {icon ? (
+                    <span className="text-muted-foreground" aria-hidden="true">
+                        {icon}
+                    </span>
+                ) : null}
+            </div>
+            <p className="mt-3 text-3xl font-semibold tabular-nums tracking-tight">
+                {value}
+            </p>
+            {description ? (
+                <p className="mt-2 text-xs leading-5 text-muted-foreground">
+                    {description}
+                </p>
+            ) : null}
+        </article>
+    );
 }
