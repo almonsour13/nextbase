@@ -31,9 +31,7 @@ function show(filters: AccountFilters, mode: "push" | "replace" = "push") {
 }
 
 export function AccountList({ role, title, timeZone }: AccountListProps) {
-    const filters = parseAccountFilters(
-        Object.fromEntries(useSearchParams()),
-    );
+    const filters = parseAccountFilters(Object.fromEntries(useSearchParams()));
     const { q, status, page } = filters;
     const { data, error, isPlaceholderData, refetch } = useAccountList(
         role,

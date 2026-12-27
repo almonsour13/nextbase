@@ -2,8 +2,8 @@ import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 import Link from "next/link";
 
 import {
-    accountKeys,
-    parseAccountFilters,
+  accountKeys,
+  parseAccountFilters,
 } from "@/features/admin/accounts/api/account-queries";
 import { AccountList } from "@/features/admin/accounts/components/account-list";
 import type { AccountRole } from "@/features/admin/accounts/schemas/account.schema";
