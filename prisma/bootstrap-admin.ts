@@ -45,7 +45,7 @@ async function main() {
     }
 
     const role = await tx.role.upsert({
-      where: { key: roleKey },
+      where: { key: adminRoleKey },
       create: {
         key: adminRoleKey,
         name: adminRoleName,
