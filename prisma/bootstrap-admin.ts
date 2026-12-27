@@ -14,7 +14,11 @@ if (process.env.BOOTSTRAP_ADMIN_CONFIRM !== "I_UNDERSTAND") {
 if (!connectionString || !email || !roleKey || !roleName) {
   throw new Error("Set DATABASE_URL, BOOTSTRAP_ADMIN_EMAIL, BOOTSTRAP_ADMIN_ROLE_KEY, and BOOTSTRAP_ADMIN_ROLE_NAME.");
 }
-if (!/^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$/.test(roleKey)) {
+const adminEmail: string = email;
+const adminRoleKey: string = roleKey;
+const adminRoleName: string = roleName;
+
+if (!/^[a-z][a-z0-9]*(?:[._-][a-z0-9]+)*$/.test(adminRoleKey)) {
   throw new Error("BOOTSTRAP_ADMIN_ROLE_KEY must be a lowercase key such as platform.owner.");
 }
 
@@ -25,7 +29,7 @@ const prisma = new PrismaClient({
 async function main() {
   await prisma.$transaction(async (tx) => {
     const user = await tx.user.findUnique({
-      where: { email },
+      where: { email: adminEmail },
       select: { id: true },
     });
     if (!user) {
@@ -33,7 +37,7 @@ async function main() {
     }
 
     const existingRole = await tx.role.findUnique({
-      where: { key: roleKey },
+      where: { key: adminRoleKey },
       include: { users: { select: { userId: true } } },
     });
     if (existingRole?.users.some((assignment) => assignment.userId !== user.id)) {
@@ -43,11 +47,11 @@ async function main() {
     const role = await tx.role.upsert({
       where: { key: roleKey },
       create: {
-        key: roleKey,
-        name: roleName,
+        key: adminRoleKey,
+        name: adminRoleName,
         description: "Privileged role provisioned through the trusted bootstrap command.",
       },
-      update: { name: roleName },
+      update: { name: adminRoleName },
       select: { id: true },
     });
 
