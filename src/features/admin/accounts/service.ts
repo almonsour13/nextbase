@@ -7,7 +7,7 @@ import {
   updateAccountSchema,
   type AccountRole,
   type AccountStatus,
-} from "@/features/accounts/schemas";
+} from "@/features/admin/accounts/schemas";
 import { hashPassword } from "@/features/auth/password";
 import { createPasswordResetLink } from "@/features/auth/password-reset";
 import { requireAdmin } from "@/server/infrastructure/authorization/guards";

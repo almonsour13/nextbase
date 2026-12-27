@@ -1,4 +1,4 @@
-import { DashboardShell } from "@/features/dashboard/components/dashboard-shell";
+import { AdminShell } from "@/layouts/admin/admin-shell";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 
 // Authentication is request-specific.
@@ -9,8 +9,8 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
   const user = await requireAdminPage();
 
   return (
-    <DashboardShell area="admin" userName={user.name} userEmail={user.email}>
+    <AdminShell userName={user.name} userEmail={user.email}>
       {children}
-    </DashboardShell>
+    </AdminShell>
   );
 }

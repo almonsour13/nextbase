@@ -2,7 +2,7 @@ import Link from "next/link";
 
 import type { Column } from "@/components/shared/data-table";
 import { StatusBadge } from "@/components/shared/status-badge";
-import type { Account } from "@/features/accounts/service";
+import type { Account } from "@/features/admin/accounts/service";
 import { formatDate } from "@/lib/format";
 
 export const accountPath = (account: Pick<Account, "id" | "accountRole">) =>

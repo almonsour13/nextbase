@@ -6,9 +6,9 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { Notice } from "@/components/shared/notice";
 import { PageHeader } from "@/components/shared/page-header";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { accountColumns } from "@/features/accounts/components/account-columns";
-import type { AccountRole } from "@/features/accounts/schemas";
-import { listAccounts } from "@/features/accounts/service";
+import { accountColumns } from "@/features/admin/accounts/components/account-columns";
+import type { AccountRole } from "@/features/admin/accounts/schemas";
+import { listAccounts } from "@/features/admin/accounts/service";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 
 const copy = {
