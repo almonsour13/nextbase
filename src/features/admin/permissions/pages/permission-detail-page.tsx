@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Field } from "@/shared/components/action-form";
@@ -22,13 +21,9 @@ export async function PermissionDetailPage({
 
     return (
         <div className="max-w-xl space-y-6">
-            <Link
-                href="/admin/permissions"
-                className="text-sm text-muted-foreground hover:underline"
-            >
-                Back to permissions
-            </Link>
-            <PageHeader title={permission.name} description={permission.key} />
+            <PageHeader
+                back={{ href: "/admin/permissions", label: "Back to permissions" }}
+                title={permission.name} description={permission.key} />
             <EditPermissionForm
                 permissionId={permission.id}
                 submitLabel="Save changes"

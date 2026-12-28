@@ -1,6 +1,12 @@
+import { cn } from "@/shared/lib/utils";
 import type { ReactNode } from "react";
 
-export type Column<Row> = { header: string; cell: (row: Row) => ReactNode };
+export type Column<Row> = {
+    header: string;
+    cell: (row: Row) => ReactNode;
+    /** Applied to the header and cells, e.g. "hidden md:table-cell". */
+    className?: string;
+};
 
 type DataTableProps<Row> = {
     caption: string;
@@ -34,7 +40,7 @@ export function DataTable<Row>({
                             <th
                                 key={column.header}
                                 scope="col"
-                                className="px-4 py-3 font-medium whitespace-nowrap"
+                                className={cn("px-4 py-3 font-medium whitespace-nowrap", column.className)}
                             >
                                 {column.header}
                             </th>
@@ -47,7 +53,7 @@ export function DataTable<Row>({
                             {columns.map((column) => (
                                 <td
                                     key={column.header}
-                                    className="px-4 py-3 align-middle whitespace-nowrap"
+                                    className={cn("px-4 py-3 align-middle whitespace-nowrap", column.className)}
                                 >
                                     {column.cell(row)}
                                 </td>

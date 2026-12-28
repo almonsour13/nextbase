@@ -3,12 +3,11 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { ActionForm, CheckboxOption, Field, HiddenField } from "./action-form";
+import { ActionForm, Field, HiddenField } from "./action-form";
 
 const schema = z.object({
     token: z.string(),
     name: z.string().trim().min(2, "Too short."),
-    ids: z.array(z.string()),
 });
 
 function setup() {
@@ -17,15 +16,10 @@ function setup() {
         <ActionForm
             schema={schema}
             action={action}
-            defaultValues={{ ids: [] }}
             submitLabel="Save"
         >
             <HiddenField name="token" value="t1" />
             <Field label="Name" name="name" defaultValue="Ana" />
-            <label>
-                <CheckboxOption name="ids" value="a" />
-                Only box
-            </label>
         </ActionForm>,
     );
     const save = () =>
@@ -36,15 +30,13 @@ function setup() {
 describe("ActionForm", () => {
     afterEach(cleanup);
 
-    it("submits defaults, hidden values and a list from one checkbox", async () => {
+    it("submits field and hidden values", async () => {
         const { action, save } = setup();
-        fireEvent.click(screen.getByLabelText("Only box"));
         save();
         await vi.waitFor(() =>
             expect(action).toHaveBeenCalledWith({
                 token: "t1",
                 name: "Ana",
-                ids: ["a"],
             }),
         );
     });

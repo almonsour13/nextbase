@@ -5,7 +5,6 @@ import { Loader2 } from "lucide-react";
 import { useId, useState, type ComponentProps, type ReactNode } from "react";
 import {
     FormProvider,
-    useController,
     useForm,
     useFormContext,
     type DefaultValues,
@@ -15,7 +14,8 @@ import {
 import { toast } from "sonner";
 import type { z } from "zod";
 
-import { inputClass } from "@/shared/components/input-class";
+import { NativeSelect } from "@/shared/components/native-select";
+import { Input } from "@/shared/components/ui/input";
 import { Button } from "@/shared/components/ui/button";
 import type { ActionState } from "@/shared/lib/action-state";
 import { cn } from "@/shared/lib/utils";
@@ -27,7 +27,8 @@ export type ActionFormProps<Schema extends FormSchema = FormSchema> = {
     action: (values: z.output<Schema>) => Promise<ActionState | void>;
     /** For controlled fields. Other fields can use their own `defaultValue`. */
     defaultValues?: DefaultValues<z.input<Schema>>;
-    children: ReactNode;
+    /** Fields. Leave out for a button-only form. */
+    children?: ReactNode;
     submitLabel: string;
     pendingLabel?: string;
     className?: string;
@@ -110,11 +111,10 @@ export function ActionForm<Schema extends FormSchema>({
                 {state.link ? (
                     <label className="block space-y-1.5 text-sm font-medium">
                         One-time reset link (shown only now)
-                        <input
+                        <Input
                             readOnly
                             value={state.link}
                             onFocus={(event) => event.currentTarget.select()}
-                            className={inputClass}
                         />
                     </label>
                 ) : null}
@@ -123,7 +123,8 @@ export function ActionForm<Schema extends FormSchema>({
                     <Button
                         type="submit"
                         disabled={pending || (requireChanges && !isDirty)}
-                        className={cn("h-10 px-4", submitClassName)}
+                        size="lg"
+                        className={cn("px-4", submitClassName)}
                     >
                         {pending ? (
                             <Loader2
@@ -163,10 +164,9 @@ export function Field({ label, name, hint, className, ...props }: FieldProps) {
             <label htmlFor={id} className="text-sm font-medium">
                 {label}
             </label>
-            <input
+            <Input
                 aria-invalid={Boolean(error)}
                 aria-describedby={messageId}
-                className={inputClass}
                 {...props}
                 {...register(name)}
                 id={id}
@@ -201,41 +201,14 @@ export function SelectField({
 
     return (
         <div className="space-y-1.5">
-            <select
+            <NativeSelect
                 aria-invalid={Boolean(error)}
-                className={inputClass}
                 {...props}
                 {...register(name)}
             >
                 {children}
-            </select>
+            </NativeSelect>
             {error ? <p className="text-xs text-destructive">{error}</p> : null}
         </div>
-    );
-}
-
-/** One box of a list. Controlled, so the value is an array even with one box. */
-export function CheckboxOption({
-    name,
-    value,
-    ...props
-}: ComponentProps<"input"> & { name: string; value: string }) {
-    const { field } = useController({ name });
-    const selected: string[] = field.value ?? [];
-
-    return (
-        <input
-            {...props}
-            type="checkbox"
-            name={name}
-            checked={selected.includes(value)}
-            onChange={(event) =>
-                field.onChange(
-                    event.target.checked
-                        ? [...selected, value].sort()
-                        : selected.filter((item) => item !== value),
-                )
-            }
-        />
     );
 }

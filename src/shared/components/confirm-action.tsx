@@ -47,33 +47,29 @@ export function ConfirmAction({
     return (
         <AlertDialog.Root open={open} onOpenChange={setOpen}>
             <AlertDialog.Trigger
-                render={<Button variant={variant} className="h-9 px-3" />}
+                render={<Button variant={variant} />}
             >
                 {label}
             </AlertDialog.Trigger>
             <AlertDialog.Portal>
                 <AlertDialog.Backdrop className="fixed inset-0 z-40 bg-black/40" />
-                <AlertDialog.Popup className="fixed top-1/2 left-1/2 z-50 w-[calc(100vw-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-popover p-6 text-popover-foreground shadow-lg">
+                <AlertDialog.Popup className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100vw-2rem)] overflow-y-auto max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-popover p-6 text-popover-foreground shadow-lg">
                     <AlertDialog.Title className="text-base font-semibold">
                         {title}
                     </AlertDialog.Title>
                     <AlertDialog.Description className="mt-2 text-sm leading-6 text-muted-foreground">
                         {description}
                     </AlertDialog.Description>
-                    <div className="mt-6 flex justify-end gap-2">
+                    <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                         <AlertDialog.Close
                             render={
-                                <Button
-                                    variant="outline"
-                                    className="h-9 px-3"
-                                />
+                                <Button variant="outline" />
                             }
                         >
                             Cancel
                         </AlertDialog.Close>
                         <Button
                             variant={variant}
-                            className="h-9 px-3"
                             disabled={pending}
                             onClick={confirm}
                         >

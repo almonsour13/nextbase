@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { CheckboxOption, Field } from "@/shared/components/action-form";
+import { Field } from "@/shared/components/action-form";
+import { PermissionCheckboxes } from "@/features/admin/roles/components/permission-checkboxes";
 import { PageHeader } from "@/shared/components/page-header";
 import {
     groupByCategory,
@@ -33,13 +34,9 @@ export async function RoleDetailPage({
 
     return (
         <div className="max-w-2xl space-y-6">
-            <Link
-                href="/admin/roles"
-                className="text-sm text-muted-foreground hover:underline"
-            >
-                Back to roles
-            </Link>
-            <PageHeader title={role.name} description={role.key} />
+            <PageHeader
+                back={{ href: "/admin/roles", label: "Back to roles" }}
+                title={role.name} description={role.key} />
             <EditRoleForm
                 roleId={role.id}
                 permissionIds={[...granted].sort()}
@@ -72,38 +69,7 @@ export async function RoleDetailPage({
                         .
                     </p>
                 ) : (
-                    groupByCategory(permissions).map(([category, items]) => (
-                        <fieldset
-                            key={category}
-                            className="rounded-lg border bg-background p-4"
-                        >
-                            <legend className="px-1 text-sm font-semibold">
-                                {category}
-                            </legend>
-                            <div className="grid gap-3 sm:grid-cols-2">
-                                {items.map((permission) => (
-                                    <label
-                                        key={permission.id}
-                                        className="flex items-start gap-3 text-sm"
-                                    >
-                                        <CheckboxOption
-                                            name="permissionIds"
-                                            value={permission.id}
-                                            className="mt-0.5 size-4 accent-primary"
-                                        />
-                                        <span>
-                                            <span className="block font-medium">
-                                                {permission.name}
-                                            </span>
-                                            <span className="block font-mono text-xs text-muted-foreground">
-                                                {permission.key}
-                                            </span>
-                                        </span>
-                                    </label>
-                                ))}
-                            </div>
-                        </fieldset>
-                    ))
+                    <PermissionCheckboxes showKeys groups={groupByCategory(permissions)} />
                 )}
             </EditRoleForm>
         </div>

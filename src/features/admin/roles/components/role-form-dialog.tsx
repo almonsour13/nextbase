@@ -1,9 +1,14 @@
 "use client";
 
+import {
+    PermissionCheckboxes,
+    type PermissionGroup,
+} from "@/features/admin/roles/components/permission-checkboxes";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useController, useForm } from "react-hook-form";
+import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 
@@ -37,11 +42,6 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { Textarea } from "@/shared/components/ui/textarea";
 
-export type PermissionGroup = [
-    category: string,
-    permissions: { id: string; name: string; key: string }[],
-];
-
 type RoleFormDialogProps = {
     /** Leave out to create a role. */
     roleId?: string;
@@ -68,14 +68,7 @@ export function RoleFormDialog({
     // Saving before the role loads would remove all of its permissions.
     const ready = !isEdit || role !== undefined;
 
-    const {
-        register,
-        control,
-        handleSubmit,
-        reset,
-        setError,
-        formState: { errors, isSubmitting, isDirty },
-    } = useForm<RoleFormInput, unknown, RoleFormValues>({
+    const form = useForm<RoleFormInput, unknown, RoleFormValues>({
         // An existing key is read-only, so editing does not validate it.
         resolver: zodResolver(
             isEdit
@@ -84,12 +77,13 @@ export function RoleFormDialog({
         ),
         defaultValues: formValues(),
     });
-    // Controlled, so the value stays an array even with a single checkbox.
-    const { field: permissionIds } = useController({
-        control,
-        name: "permissionIds",
-    });
-    const selected = permissionIds.value ?? [];
+    const {
+        register,
+        handleSubmit,
+        reset,
+        setError,
+        formState: { errors, isSubmitting, isDirty },
+    } = form;
     const id = (field: string) => `role-${role?.id ?? "new"}-${field}`;
 
     // defaultValues are read once, so apply the role when it arrives.
@@ -136,13 +130,13 @@ export function RoleFormDialog({
                 render={
                     <Button
                         variant={isEdit ? "outline" : "default"}
-                        className={isEdit ? "h-9 px-3" : "h-10 px-4"}
+                        size={isEdit ? "default" : "lg"}
                     />
                 }
             >
                 {isEdit ? "Edit" : "New role"}
             </DialogTrigger>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+            <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
                         {isEdit ? "Edit role" : "New role"}
@@ -156,7 +150,8 @@ export function RoleFormDialog({
                 {error ? (
                     <QueryError error={error} retry={() => void refetch()} />
                 ) : null}
-                <form noValidate onSubmit={onSubmit} className="grid gap-4">
+                <FormProvider {...form}>
+                    <form noValidate onSubmit={onSubmit} className="grid gap-4">
                     {/* The overlay covers the fields only, so Cancel stays usable. */}
                     <div className="relative">
                         <fieldset disabled={!ready} className="min-w-0">
@@ -210,50 +205,7 @@ export function RoleFormDialog({
                                         There are no permissions yet.
                                     </p>
                                 ) : null}
-                                {permissionGroups.map(([category, items]) => (
-                                    <fieldset
-                                        key={category}
-                                        className="rounded-lg border p-3"
-                                    >
-                                        <legend className="px-1 text-sm font-semibold">
-                                            {category}
-                                        </legend>
-                                        <div className="grid gap-3 sm:grid-cols-2">
-                                            {items.map((permission) => (
-                                                <label
-                                                    key={permission.id}
-                                                    className="flex items-start gap-2 text-sm"
-                                                >
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={selected.includes(
-                                                            permission.id,
-                                                        )}
-                                                        onChange={(event) =>
-                                                            permissionIds.onChange(
-                                                                event.target
-                                                                    .checked
-                                                                    ? [
-                                                                          ...selected,
-                                                                          permission.id,
-                                                                      ].sort()
-                                                                    : selected.filter(
-                                                                          (
-                                                                              value,
-                                                                          ) =>
-                                                                              value !==
-                                                                              permission.id,
-                                                                      ),
-                                                            )
-                                                        }
-                                                        className="mt-0.5 size-4 accent-primary"
-                                                    />
-                                                    {permission.name}
-                                                </label>
-                                            ))}
-                                        </div>
-                                    </fieldset>
-                                ))}
+                                <PermissionCheckboxes groups={permissionGroups} />
                                 <FieldError>
                                     {errors.permissionIds?.message}
                                 </FieldError>
@@ -300,6 +252,7 @@ export function RoleFormDialog({
                         </Button>
                     </DialogFooter>
                 </form>
+                </FormProvider>
             </DialogContent>
         </Dialog>
     );

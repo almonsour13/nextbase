@@ -7,7 +7,7 @@ import { PermissionFormDialog } from "@/features/admin/permissions/components/pe
 import { groupByCategory } from "@/features/admin/permissions/group-by-category";
 import { usePermissionList } from "@/features/admin/permissions/hooks/use-permission-list";
 import { EmptyState } from "@/shared/components/empty-state";
-import { inputClass } from "@/shared/components/input-class";
+import { Input } from "@/shared/components/ui/input";
 import { PageLoading } from "@/shared/components/page-loading";
 import { QueryError } from "@/shared/components/query-error";
 import { SectionHeading } from "@/shared/components/section-heading";
@@ -36,7 +36,7 @@ export function PermissionList() {
                     <option key={category} value={category} />
                 ))}
             </datalist>
-            <input
+            <Input
                 type="search"
                 value={search}
                 maxLength={100}
@@ -52,7 +52,7 @@ export function PermissionList() {
                 }}
                 placeholder="Search permissions"
                 aria-label="Search permissions"
-                className={`${inputClass} sm:max-w-sm`}
+                className="sm:max-w-sm"
             />
             {matches.length === 0 ? (
                 <EmptyState

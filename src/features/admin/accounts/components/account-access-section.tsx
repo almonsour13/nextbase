@@ -1,0 +1,89 @@
+import {
+    AccountRoleButton,
+    AccountStatusButton,
+    DeleteAccountButton,
+} from "@/features/admin/accounts/components/account-actions";
+import type { getAccount } from "@/features/admin/accounts/server/account.service";
+import { SectionHeading } from "@/shared/components/section-heading";
+
+type AccountAccessSectionProps = {
+    account: NonNullable<Awaited<ReturnType<typeof getAccount>>>;
+    /** Administrators cannot change their own access. */
+    isSelf: boolean;
+};
+
+/** Status, administrator access and deletion, each behind a confirmation. */
+export function AccountAccessSection({ account, isSelf }: AccountAccessSectionProps) {
+    const name = account.name || account.email || "this account";
+
+    return (
+        <section className="space-y-4 rounded-lg border bg-card p-5 sm:p-6">
+            <SectionHeading
+                title="Access"
+                description={
+                    isSelf
+                        ? "You cannot change your own access. Ask another administrator."
+                        : "Inactive and suspended accounts are signed out and cannot sign in."
+                }
+            />
+            {isSelf ? null : (
+                <div className="flex flex-wrap gap-2">
+                    {account.status !== "ACTIVE" ? (
+                        <AccountStatusButton
+                            accountId={account.id}
+                            status="ACTIVE"
+                            label="Activate"
+                            title="Activate account?"
+                            description={`${name} will be able to sign in again.`}
+                        />
+                    ) : (
+                        <AccountStatusButton
+                            accountId={account.id}
+                            status="INACTIVE"
+                            label="Deactivate"
+                            title="Deactivate account?"
+                            description={`${name} will be signed out. You can reactivate the account later.`}
+                        />
+                    )}
+                    {account.status !== "SUSPENDED" ? (
+                        <AccountStatusButton
+                            accountId={account.id}
+                            status="SUSPENDED"
+                            label="Suspend"
+                            destructive
+                            title="Suspend account?"
+                            description={`${name} will be signed out until an administrator reactivates the account.`}
+                        />
+                    ) : null}
+                    {account.accountRole === "USER" ? (
+                        <>
+                            <AccountRoleButton
+                                accountId={account.id}
+                                accountRole="ADMIN"
+                                label="Make administrator"
+                                title="Give administrator access?"
+                                description={`${name} will be able to manage every account, including yours.`}
+                            />
+                            <DeleteAccountButton
+                                accountId={account.id}
+                                label="Delete account"
+                                destructive
+                                title="Delete account permanently?"
+                                description={`This removes ${name} and their linked data. It cannot be undone.`}
+                            />
+                        </>
+                    ) : (
+                        <AccountRoleButton
+                            accountId={account.id}
+                            accountRole="USER"
+                            label="Remove administrator access"
+                            destructive
+                            title="Remove administrator access?"
+                            description={`${name} will become a regular user.`}
+                        />
+                    )}
+                </div>
+            )}
+        </section>
+    );
+}

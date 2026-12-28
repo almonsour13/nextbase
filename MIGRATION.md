@@ -65,3 +65,7 @@ Remaining:
 - Run the Playwright tests against a disposable database.
 - Detail pages and profile forms still refresh through `router.refresh()`.
 - Administrators can assign application roles to themselves. No code calls `requirePermission()` yet; decide on a rule before one does.
+
+## UI consistency pass
+
+- src/shared/components/input-class.ts -> src/shared/components/native-select.tsx (text inputs now use ui/input)

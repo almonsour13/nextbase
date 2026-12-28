@@ -75,7 +75,7 @@ export function DashboardShell({
                         </p>
                     </div>
                     <form action={signOutAction}>
-                        <SignOutButton variant="ghost" className="h-9 w-full justify-start px-3" />
+                        <SignOutButton variant="ghost" className="w-full justify-start px-3" />
                     </form>
                 </div>
             </aside>
@@ -83,17 +83,22 @@ export function DashboardShell({
             <div className="min-h-screen lg:pl-64">
                 <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
                     <div className="flex h-16 items-center justify-between gap-4 px-5 sm:px-8">
-                        <span className="text-sm font-medium">
+                        <div className="flex min-w-0 items-center gap-2 text-sm font-medium">
+                        <Link href={home} className="font-semibold lg:hidden">
+                            {appConfig.name}
+                        </Link>
+                        <span className="truncate text-muted-foreground lg:text-foreground">
                             {sectionName}
                         </span>
+                    </div>
                         <form action={signOutAction} className="lg:hidden">
-                            <SignOutButton variant="outline" className="h-9 px-3" />
+                            <SignOutButton variant="outline" />
                         </form>
                     </div>
                     <NavLinks
                         items={items}
                         label="Mobile navigation"
-                        className="flex gap-1 overflow-x-auto border-t px-4 py-2 lg:hidden"
+                        className="flex flex-wrap gap-1 border-t px-2 py-2 sm:px-5 lg:hidden"
                     />
                 </header>
                 <main

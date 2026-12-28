@@ -64,7 +64,7 @@ export async function AccountListPage({
         actions={
           <Link
             href={`${path}/new`}
-            className={buttonVariants({ className: "h-10 px-4" })}
+            className={buttonVariants({ size: "lg", className: "px-4" })}
           >
             {add}
           </Link>

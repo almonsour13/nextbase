@@ -190,6 +190,7 @@ test("reset links work once and password changes end sessions", async () => {
 
 test("manages application roles and administrator access", async () => {
     await admin.goto("/admin/permissions");
+    await admin.getByRole("button", { name: "New permission" }).click();
     await field(admin, "Name").fill("Export reports");
     await field(admin, "Key").fill(`reports.export${stamp}`);
     await field(admin, "Category").fill("Dashboard");
@@ -197,6 +198,7 @@ test("manages application roles and administrator access", async () => {
     await expect(admin.getByText(`reports.export${stamp}`)).toBeVisible();
 
     await admin.goto("/admin/roles");
+    await admin.getByRole("button", { name: "New role" }).click();
     await field(admin, "Name").fill(`Reporter ${stamp}`);
     await field(admin, "Key").fill(`reporter.${stamp}`);
     await admin.getByRole("button", { name: "Create role" }).click();
@@ -224,19 +226,11 @@ test("manages application roles and administrator access", async () => {
     await admin
         .getByRole("listitem")
         .filter({ hasText: `reports.export${stamp}` })
-        .getByRole("link", { name: "Edit" })
+        .getByRole("button", { name: "Edit" })
         .click();
-    await expect(
-        admin.getByRole("heading", { name: "Export reports" }),
-    ).toBeVisible();
     await field(admin, "Category").fill(`Module ${stamp}`);
     await admin.getByRole("button", { name: "Save changes" }).click();
-    await expect(
-        admin
-            .getByRole("status")
-            .filter({ hasText: "Permission saved." })
-            .first(),
-    ).toBeVisible();
+    await expect(admin.getByRole("dialog")).toBeHidden();
     await admin.goto("/admin/permissions");
     await expect(
         admin.getByRole("region", { name: `Module ${stamp}` }),

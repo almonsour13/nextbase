@@ -23,7 +23,7 @@ export function QueryError({
                     : "Could not load the latest data."}
             </p>
             {denied ? null : (
-                <Button variant="outline" onClick={retry} className="h-9 px-3">
+                <Button variant="outline" onClick={retry}>
                     Try again
                 </Button>
             )}

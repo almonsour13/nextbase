@@ -3,10 +3,8 @@
 import Link from "next/link";
 
 import { DeleteRoleButton } from "@/features/admin/roles/components/role-actions";
-import {
-    RoleFormDialog,
-    type PermissionGroup,
-} from "@/features/admin/roles/components/role-form-dialog";
+import type { PermissionGroup } from "@/features/admin/roles/components/permission-checkboxes";
+import { RoleFormDialog } from "@/features/admin/roles/components/role-form-dialog";
 import { useRoleList } from "@/features/admin/roles/hooks/use-role-list";
 import { EmptyState } from "@/shared/components/empty-state";
 import { PageLoading } from "@/shared/components/page-loading";

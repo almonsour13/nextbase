@@ -20,14 +20,19 @@ export const getAccountColumns = (
             </Link>
         ),
     },
-    { header: "Email", cell: (account) => account.email ?? "None" },
+    {
+        header: "Email",
+        className: "break-all whitespace-normal sm:break-normal",
+        cell: (account) => account.email ?? "None",
+    },
     {
         header: "Status",
         cell: (account) => <StatusBadge status={account.status} />,
     },
-    { header: "Registered", cell: (account) => formatDate(account.createdAt, timeZone) },
+    { header: "Registered", className: "hidden md:table-cell", cell: (account) => formatDate(account.createdAt, timeZone) },
     {
         header: "Last sign-in",
+        className: "hidden md:table-cell",
         cell: (account) => formatDate(account.lastLoginAt, timeZone),
     },
 ];

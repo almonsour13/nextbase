@@ -107,13 +107,13 @@ export function PermissionFormDialog({
                 render={
                     <Button
                         variant={isEdit ? "outline" : "default"}
-                        className={isEdit ? "h-9 px-3" : "h-10 px-4"}
+                        size={isEdit ? "default" : "lg"}
                     />
                 }
             >
                 {isEdit ? "Edit" : "New permission"}
             </DialogTrigger>
-            <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+            <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
                         {isEdit ? "Edit permission" : "New permission"}

@@ -26,7 +26,7 @@ export function ErrorState({
                 Try again. If it keeps happening, contact support
                 {error.digest ? ` and quote ${error.digest}` : ""}.
             </p>
-            <Button onClick={retry} className="h-10 px-4">
+            <Button onClick={retry} size="lg" className="px-4">
                 Try again
             </Button>
         </div>

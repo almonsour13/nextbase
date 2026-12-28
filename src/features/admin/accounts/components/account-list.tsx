@@ -13,7 +13,8 @@ import { useAccountList } from "@/features/admin/accounts/hooks/use-account-list
 import type { AccountRole } from "@/features/admin/accounts/schemas/account.schema";
 import { DataTable } from "@/shared/components/data-table";
 import { EmptyState } from "@/shared/components/empty-state";
-import { inputClass } from "@/shared/components/input-class";
+import { NativeSelect } from "@/shared/components/native-select";
+import { Input } from "@/shared/components/ui/input";
 import { PageLoading } from "@/shared/components/page-loading";
 import { QueryError } from "@/shared/components/query-error";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
@@ -87,7 +88,7 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
                     show({ q: draft.text.trim(), status, page: 1 });
                 }}
             >
-                <input
+                <Input
                     name="q"
                     type="search"
                     value={draft.text}
@@ -97,9 +98,9 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
                     }
                     placeholder="Search name or email"
                     aria-label="Search name or email"
-                    className={`${inputClass} sm:max-w-sm`}
+                    className="sm:max-w-sm"
                 />
-                <select
+                <NativeSelect
                     name="status"
                     value={status ?? ""}
                     onChange={(event) =>
@@ -111,14 +112,15 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
                         )
                     }
                     aria-label="Status"
-                    className={`${inputClass} sm:w-44`}
+                    className="sm:w-44"
                 >
                     <option value="">All statuses</option>
                     <option value="ACTIVE">Active</option>
                     <option value="INACTIVE">Inactive</option>
                     <option value="SUSPENDED">Suspended</option>
-                </select>
-                <Button type="submit" variant="outline" className="h-10 px-4">
+                </NativeSelect>
+                <Button type="submit" variant="outline" size="lg"
+                    className="px-4">
                     Apply
                 </Button>
             </form>

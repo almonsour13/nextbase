@@ -1,7 +1,6 @@
-import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
-import { Field, SelectField } from "@/shared/components/action-form";
+import { Field } from "@/shared/components/action-form";
 import { Notice } from "@/shared/components/notice";
 import { PageHeader } from "@/shared/components/page-header";
 import { SectionHeading } from "@/shared/components/section-heading";
@@ -10,20 +9,14 @@ import {
     accountListPath,
     accountPath,
 } from "@/features/admin/accounts/account-paths";
+import { AccountAccessSection } from "@/features/admin/accounts/components/account-access-section";
+import { AccountRolesSection } from "@/features/admin/accounts/components/account-roles-section";
 import {
-    AccountRoleButton,
-    AccountStatusButton,
-    DeleteAccountButton,
     EditAccountForm,
     ResetLinkForm,
 } from "@/features/admin/accounts/components/account-actions";
 import type { AccountRole } from "@/features/admin/accounts/schemas/account.schema";
 import { getAccount } from "@/features/admin/accounts/server/account.service";
-import {
-    AssignRoleForm,
-    listRoleOptions,
-    RemoveUserRoleButton,
-} from "@/features/admin/roles";
 import { formatDate } from "@/shared/lib/format";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 
@@ -45,21 +38,15 @@ export async function AccountDetailPage({
     if (!account) notFound();
     if (account.accountRole !== role) redirect(accountPath(account));
 
-    const roles = await listRoleOptions();
-    const assigned = new Set(account.roles.map((entry) => entry.role.id));
-    const unassigned = roles.filter((item) => !assigned.has(item.id));
     const isSelf = actor.id === account.id;
-    const name = account.name || account.email || "this account";
 
     return (
         <div className="space-y-6">
-            <Link
-                href={accountListPath(role)}
-                className="text-sm text-muted-foreground hover:underline"
-            >
-                Back to {role === "ADMIN" ? "administrators" : "users"}
-            </Link>
             <PageHeader
+                back={{
+                    href: accountListPath(role),
+                    label: `Back to ${role === "ADMIN" ? "administrators" : "users"}`,
+                }}
                 title={account.name || "Unnamed account"}
                 description={account.email ?? undefined}
                 actions={<StatusBadge status={account.status} />}
@@ -116,122 +103,12 @@ export async function AccountDetailPage({
                         accountId={account.id}
                         submitLabel="Create reset link"
                         pendingLabel="Creating..."
-                    >
-                        {null}
-                    </ResetLinkForm>
-                </section>
-
-                <section className={card}>
-                    <SectionHeading
-                        title="Access"
-                        description={
-                            isSelf
-                                ? "You cannot change your own access. Ask another administrator."
-                                : "Inactive and suspended accounts are signed out and cannot sign in."
-                        }
                     />
-                    {isSelf ? null : (
-                        <div className="flex flex-wrap gap-2">
-                            {account.status !== "ACTIVE" ? (
-                                <AccountStatusButton
-                                    accountId={id}
-                                    status="ACTIVE"
-                                    label="Activate"
-                                    title="Activate account?"
-                                    description={`${name} will be able to sign in again.`}
-                                />
-                            ) : (
-                                <AccountStatusButton
-                                    accountId={id}
-                                    status="INACTIVE"
-                                    label="Deactivate"
-                                    title="Deactivate account?"
-                                    description={`${name} will be signed out. You can reactivate the account later.`}
-                                />
-                            )}
-                            {account.status !== "SUSPENDED" ? (
-                                <AccountStatusButton
-                                    accountId={id}
-                                    status="SUSPENDED"
-                                    label="Suspend"
-                                    destructive
-                                    title="Suspend account?"
-                                    description={`${name} will be signed out until an administrator reactivates the account.`}
-                                />
-                            ) : null}
-                            {role === "USER" ? (
-                                <>
-                                    <AccountRoleButton
-                                        accountId={id}
-                                        accountRole="ADMIN"
-                                        label="Make administrator"
-                                        title="Give administrator access?"
-                                        description={`${name} will be able to manage every account, including yours.`}
-                                    />
-                                    <DeleteAccountButton
-                                        accountId={id}
-                                        label="Delete account"
-                                        destructive
-                                        title="Delete account permanently?"
-                                        description={`This removes ${name} and their linked data. It cannot be undone.`}
-                                    />
-                                </>
-                            ) : (
-                                <AccountRoleButton
-                                    accountId={id}
-                                    accountRole="USER"
-                                    label="Remove administrator access"
-                                    destructive
-                                    title="Remove administrator access?"
-                                    description={`${name} will become a regular user.`}
-                                />
-                            )}
-                        </div>
-                    )}
                 </section>
 
-                {roles.length > 0 ? (
-                    <section className={card}>
-                        <SectionHeading
-                            title="Application roles"
-                            description="Grant permissions used by your own features. These do not give administrator access."
-                        />
-                        <div className="flex flex-wrap gap-2">
-                            {account.roles.map(({ role: item }) => (
-                                <RemoveUserRoleButton
-                                    key={item.id}
-                                    userId={id}
-                                    roleId={item.id}
-                                    roleName={item.name}
-                                    accountName={name}
-                                />
-                            ))}
-                        </div>
-                        {unassigned.length > 0 ? (
-                            <AssignRoleForm
-                                userId={account.id}
-                                submitLabel="Assign role"
-                                resetOnSuccess
-                            >
-                                <SelectField
-                                    name="roleId"
-                                    required
-                                    defaultValue=""
-                                    aria-label="Role"
-                                >
-                                    <option value="" disabled>
-                                        Select a role
-                                    </option>
-                                    {unassigned.map((item) => (
-                                        <option key={item.id} value={item.id}>
-                                            {item.name}
-                                        </option>
-                                    ))}
-                                </SelectField>
-                            </AssignRoleForm>
-                        ) : null}
-                    </section>
-                ) : null}
+                <AccountAccessSection account={account} isSelf={isSelf} />
+
+                <AccountRolesSection account={account} />
             </div>
         </div>
     );
