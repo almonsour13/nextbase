@@ -27,7 +27,7 @@ Account list responses include pagination metadata. Account records never includ
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
 | GET | `/api/v1/admin/roles` | List roles and assignment counts |
-| POST | `/api/v1/admin/roles` | Create a role |
+| POST | `/api/v1/admin/roles` | Create a role; accepts optional `permissionIds` |
 | GET | `/api/v1/admin/roles/:roleId` | Read a role and its permissions |
 | PUT | `/api/v1/admin/roles/:roleId` | Replace role details and permission assignments |
 | DELETE | `/api/v1/admin/roles/:roleId` | Delete a role |

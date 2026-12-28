@@ -96,6 +96,8 @@ Only plain `<form action>` redirects (Google sign-in, sign-out) remain, in `feat
 - One provider (`shared/components/query-provider.tsx`): a new client per server render, one in the browser.
 - Keys live in `api/<feature>-queries.ts` and include every filter and page value. Query hooks live in `hooks/`.
 - Search, filters and page live in the URL. Change them with `window.history`, and read them with `useSearchParams`.
+- Forms use React Hook Form with a Zod schema (`ActionForm` or `useForm`). Validate again on the server.
+- REST writes go through `useMutation` in `hooks/`; `gcTime: 0` when variables or results hold secrets.
 - After a mutation, invalidate only affected queries, then `router.refresh()` for server-rendered content. Another feature's queries are invalidated by key root (`["roles"]`).
 
 ### Security

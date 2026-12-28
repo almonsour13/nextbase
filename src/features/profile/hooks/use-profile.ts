@@ -1,19 +1,22 @@
 "use client";
 
+import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
 import { profileApi } from "@/features/profile/api/profile.api";
 import { toFormResult } from "@/shared/lib/api-client";
-import { formString } from "@/shared/lib/form-data";
 
 export function useProfileActions() {
     const router = useRouter();
+    const updateProfile = useMutation({
+        mutationFn: (name: string) => profileApi.update({ name }),
+        onSuccess: () => router.refresh(),
+    });
 
     return {
-        update: (data: FormData) =>
+        update: ({ name }: { name: string }) =>
             toFormResult(async () => {
-                await profileApi.update({ name: formString(data, "name") });
-                router.refresh();
+                await updateProfile.mutateAsync(name);
                 return { ok: true, message: "Profile saved." };
             }),
     };

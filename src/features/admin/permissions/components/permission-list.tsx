@@ -1,9 +1,9 @@
 "use client";
 
-import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 import { DeletePermissionButton } from "@/features/admin/permissions/components/permission-actions";
+import { PermissionFormDialog } from "@/features/admin/permissions/components/permission-form-dialog";
 import { groupByCategory } from "@/features/admin/permissions/group-by-category";
 import { usePermissionList } from "@/features/admin/permissions/hooks/use-permission-list";
 import { EmptyState } from "@/shared/components/empty-state";
@@ -11,7 +11,6 @@ import { inputClass } from "@/shared/components/input-class";
 import { PageLoading } from "@/shared/components/page-loading";
 import { QueryError } from "@/shared/components/query-error";
 import { SectionHeading } from "@/shared/components/section-heading";
-import { buttonVariants } from "@/shared/components/ui/button";
 
 export function PermissionList() {
     const search = useSearchParams().get("q") ?? "";
@@ -57,7 +56,11 @@ export function PermissionList() {
             />
             {matches.length === 0 ? (
                 <EmptyState
-                    title={needle ? "No matching permissions" : "No permissions yet"}
+                    title={
+                        needle
+                            ? "No matching permissions"
+                            : "No permissions yet"
+                    }
                     description={
                         needle
                             ? "Try a different search."
@@ -91,15 +94,7 @@ export function PermissionList() {
                                         </p>
                                     </div>
                                     <div className="flex gap-2">
-                                        <Link
-                                            href={`/admin/permissions/${permission.id}`}
-                                            className={buttonVariants({
-                                                variant: "outline",
-                                                className: "h-9 px-3",
-                                            })}
-                                        >
-                                            Edit
-                                        </Link>
+                                        <PermissionFormDialog permission={permission} />
                                         <DeletePermissionButton
                                             permissionId={permission.id}
                                             name={permission.name}

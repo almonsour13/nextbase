@@ -1,5 +1,6 @@
 "use client";
 
+import { forgotPasswordSchema } from "@/features/auth/schemas/auth.schema";
 import { useAuthActions } from "@/features/auth/hooks/use-auth";
 import { ActionForm, Field } from "@/shared/components/action-form";
 
@@ -8,6 +9,7 @@ export function ForgotPasswordForm() {
 
     return (
         <ActionForm
+            schema={forgotPasswordSchema}
             action={forgotPassword}
             submitLabel="Send reset link"
             pendingLabel="Sending..."

@@ -43,3 +43,5 @@ export const resetPasswordSchema = z
         ...confirmation,
     })
     .refine(passwordsMatch, mismatch);
+
+export const forgotPasswordSchema = z.object({ email: emailSchema });

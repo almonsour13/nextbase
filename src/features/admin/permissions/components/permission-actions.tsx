@@ -1,26 +1,25 @@
 "use client";
 
-import { usePermissionActions } from "@/features/admin/permissions/hooks/use-permissions";
+import { usePermissionMutations } from "@/features/admin/permissions/hooks/use-permission-mutations";
+import { permissionDetailsSchema } from "@/features/admin/permissions/schemas/permission.schema";
 import {
     ActionForm,
-    type ActionFormProps,
+    type FormViewProps,
 } from "@/shared/components/action-form";
 import { ConfirmAction } from "@/shared/components/confirm-action";
-
-type FormProps = Omit<ActionFormProps, "action">;
-
-export function CreatePermissionForm(props: FormProps) {
-    const { create } = usePermissionActions();
-    return <ActionForm {...props} action={create} />;
-}
 
 export function EditPermissionForm({
     permissionId,
     ...props
-}: FormProps & { permissionId: string }) {
-    const { update } = usePermissionActions();
+}: FormViewProps & { permissionId: string }) {
+    const { update } = usePermissionMutations();
     return (
-        <ActionForm {...props} action={(data) => update(permissionId, data)} />
+        <ActionForm
+            {...props}
+            schema={permissionDetailsSchema}
+            requireChanges
+            action={(values) => update(permissionId, values)}
+        />
     );
 }
 
@@ -31,7 +30,7 @@ export function DeletePermissionButton({
     permissionId: string;
     name: string;
 }) {
-    const { remove } = usePermissionActions();
+    const { remove } = usePermissionMutations();
     return (
         <ConfirmAction
             action={() => remove(permissionId)}

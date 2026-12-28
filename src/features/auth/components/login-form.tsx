@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { loginSchema } from "@/shared/lib/validation";
 import { ActionForm, Field } from "@/shared/components/action-form";
 import { GoogleSignInButton } from "@/features/auth/components/google-sign-in-button";
 import { useAuthActions } from "@/features/auth/hooks/use-auth";
@@ -32,6 +33,7 @@ export function LoginForm({
             ) : null}
 
             <ActionForm
+                schema={loginSchema}
                 action={login}
                 submitLabel="Sign in"
                 pendingLabel="Signing in..."

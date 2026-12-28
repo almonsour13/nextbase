@@ -3,13 +3,20 @@
 import Link from "next/link";
 
 import { DeleteRoleButton } from "@/features/admin/roles/components/role-actions";
+import {
+    RoleFormDialog,
+    type PermissionGroup,
+} from "@/features/admin/roles/components/role-form-dialog";
 import { useRoleList } from "@/features/admin/roles/hooks/use-role-list";
 import { EmptyState } from "@/shared/components/empty-state";
 import { PageLoading } from "@/shared/components/page-loading";
 import { QueryError } from "@/shared/components/query-error";
-import { buttonVariants } from "@/shared/components/ui/button";
 
-export function RoleList() {
+export function RoleList({
+    permissionGroups,
+}: {
+    permissionGroups: PermissionGroup[];
+}) {
     const { data: roles, error, refetch } = useRoleList();
     const failure = error ? (
         <QueryError error={error} retry={() => void refetch()} />
@@ -47,15 +54,10 @@ export function RoleList() {
                                 </p>
                             </div>
                             <div className="flex gap-2">
-                                <Link
-                                    href={`/admin/roles/${role.id}`}
-                                    className={buttonVariants({
-                                        variant: "outline",
-                                        className: "h-9 px-3",
-                                    })}
-                                >
-                                    Edit
-                                </Link>
+                                <RoleFormDialog
+                                    roleId={role.id}
+                                    permissionGroups={permissionGroups}
+                                />
                                 <DeleteRoleButton
                                     roleId={role.id}
                                     name={role.name}

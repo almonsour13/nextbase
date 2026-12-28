@@ -1,12 +1,18 @@
 "use client";
 
+import { profileSchema } from "@/features/profile/schemas/profile.schema";
 import { useProfileActions } from "@/features/profile/hooks/use-profile";
 import { ActionForm, Field } from "@/shared/components/action-form";
 
 export function ProfileForm({ name }: { name: string }) {
     const { update } = useProfileActions();
     return (
-        <ActionForm action={update} submitLabel="Save profile">
+        <ActionForm
+            schema={profileSchema}
+            requireChanges
+            action={update}
+            submitLabel="Save profile"
+        >
             <Field
                 label="Name"
                 name="name"

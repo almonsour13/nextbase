@@ -28,7 +28,7 @@ import {
 } from "@/server/infrastructure/security/rate-limit";
 import { emailSchema, loginSchema } from "@/shared/lib/validation";
 
-const HOUR_MS = 60 * 60 * 1000;
+const HOUR_MS = 30 * 1000;
 
 const rateLimited = () =>
     new AppError(

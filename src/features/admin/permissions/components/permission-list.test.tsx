@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { permissionKeys } from "@/features/admin/permissions/api/permissions-queries";
 import { PermissionList } from "@/features/admin/permissions/components/permission-list";
-import { usePermissionActions } from "@/features/admin/permissions/hooks/use-permissions";
+import { usePermissionMutations } from "@/features/admin/permissions/hooks/use-permission-mutations";
 
 vi.mock("next/navigation", () => ({
     useSearchParams: () => new URLSearchParams("q=export"),
@@ -57,7 +57,7 @@ describe("permissions", () => {
             vi.fn(async () => Response.json({ success: true, data: null })),
         );
         const { client, wrapper } = wrap();
-        const { result } = renderHook(usePermissionActions, { wrapper });
+        const { result } = renderHook(usePermissionMutations, { wrapper });
         await result.current.remove("1");
         for (const key of [permissionKeys.list(), ["roles", "list"]])
             expect(client.getQueryState(key)?.isInvalidated).toBe(true);

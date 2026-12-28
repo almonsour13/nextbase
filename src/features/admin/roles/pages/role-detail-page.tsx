@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { Field } from "@/shared/components/action-form";
+import { CheckboxOption, Field } from "@/shared/components/action-form";
 import { PageHeader } from "@/shared/components/page-header";
 import {
     groupByCategory,
@@ -40,7 +40,11 @@ export async function RoleDetailPage({
                 Back to roles
             </Link>
             <PageHeader title={role.name} description={role.key} />
-            <EditRoleForm roleId={role.id} submitLabel="Save role">
+            <EditRoleForm
+                roleId={role.id}
+                permissionIds={[...granted].sort()}
+                submitLabel="Save role"
+            >
                 <Field
                     label="Name"
                     name="name"
@@ -82,13 +86,9 @@ export async function RoleDetailPage({
                                         key={permission.id}
                                         className="flex items-start gap-3 text-sm"
                                     >
-                                        <input
-                                            type="checkbox"
+                                        <CheckboxOption
                                             name="permissionIds"
                                             value={permission.id}
-                                            defaultChecked={granted.has(
-                                                permission.id,
-                                            )}
                                             className="mt-0.5 size-4 accent-primary"
                                         />
                                         <span>

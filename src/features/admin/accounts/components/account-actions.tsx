@@ -1,43 +1,63 @@
 "use client";
 
-import { useAccountActions } from "@/features/admin/accounts/hooks/use-accounts";
+import { useAccountMutations } from "@/features/admin/accounts/hooks/use-account-mutations";
 import type {
     AccountRole,
     AccountStatus,
 } from "@/features/admin/accounts/schemas/account.schema";
+import { z } from "zod";
+
+import {
+    createAccountSchema,
+    updateAccountSchema,
+} from "@/features/admin/accounts/schemas/account.schema";
 import {
     ActionForm,
-    type ActionFormProps,
+    type FormViewProps,
 } from "@/shared/components/action-form";
 import {
     ConfirmAction,
     type ConfirmActionProps,
 } from "@/shared/components/confirm-action";
 
-type FormProps = Omit<ActionFormProps, "action">;
 type ButtonProps = Omit<ConfirmActionProps, "action" | "fields"> & {
     accountId: string;
 };
 
-export function CreateAccountForm(props: FormProps) {
-    const { create } = useAccountActions();
-    return <ActionForm {...props} action={create} />;
+export function CreateAccountForm(props: FormViewProps) {
+    const { create } = useAccountMutations();
+    return (
+        <ActionForm {...props} schema={createAccountSchema} action={create} />
+    );
 }
 
 export function EditAccountForm({
     accountId,
     ...props
-}: FormProps & { accountId: string }) {
-    const { update } = useAccountActions();
-    return <ActionForm {...props} action={(data) => update(accountId, data)} />;
+}: FormViewProps & { accountId: string }) {
+    const { update } = useAccountMutations();
+    return (
+        <ActionForm
+            {...props}
+            schema={updateAccountSchema}
+            requireChanges
+            action={(values) => update(accountId, values)}
+        />
+    );
 }
 
 export function ResetLinkForm({
     accountId,
     ...props
-}: FormProps & { accountId: string }) {
-    const { createResetLink } = useAccountActions();
-    return <ActionForm {...props} action={() => createResetLink(accountId)} />;
+}: FormViewProps & { accountId: string }) {
+    const { createResetLink } = useAccountMutations();
+    return (
+        <ActionForm
+            {...props}
+            schema={z.object({})}
+            action={() => createResetLink(accountId)}
+        />
+    );
 }
 
 export function AccountStatusButton({
@@ -45,7 +65,7 @@ export function AccountStatusButton({
     status,
     ...props
 }: ButtonProps & { status: AccountStatus }) {
-    const { setStatus } = useAccountActions();
+    const { setStatus } = useAccountMutations();
     return (
         <ConfirmAction {...props} action={() => setStatus(accountId, status)} />
     );
@@ -56,7 +76,7 @@ export function AccountRoleButton({
     accountRole,
     ...props
 }: ButtonProps & { accountRole: AccountRole }) {
-    const { setRole } = useAccountActions();
+    const { setRole } = useAccountMutations();
     return (
         <ConfirmAction
             {...props}
@@ -66,6 +86,6 @@ export function AccountRoleButton({
 }
 
 export function DeleteAccountButton({ accountId, ...props }: ButtonProps) {
-    const { remove } = useAccountActions();
+    const { remove } = useAccountMutations();
     return <ConfirmAction {...props} action={() => remove(accountId)} />;
 }

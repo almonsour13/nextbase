@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 
+import { registerSchema } from "@/features/auth/schemas/auth.schema";
 import { ActionForm, Field } from "@/shared/components/action-form";
 import { GoogleSignInButton } from "@/features/auth/components/google-sign-in-button";
 import { useAuthActions } from "@/features/auth/hooks/use-auth";
@@ -32,6 +33,7 @@ export function RegisterForm({
             ) : null}
 
             <ActionForm
+                schema={registerSchema}
                 action={register}
                 submitLabel="Create account"
                 pendingLabel="Creating account..."

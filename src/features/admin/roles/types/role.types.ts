@@ -1,7 +1,14 @@
-import type { findRolesWithCounts } from "@/features/admin/roles/server/role.repository";
+import type {
+    findRoleDetail,
+    findRolesWithCounts,
+} from "@/features/admin/roles/server/role.repository";
 import type { Serialized } from "@/shared/lib/serialize";
 
 /** A list row as the API returns it. */
 export type RoleListItem = Serialized<
     Awaited<ReturnType<typeof findRolesWithCounts>>[number]
+>;
+
+export type RoleDetail = Serialized<
+    NonNullable<Awaited<ReturnType<typeof findRoleDetail>>>
 >;

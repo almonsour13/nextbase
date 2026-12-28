@@ -31,7 +31,7 @@ export async function getRoleDetail(id: string) {
 
 export async function createRole(input: unknown) {
     const { id: actorId } = await requireAdmin();
-    const data = roleInputSchema.parse(input);
+    const { permissionIds = [], ...data } = roleInputSchema.parse(input);
     return withAudit(
         {
             actorId,
@@ -44,6 +44,12 @@ export async function createRole(input: unknown) {
             repository.insertRole(tx, {
                 ...data,
                 description: data.description || null,
+                // Nested, so the role and its permissions are saved together.
+                permissions: {
+                    create: [...new Set(permissionIds)].map((id) => ({
+                        permission: { connect: { id } },
+                    })),
+                },
             }),
     );
 }

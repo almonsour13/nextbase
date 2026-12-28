@@ -1,5 +1,6 @@
 "use client";
 
+import { changePasswordSchema } from "@/features/auth/schemas/auth.schema";
 import { useAuthActions } from "@/features/auth/hooks/use-auth";
 import { ActionForm, Field } from "@/shared/components/action-form";
 
@@ -7,7 +8,11 @@ export function ChangePasswordForm() {
     const { changePassword } = useAuthActions();
 
     return (
-        <ActionForm action={changePassword} submitLabel="Change password">
+        <ActionForm
+            schema={changePasswordSchema}
+            action={changePassword}
+            submitLabel="Change password"
+        >
             <Field
                 label="Current password"
                 name="currentPassword"

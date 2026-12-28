@@ -1,18 +1,24 @@
 "use client";
 
+import { resetPasswordSchema } from "@/features/auth/schemas/auth.schema";
 import { useAuthActions } from "@/features/auth/hooks/use-auth";
-import { ActionForm, Field } from "@/shared/components/action-form";
+import {
+    ActionForm,
+    Field,
+    HiddenField,
+} from "@/shared/components/action-form";
 
 export function ResetPasswordForm({ token }: { token: string }) {
     const { resetPassword } = useAuthActions();
 
     return (
         <ActionForm
+            schema={resetPasswordSchema}
             action={resetPassword}
             submitLabel="Set new password"
             submitClassName="w-full"
         >
-            <input type="hidden" name="token" value={token} />
+            <HiddenField name="token" value={token} />
             <Field
                 label="New password"
                 name="password"

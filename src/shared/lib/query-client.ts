@@ -6,6 +6,8 @@ export function makeQueryClient() {
     return new QueryClient({
         queryCache: new QueryCache({ onError: redirectIfSignedOut }),
         defaultOptions: {
+            // Offline writes fail right away instead of waiting to resume.
+            mutations: { networkMode: "always" },
             queries: {
                 staleTime: 60_000,
                 // Client errors (401, 403, validation) will not fix themselves.

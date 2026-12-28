@@ -36,6 +36,7 @@ test("profile save, role unassignment and role and permission deletion", async (
     );
 
     await page.goto("/admin/permissions");
+    await page.getByRole("button", { name: "New permission" }).click();
     await field(page, "Name").fill(`Temp ${stamp}`);
     await field(page, "Key").fill(`temp.key${stamp}`);
     await field(page, "Category").fill("Temporary");
@@ -43,6 +44,7 @@ test("profile save, role unassignment and role and permission deletion", async (
     await expect(page.getByText(`temp.key${stamp}`)).toBeVisible();
 
     await page.goto("/admin/roles");
+    await page.getByRole("button", { name: "New role" }).click();
     await field(page, "Name").fill(`Temp role ${stamp}`);
     await field(page, "Key").fill(`temp.role${stamp}`);
     await page.getByRole("button", { name: "Create role" }).click();

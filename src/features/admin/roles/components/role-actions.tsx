@@ -1,25 +1,31 @@
 "use client";
 
-import { useRoleActions } from "@/features/admin/roles/hooks/use-roles";
+import { useRoleMutations } from "@/features/admin/roles/hooks/use-role-mutation";
+import {
+    assignRoleSchema,
+    roleUpdateSchema,
+} from "@/features/admin/roles/schemas/role.schema";
 import {
     ActionForm,
-    type ActionFormProps,
+    type FormViewProps,
 } from "@/shared/components/action-form";
 import { ConfirmAction } from "@/shared/components/confirm-action";
 
-type FormProps = Omit<ActionFormProps, "action">;
-
-export function CreateRoleForm(props: FormProps) {
-    const { create } = useRoleActions();
-    return <ActionForm {...props} action={create} />;
-}
-
 export function EditRoleForm({
     roleId,
+    permissionIds,
     ...props
-}: FormProps & { roleId: string }) {
-    const { update } = useRoleActions();
-    return <ActionForm {...props} action={(data) => update(roleId, data)} />;
+}: FormViewProps & { roleId: string; permissionIds: string[] }) {
+    const { update } = useRoleMutations();
+    return (
+        <ActionForm
+            {...props}
+            schema={roleUpdateSchema}
+            requireChanges
+            defaultValues={{ permissionIds }}
+            action={(values) => update(roleId, values)}
+        />
+    );
 }
 
 export function DeleteRoleButton({
@@ -29,7 +35,7 @@ export function DeleteRoleButton({
     roleId: string;
     name: string;
 }) {
-    const { remove } = useRoleActions();
+    const { remove } = useRoleMutations();
     return (
         <ConfirmAction
             action={() => remove(roleId)}
@@ -44,9 +50,15 @@ export function DeleteRoleButton({
 export function AssignRoleForm({
     userId,
     ...props
-}: FormProps & { userId: string }) {
-    const { assign } = useRoleActions();
-    return <ActionForm {...props} action={(data) => assign(userId, data)} />;
+}: FormViewProps & { userId: string }) {
+    const { assign } = useRoleMutations();
+    return (
+        <ActionForm
+            {...props}
+            schema={assignRoleSchema}
+            action={(values) => assign(userId, values)}
+        />
+    );
 }
 
 export function RemoveUserRoleButton({
@@ -60,7 +72,7 @@ export function RemoveUserRoleButton({
     roleName: string;
     accountName: string;
 }) {
-    const { unassign } = useRoleActions();
+    const { unassign } = useRoleMutations();
     return (
         <ConfirmAction
             action={() => unassign(userId, roleId)}

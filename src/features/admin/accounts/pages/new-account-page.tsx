@@ -1,4 +1,4 @@
-import { Field } from "@/shared/components/action-form";
+import { Field, HiddenField } from "@/shared/components/action-form";
 import { PageHeader } from "@/shared/components/page-header";
 import { CreateAccountForm } from "@/features/admin/accounts/components/account-actions";
 import type { AccountRole } from "@/features/admin/accounts/schemas/account.schema";
@@ -17,7 +17,7 @@ export async function NewAccountPage({ role }: { role: AccountRole }) {
                 submitLabel="Create account"
                 pendingLabel="Creating..."
             >
-                <input type="hidden" name="accountRole" value={role} />
+                <HiddenField name="accountRole" value={role} />
                 <Field
                     label="Name"
                     name="name"

@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
-import { Field } from "@/shared/components/action-form";
-import { inputClass } from "@/shared/components/input-class";
+import { Field, SelectField } from "@/shared/components/action-form";
 import { Notice } from "@/shared/components/notice";
 import { PageHeader } from "@/shared/components/page-header";
 import { SectionHeading } from "@/shared/components/section-heading";
@@ -214,12 +213,11 @@ export async function AccountDetailPage({
                                 submitLabel="Assign role"
                                 resetOnSuccess
                             >
-                                <select
+                                <SelectField
                                     name="roleId"
                                     required
                                     defaultValue=""
                                     aria-label="Role"
-                                    className={inputClass}
                                 >
                                     <option value="" disabled>
                                         Select a role
@@ -229,7 +227,7 @@ export async function AccountDetailPage({
                                             {item.name}
                                         </option>
                                     ))}
-                                </select>
+                                </SelectField>
                             </AssignRoleForm>
                         ) : null}
                     </section>
