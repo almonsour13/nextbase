@@ -63,7 +63,7 @@ export function ActionForm<Schema extends FormSchema>({
     const [state, setState] = useState<ActionState>({});
     const form = useForm<FieldValues, unknown, FieldValues>({
         // The schema is generic here, so its field types cannot be inferred.
-        resolver: zodResolver(schema) as Resolver<FieldValues>,
+        resolver: zodResolver(schema) as unknown as Resolver<FieldValues>,
         defaultValues,
     });
     const { isSubmitting: pending, isDirty } = form.formState;
