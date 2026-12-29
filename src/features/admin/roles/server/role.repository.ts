@@ -11,6 +11,7 @@ export const findRolesWithCounts = () =>
 
 export const findRoleOptions = () =>
     prisma.role.findMany({
+        where: { key: { not: "super_admin" } },
         orderBy: { name: "asc" },
         select: { id: true, name: true },
     });

@@ -4,7 +4,7 @@ import { DiscardDialog } from "@/shared/components/unsaved-guard";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -80,6 +80,21 @@ export function PermissionFormDialog({
     });
     const id = (field: string) =>
         `permission-${permission?.id ?? "new"}-${field}`;
+
+    // Leaving the page with edits (such as with Back) discards them. Only when
+    // edited, so a dialog opened by its link is left alone.
+    const edited = useRef(false);
+    useLayoutEffect(() => {
+        edited.current = isDirty;
+    });
+    useLayoutEffect(
+        () => () => {
+            if (!edited.current) return;
+            setDiscarding(false);
+            setOpen(false);
+        },
+        [],
+    );
 
     const onSubmit = handleSubmit(async (values) => {
         const result = permission

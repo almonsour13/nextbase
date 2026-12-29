@@ -11,7 +11,7 @@ import {
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const navigation = {
+export const navigation = {
     dashboard: [
         {
             group: "Overview",

@@ -12,6 +12,10 @@ export const accountSelect = {
     status: true,
     createdAt: true,
     lastLoginAt: true,
+    roles: {
+        select: { role: { select: { name: true } } },
+        orderBy: { role: { name: "asc" } },
+    },
 } satisfies Prisma.UserSelect;
 
 export function findAccountPage(
@@ -40,7 +44,11 @@ export const findAccountWithRoles = (id: string) =>
         where: { id },
         select: {
             ...accountSelect,
-            roles: { select: { role: { select: { id: true, name: true } } } },
+            roles: {
+                select: {
+                    role: { select: { id: true, key: true, name: true } },
+                },
+            },
         },
     });
 

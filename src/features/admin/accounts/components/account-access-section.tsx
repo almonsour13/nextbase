@@ -57,7 +57,7 @@ export function AccountAccessSection({
                             accountRole="ADMIN"
                             label="Make administrator"
                             title="Give administrator access?"
-                            description={`${name} will be able to manage every account, including yours.`}
+                            description={`${name} will get the Admin role: everyday user management.`}
                         />
                     ) : null}
                 </div>

@@ -80,6 +80,17 @@ async function main() {
                           ),
                       },
                   });
+            const role = await tx.role.upsert({
+                where: { key: "super_admin" },
+                create: { key: "super_admin", name: "Super Admin" },
+                update: {},
+            });
+            // Only one Super Admin: recovery moves the role to this account.
+            await tx.userRole.deleteMany({ where: { roleId: role.id } });
+            await tx.userRole.createMany({
+                data: [{ userId: user.id, roleId: role.id }],
+                skipDuplicates: true,
+            });
             await tx.auditEvent.create({
                 data: {
                     action: "account.admin_bootstrapped",

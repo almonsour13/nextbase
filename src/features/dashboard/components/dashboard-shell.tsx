@@ -4,7 +4,11 @@ import type { ReactNode } from "react";
 import { appConfig } from "@/config/app";
 import { AccountMenu } from "@/features/dashboard/components/account-menu";
 import { MobileNav } from "@/features/dashboard/components/mobile-nav";
-import { NavLinks, type NavArea } from "@/features/dashboard/components/nav-links";
+import { QuickJump } from "@/features/dashboard/components/quick-jump";
+import {
+    NavLinks,
+    type NavArea,
+} from "@/features/dashboard/components/nav-links";
 
 type DashboardShellProps = {
     children: ReactNode;
@@ -43,6 +47,11 @@ export function DashboardShell({
                     </Link>
                 </div>
                 <div className="flex-1 overflow-y-auto p-4">
+                    {area === "admin" ? (
+                        <div className="mb-4 grid">
+                            <QuickJump shortcut />
+                        </div>
+                    ) : null}
                     <NavLinks area={area} label={`${sectionName} navigation`} />
                 </div>
                 <div className="border-t p-2">
@@ -56,6 +65,7 @@ export function DashboardShell({
                     <span className="flex-1 text-sm font-medium">
                         {sectionName}
                     </span>
+                    {area === "admin" ? <QuickJump /> : null}
                     <AccountMenu {...account} compact />
                 </header>
                 <main id="content" className="w-full p-4 lg:p-8">

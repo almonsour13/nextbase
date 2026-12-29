@@ -63,6 +63,7 @@ export function BulkActions({
             />
             <ConfirmAction
                 label="Deactivate"
+                destructive
                 title={`Deactivate ${count}?`}
                 description="They will be signed out until reactivated."
                 action={run({ action: "deactivate", ids })}
@@ -74,16 +75,21 @@ export function BulkActions({
                 className="w-44"
             >
                 <option value="">Choose a role</option>
-                {roles.data?.map((role) => (
-                    <option key={role.id} value={role.id}>
-                        {role.name}
-                    </option>
-                ))}
+                {roles.data
+                    ?.filter(
+                        (role) =>
+                            !("key" in role && role.key === "super_admin"),
+                    )
+                    .map((role) => (
+                        <option key={role.id} value={role.id}>
+                            {role.name}
+                        </option>
+                    ))}
             </NativeSelect>
             {roleId ? (
                 <ConfirmAction
                     label="Assign role"
-                    title={`Assign the role to ${count}?`}
+                    title={`Assign ${roles.data?.find((role) => role.id === roleId)?.name ?? "the role"} to ${count}?`}
                     description="They gain the permissions this role grants."
                     action={run({ action: "assignRole", ids, roleId })}
                 />

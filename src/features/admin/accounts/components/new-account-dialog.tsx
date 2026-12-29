@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { DiscardDialog } from "@/shared/components/unsaved-guard";
 
 import { CreateAccountForm } from "@/features/admin/accounts/components/account-actions";
@@ -32,6 +32,9 @@ export function NewAccountDialog({
         setDirty(false);
         setOpen(false);
     }
+
+    // Leaving the page (for example after creating) must not keep it open.
+    useLayoutEffect(() => () => close(), []);
 
     return (
         <Dialog

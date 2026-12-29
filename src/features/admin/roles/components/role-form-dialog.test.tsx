@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { Activity } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { RoleFormDialog } from "@/features/admin/roles/components/role-form-dialog";
@@ -10,6 +11,27 @@ vi.mock("next/navigation", () => ({
 }));
 
 describe("role form dialog", () => {
+    it("drops typed values when the page is left", async () => {
+        const client = new QueryClient();
+        const page = (mode: "visible" | "hidden") => (
+            <QueryClientProvider client={client}>
+                <Activity mode={mode}>
+                    <RoleFormDialog />
+                </Activity>
+            </QueryClientProvider>
+        );
+        const { rerender } = render(page("visible"));
+        fireEvent.click(screen.getByRole("button", { name: "New role" }));
+        fireEvent.input(await screen.findByLabelText("Name"), {
+            target: { value: "Draft" },
+        });
+
+        rerender(page("hidden"));
+        rerender(page("visible"));
+
+        expect(screen.queryByDisplayValue("Draft")).toBeNull();
+    });
+
     afterEach(() => {
         cleanup();
         vi.unstubAllGlobals();

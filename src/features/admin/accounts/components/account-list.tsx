@@ -99,35 +99,39 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
         </a>
     );
 
-    const columns = getAccountColumns(timeZone).map((column) => {
-        const key = sortKeys[column.header];
-        if (!key) return column;
-        const active = (sort ?? "createdAt") === key;
-        const current = dir ?? "desc";
-        const next = active && current === "asc" ? "desc" : "asc";
-        return {
-            ...column,
-            sorted: active
-                ? current === "asc"
-                    ? ("ascending" as const)
-                    : ("descending" as const)
-                : undefined,
-            headerContent: (
-                <button
-                    type="button"
-                    onClick={() =>
-                        show({ q, ...view, sort: key, dir: next, page: 1 })
-                    }
-                    className="flex h-8 cursor-pointer items-center gap-1 rounded-md focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                    {column.header}
-                    {active ? (
-                        <span aria-hidden>{current === "asc" ? "↑" : "↓"}</span>
-                    ) : null}
-                </button>
-            ),
-        };
-    });
+    const columns = getAccountColumns(timeZone, role === "ADMIN").map(
+        (column) => {
+            const key = sortKeys[column.header];
+            if (!key) return column;
+            const active = (sort ?? "createdAt") === key;
+            const current = dir ?? "desc";
+            const next = active && current === "asc" ? "desc" : "asc";
+            return {
+                ...column,
+                sorted: active
+                    ? current === "asc"
+                        ? ("ascending" as const)
+                        : ("descending" as const)
+                    : undefined,
+                headerContent: (
+                    <button
+                        type="button"
+                        onClick={() =>
+                            show({ q, ...view, sort: key, dir: next, page: 1 })
+                        }
+                        className="flex h-8 cursor-pointer items-center gap-1 rounded-md focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                        {column.header}
+                        {active ? (
+                            <span aria-hidden>
+                                {current === "asc" ? "↑" : "↓"}
+                            </span>
+                        ) : null}
+                    </button>
+                ),
+            };
+        },
+    );
 
     /** A click anywhere in a row opens it; the name link serves keyboards. */
     function openRow(event: MouseEvent) {

@@ -18,6 +18,7 @@ export function useRoleMutations() {
     const invalidate = () =>
         Promise.all([
             invalidateRoles(queryClient),
+            queryClient.invalidateQueries({ queryKey: ["accounts"] }),
             queryClient.invalidateQueries({ queryKey: ["permissions"] }),
         ]);
     const refresh = async () => {

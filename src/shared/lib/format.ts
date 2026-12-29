@@ -8,3 +8,18 @@ export function formatDate(
         timeZone,
     }).format(new Date(value));
 }
+
+export function formatDateTime(
+    value: Date,
+    timeZone = process.env.APP_TIMEZONE || "UTC",
+) {
+    return new Intl.DateTimeFormat("en-US", {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        timeZoneName: "short",
+        timeZone,
+    }).format(value);
+}

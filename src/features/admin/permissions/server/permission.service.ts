@@ -10,22 +10,22 @@ import { requireAdmin } from "@/server/infrastructure/authorization/guards";
 import { NotFoundError } from "@/server/infrastructure/http/errors";
 
 export async function listPermissions() {
-    await requireAdmin();
+    await requireAdmin("permissions.view");
     return repository.findPermissionsWithRoleCount();
 }
 
 export async function listAllPermissions() {
-    await requireAdmin();
+    await requireAdmin("permissions.view");
     return repository.findAllPermissions();
 }
 
 export async function getPermission(id: string) {
-    await requireAdmin();
+    await requireAdmin("permissions.view");
     return repository.findPermission(id);
 }
 
 export async function getPermissionForEdit(id: string) {
-    await requireAdmin();
+    await requireAdmin("permissions.view");
     const [permission, categories] = await Promise.all([
         repository.findPermission(id),
         repository.findCategories(),
@@ -40,7 +40,7 @@ async function canonicalCategory(category: string) {
 }
 
 export async function createPermission(input: unknown) {
-    const { id: actorId } = await requireAdmin();
+    const { id: actorId } = await requireAdmin("permissions.manage");
     const data = permissionInputSchema.parse(input);
     data.category = await canonicalCategory(data.category);
     return withAudit(
@@ -60,7 +60,7 @@ export async function createPermission(input: unknown) {
 }
 
 export async function updatePermission(permissionId: string, input: unknown) {
-    const { id: actorId } = await requireAdmin();
+    const { id: actorId } = await requireAdmin("permissions.manage");
     const data = permissionDetailsSchema.parse(input);
     data.category = await canonicalCategory(data.category);
     return withAudit(
@@ -80,7 +80,7 @@ export async function updatePermission(permissionId: string, input: unknown) {
 }
 
 export async function deletePermission(permissionId: string) {
-    const { id: actorId } = await requireAdmin();
+    const { id: actorId } = await requireAdmin("permissions.manage");
     const permission = await repository.findPermission(permissionId);
     if (!permission) throw new NotFoundError("Permission not found.");
     return withAudit(

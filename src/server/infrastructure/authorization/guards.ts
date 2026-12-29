@@ -5,6 +5,10 @@ import { connection } from "next/server";
 import { cache } from "react";
 
 import { auth } from "@/server/infrastructure/auth/auth";
+import {
+    hasPermission,
+    PermissionDeniedError,
+} from "@/server/infrastructure/authorization/permissions";
 import { AppError } from "@/server/infrastructure/http/errors";
 import { prisma } from "@/server/infrastructure/prisma/client";
 
@@ -45,7 +49,7 @@ export async function requireUser() {
 }
 
 /** For Server Actions and Route Handlers: throws 401 or 403. */
-export async function requireAdmin() {
+export async function requireAdmin(permission?: string) {
     const user = await requireUser();
     if (user.mustChangePassword)
         throw new AppError(
@@ -60,6 +64,8 @@ export async function requireAdmin() {
             403,
         );
     }
+    if (permission && !(await hasPermission(user.id, permission)))
+        throw new PermissionDeniedError(permission);
     return user;
 }
 

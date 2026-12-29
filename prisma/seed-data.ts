@@ -1,92 +1,66 @@
 /*
- * Demo data for local development. Edit these lists to suit your project.
- * Roles and permissions here are application permissions: they do not give
- * administrator access, which comes only from `accountRole`.
+ * System permissions and roles, plus demo accounts for local development.
+ * Super Admin lists no permissions: the authorization check grants it all.
  */
 
 export const permissions = [
+    { key: "users.view", category: "Users", name: "View users" },
+    { key: "users.manage", category: "Users", name: "Manage users" },
+    { key: "users.export", category: "Users", name: "Export accounts" },
     {
-        key: "dashboard.view",
-        category: "Dashboard",
-        name: "View dashboard",
-        description: "Open the dashboard.",
+        key: "admins.view",
+        category: "Administrators",
+        name: "View administrators",
     },
     {
-        key: "reports.view",
-        category: "Reports",
-        name: "View reports",
-        description: "Open and read reports.",
+        key: "admins.manage",
+        category: "Administrators",
+        name: "Manage administrators",
+    },
+    { key: "roles.view", category: "Roles", name: "View roles" },
+    {
+        key: "roles.manage",
+        category: "Roles",
+        name: "Create, edit and delete roles",
+    },
+    { key: "roles.assign", category: "Roles", name: "Assign roles" },
+    {
+        key: "permissions.view",
+        category: "Permissions",
+        name: "View permissions",
     },
     {
-        key: "reports.export",
-        category: "Reports",
-        name: "Export reports",
-        description: "Download report data.",
+        key: "permissions.manage",
+        category: "Permissions",
+        name: "Create, edit and delete permissions",
     },
-    {
-        key: "content.create",
-        category: "Content",
-        name: "Create content",
-        description: "Draft new content.",
-    },
-    {
-        key: "content.edit",
-        category: "Content",
-        name: "Edit content",
-        description: "Change existing content.",
-    },
-    {
-        key: "content.publish",
-        category: "Content",
-        name: "Publish content",
-        description: "Make content visible to others.",
-    },
-    {
-        key: "support.view",
-        category: "Support",
-        name: "View support requests",
-        description: "Read requests from users.",
-    },
-    {
-        key: "support.reply",
-        category: "Support",
-        name: "Reply to support requests",
-        description: "Answer requests from users.",
-    },
+    { key: "activity.view", category: "Activity", name: "View activity" },
 ] as const;
 
 type PermissionKey = (typeof permissions)[number]["key"];
 
 export const roles = [
     {
-        key: "viewer",
-        name: "Viewer",
-        description: "Read-only access.",
-        permissions: ["dashboard.view", "reports.view"],
+        key: "super_admin",
+        name: "Super Admin",
+        description:
+            "Unrestricted access, including permissions added later. Cannot be changed.",
+        permissions: [],
     },
     {
-        key: "editor",
-        name: "Editor",
-        description: "Writes and edits content.",
-        permissions: ["content.create", "content.edit"],
-    },
-    {
-        key: "publisher",
-        name: "Publisher",
-        description: "Reviews and publishes content.",
-        permissions: ["content.edit", "content.publish"],
-    },
-    {
-        key: "analyst",
-        name: "Analyst",
-        description: "Works with reports.",
-        permissions: ["dashboard.view", "reports.view", "reports.export"],
-    },
-    {
-        key: "support",
-        name: "Support agent",
-        description: "Helps users.",
-        permissions: ["support.view", "support.reply"],
+        key: "admin",
+        name: "Admin",
+        description:
+            "Everyday administration: users and read-only access to settings.",
+        permissions: [
+            "users.view",
+            "users.manage",
+            "users.export",
+            "admins.view",
+            "roles.view",
+            "permissions.view",
+            "activity.view",
+        ],
     },
 ] as const satisfies readonly {
     key: string;
@@ -122,23 +96,23 @@ const account = (
 const admin = { accountRole: "ADMIN" } as const;
 
 export const accounts: SeedAccount[] = [
-    account("admin", "Alex Admin", ["analyst", "publisher"], admin),
-    account("operations", "Olivia Operations", ["support", "analyst"], admin),
-    account("content.admin", "Carlos Content", ["publisher"], admin),
-    account("former.admin", "Fiona Former", [], {
+    account("admin", "Alex Admin", ["super_admin"], admin),
+    account("operations", "Olivia Operations", ["admin"], admin),
+    account("content.admin", "Carlos Content", ["admin"], admin),
+    account("former.admin", "Fiona Former", ["admin"], {
         ...admin,
         status: "INACTIVE",
     }),
 
-    account("viewer", "Vince Viewer", ["viewer"]),
-    account("editor", "Elena Editor", ["editor"]),
-    account("publisher", "Paolo Publisher", ["publisher"]),
-    account("analyst", "Ana Analyst", ["analyst"]),
-    account("support", "Sam Support", ["support"]),
-    account("multi", "Mika Multirole", ["editor", "analyst", "support"]),
+    account("viewer", "Vince Viewer", []),
+    account("editor", "Elena Editor", []),
+    account("publisher", "Paolo Publisher", []),
+    account("analyst", "Ana Analyst", []),
+    account("support", "Sam Support", []),
+    account("multi", "Mika Multirole", []),
     account("new", "Nico Newcomer", []),
-    account("inactive", "Iris Inactive", ["viewer"], { status: "INACTIVE" }),
-    account("suspended", "Sol Suspended", ["editor"], { status: "SUSPENDED" }),
+    account("inactive", "Iris Inactive", [], { status: "INACTIVE" }),
+    account("suspended", "Sol Suspended", [], { status: "SUSPENDED" }),
 
     // Enough extra users to try search and pagination.
     ...Array.from({ length: 18 }, (_, index) => {
@@ -146,7 +120,7 @@ export const accounts: SeedAccount[] = [
         return account(
             `member${number}`,
             `Member ${number}`,
-            index % 3 === 0 ? ["viewer"] : [],
+            index % 3 === 0 ? [] : [],
         );
     }),
 ];

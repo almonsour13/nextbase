@@ -13,11 +13,7 @@ const schema = z.object({
 function setup() {
     const action = vi.fn(async () => ({ ok: true }));
     render(
-        <ActionForm
-            schema={schema}
-            action={action}
-            submitLabel="Save"
-        >
+        <ActionForm schema={schema} action={action} submitLabel="Save">
             <HiddenField name="token" value="t1" />
             <Field label="Name" name="name" defaultValue="Ana" />
         </ActionForm>,

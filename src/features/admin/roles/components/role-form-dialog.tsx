@@ -9,7 +9,7 @@ import {
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
@@ -105,6 +105,22 @@ export function RoleFormDialog({
     }, [open, ready, setFocus]);
 
     const [discarding, setDiscarding] = useState(false);
+
+    // Leaving the page with edits (such as with Back) discards them. Only when
+    // edited, so a dialog opened by its link is left alone.
+    const edited = useRef(false);
+    useLayoutEffect(() => {
+        edited.current = isDirty;
+    });
+    useLayoutEffect(
+        () => () => {
+            if (!edited.current) return;
+            setDiscarding(false);
+            reset(formValues());
+            setOpen(false);
+        },
+        [reset],
+    );
 
     function close() {
         setDiscarding(false);

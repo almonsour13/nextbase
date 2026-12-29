@@ -7,8 +7,12 @@ import { accountPath } from "@/features/admin/accounts/account-paths";
 import type { AccountListItem } from "@/features/admin/accounts/types/account.types";
 import { formatDate } from "@/shared/lib/format";
 
+const roleNames = (account: AccountListItem) =>
+    account.roles?.map(({ role }) => role.name).join(", ") || "No role";
+
 export const getAccountColumns = (
     timeZone?: string,
+    showRole = false,
 ): Column<AccountListItem>[] => [
     {
         header: "Name",
@@ -28,6 +32,11 @@ export const getAccountColumns = (
                         <p className="truncate text-xs text-muted-foreground">
                             {account.email ?? "None"}
                         </p>
+                        {showRole ? (
+                            <p className="truncate text-xs">
+                                {roleNames(account)}
+                            </p>
+                        ) : null}
                         <StatusBadge status={account.status} />
                     </div>
                 </div>
@@ -39,6 +48,15 @@ export const getAccountColumns = (
         className: "hidden md:table-cell",
         cell: (account) => account.email ?? "None",
     },
+    ...(showRole
+        ? [
+              {
+                  header: "Role",
+                  className: "hidden md:table-cell",
+                  cell: roleNames,
+              },
+          ]
+        : []),
     {
         header: "Status",
         className: "hidden md:table-cell",

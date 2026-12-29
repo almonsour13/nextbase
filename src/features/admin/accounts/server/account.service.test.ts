@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { requireAdmin } from "@/server/infrastructure/authorization/guards";
+import { isSuperAdmin } from "@/server/infrastructure/authorization/permissions";
 import { AppError } from "@/server/infrastructure/http/errors";
 
 import {
@@ -22,6 +23,12 @@ const tx = vi.hoisted(() => ({
     auditEvent: { create: vi.fn() },
 }));
 
+vi.mock("@/server/infrastructure/authorization/permissions", () => ({
+    assertCanManageAccount: vi.fn(),
+    isSuperAdmin: vi.fn(async (id: string) => id === "owner"),
+    DEFAULT_ADMIN: "admin",
+    SUPER_ADMIN: "super_admin",
+}));
 vi.mock("@/server/infrastructure/authorization/guards", () => ({
     requireAdmin: vi.fn(),
 }));
@@ -36,6 +43,16 @@ vi.mock("@/server/infrastructure/prisma/client", () => ({
 }));
 
 describe("account administration rules", () => {
+    it("never changes the Super Admin", async () => {
+        vi.mocked(requireAdmin).mockResolvedValue({ id: "a1" } as never);
+        tx.user.count.mockResolvedValue(1);
+
+        await expect(setAccountStatus("owner", "SUSPENDED")).rejects.toThrow(
+            "cannot be changed",
+        );
+        expect(tx.user.update).not.toHaveBeenCalled();
+    });
+
     beforeEach(() => {
         vi.clearAllMocks();
         vi.mocked(requireAdmin).mockResolvedValue({ id: "me" } as never);
@@ -117,5 +134,18 @@ describe("account administration rules", () => {
                 accountRole: "OWNER",
             }),
         ).rejects.toThrow();
+    });
+});
+
+describe("Super Admin protection", () => {
+    it("refuses to demote a Super Admin", async () => {
+        vi.mocked(requireAdmin).mockResolvedValue({ id: "actor" } as never);
+        vi.mocked(isSuperAdmin).mockResolvedValue(true);
+        tx.user.count.mockResolvedValue(1);
+
+        await expect(setAccountRole("owner", "USER")).rejects.toMatchObject({
+            status: 403,
+        });
+        expect(tx.user.update).not.toHaveBeenCalled();
     });
 });

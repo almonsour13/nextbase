@@ -20,7 +20,12 @@ describe("PermissionCheckboxes", () => {
                 submitLabel="Save"
             >
                 <PermissionCheckboxes
-                    groups={[["Reports", [{ id: "a", name: "View", key: "reports.view" }]]]}
+                    groups={[
+                        [
+                            "Reports",
+                            [{ id: "a", name: "View", key: "reports.view" }],
+                        ],
+                    ]}
                 />
             </ActionForm>,
         );
@@ -28,6 +33,8 @@ describe("PermissionCheckboxes", () => {
         fireEvent.click(screen.getByRole("checkbox", { name: /View/ }));
         fireEvent.click(screen.getByRole("button", { name: "Save" }));
 
-        await vi.waitFor(() => expect(action).toHaveBeenCalledWith({ permissionIds: ["a"] }));
+        await vi.waitFor(() =>
+            expect(action).toHaveBeenCalledWith({ permissionIds: ["a"] }),
+        );
     });
 });

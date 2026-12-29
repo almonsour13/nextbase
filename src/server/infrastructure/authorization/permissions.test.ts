@@ -25,6 +25,16 @@ vi.mock("@/server/infrastructure/prisma/client", () => ({
 }));
 
 describe("permission helpers", () => {
+    it("gives a Super Admin permissions that no role lists", async () => {
+        vi.mocked(prisma.userRole.findFirst).mockResolvedValueOnce({
+            userId: "user-1",
+        } as never);
+
+        await expect(hasPermission("user-1", "added.later")).resolves.toBe(
+            true,
+        );
+    });
+
     beforeEach(() => {
         vi.mocked(auth).mockReset();
         vi.mocked(prisma.userRole.findFirst).mockReset();
@@ -32,6 +42,7 @@ describe("permission helpers", () => {
     });
 
     it("checks a permission through the user's role assignments", async () => {
+        vi.mocked(prisma.userRole.findFirst).mockResolvedValueOnce(null);
         vi.mocked(prisma.userRole.findFirst).mockResolvedValue({
             userId: "user-1",
         } as never);
@@ -39,7 +50,7 @@ describe("permission helpers", () => {
         await expect(hasPermission("user-1", "projects.read")).resolves.toBe(
             true,
         );
-        expect(prisma.userRole.findFirst).toHaveBeenCalledWith({
+        expect(prisma.userRole.findFirst).toHaveBeenLastCalledWith({
             where: {
                 userId: "user-1",
                 role: {

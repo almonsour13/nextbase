@@ -28,6 +28,15 @@ export async function RoleDetailPage({
     ]);
     if (!role) notFound();
 
+    if (role.key === "super_admin")
+        return (
+            <PageHeader
+                back={{ href: "/admin/roles", label: "Back to roles" }}
+                title={role.name}
+                description="Has every permission, including new ones. This role cannot be edited or deleted."
+            />
+        );
+
     const granted = new Set(
         role.permissions.map(({ permissionId }) => permissionId),
     );
@@ -36,7 +45,9 @@ export async function RoleDetailPage({
         <div className="max-w-[960px] space-y-6">
             <PageHeader
                 back={{ href: "/admin/roles", label: "Back to roles" }}
-                title={role.name} description={role.key} />
+                title={role.name}
+                description={role.key}
+            />
             <EditRoleForm
                 roleId={role.id}
                 permissionIds={[...granted].sort()}
@@ -69,7 +80,10 @@ export async function RoleDetailPage({
                         .
                     </p>
                 ) : (
-                    <PermissionCheckboxes showKeys groups={groupByCategory(permissions)} />
+                    <PermissionCheckboxes
+                        showKeys
+                        groups={groupByCategory(permissions)}
+                    />
                 )}
             </EditRoleForm>
         </div>

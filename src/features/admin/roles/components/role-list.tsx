@@ -83,30 +83,38 @@ export function RoleList() {
                         {
                             header: "Permissions",
                             className: "hidden md:table-cell",
-                            cell: (role) => role._count.permissions,
+                            cell: (role) =>
+                                role.key === "super_admin"
+                                    ? "All"
+                                    : role._count.permissions,
                         },
                         {
                             header: "Actions",
                             headerContent: (
                                 <span className="sr-only">Actions</span>
                             ),
-                            cell: (role) => (
-                                <div className="flex justify-end gap-2">
-                                    <Link
-                                        href={`/admin/roles/${role.id}`}
-                                        aria-label={`Edit ${role.name}`}
-                                        className={buttonVariants({
-                                            variant: "outline",
-                                        })}
-                                    >
-                                        Edit
-                                    </Link>
-                                    <DeleteRoleButton
-                                        roleId={role.id}
-                                        name={role.name}
-                                    />
-                                </div>
-                            ),
+                            cell: (role) =>
+                                role.key === "super_admin" ? (
+                                    <p className="text-right text-xs text-muted-foreground">
+                                        Protected
+                                    </p>
+                                ) : (
+                                    <div className="flex justify-end gap-2">
+                                        <Link
+                                            href={`/admin/roles/${role.id}`}
+                                            aria-label={`Edit ${role.name}`}
+                                            className={buttonVariants({
+                                                variant: "outline",
+                                            })}
+                                        >
+                                            Edit
+                                        </Link>
+                                        <DeleteRoleButton
+                                            roleId={role.id}
+                                            name={role.name}
+                                        />
+                                    </div>
+                                ),
                         },
                     ]}
                 />

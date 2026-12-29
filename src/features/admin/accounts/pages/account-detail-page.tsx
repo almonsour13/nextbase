@@ -40,6 +40,11 @@ export async function AccountDetailPage({
     if (account.accountRole !== role) redirect(accountPath(account));
 
     const isSelf = actor.id === account.id;
+    const isOwner = account.roles.some(
+        ({ role }) => role.key === "super_admin",
+    );
+    // Only the Super Admin edits their own details and password.
+    const locked = isOwner && !isSelf;
 
     return (
         <div className="max-w-[960px] space-y-6">
@@ -62,30 +67,32 @@ export async function AccountDetailPage({
 
             <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <div className="space-y-6">
-                    <section className={card}>
-                        <SectionHeading title="Details" />
-                        <EditAccountForm
-                            accountId={account.id}
-                            submitLabel="Save changes"
-                        >
-                            <Field
-                                label="Name"
-                                name="name"
-                                defaultValue={account.name ?? ""}
-                                required
-                                minLength={2}
-                                maxLength={80}
-                            />
-                            <Field
-                                label="Email"
-                                name="email"
-                                type="email"
-                                defaultValue={account.email ?? ""}
-                                required
-                                maxLength={254}
-                            />
-                        </EditAccountForm>
-                    </section>
+                    {locked ? null : (
+                        <section className={card}>
+                            <SectionHeading title="Details" />
+                            <EditAccountForm
+                                accountId={account.id}
+                                submitLabel="Save changes"
+                            >
+                                <Field
+                                    label="Name"
+                                    name="name"
+                                    defaultValue={account.name ?? ""}
+                                    required
+                                    minLength={2}
+                                    maxLength={80}
+                                />
+                                <Field
+                                    label="Email"
+                                    name="email"
+                                    type="email"
+                                    defaultValue={account.email ?? ""}
+                                    required
+                                    maxLength={254}
+                                />
+                            </EditAccountForm>
+                        </section>
+                    )}
                     <AccountRolesSection account={account} />
                 </div>
                 <div className="space-y-6">
@@ -116,18 +123,25 @@ export async function AccountDetailPage({
                             </div>
                         </dl>
                     </section>
-                    <section className={card}>
-                        <SectionHeading
-                            title="Password"
-                            description="Create a link that lets this person choose a new password. It works once, for one hour."
+                    {locked ? null : (
+                        <section className={card}>
+                            <SectionHeading
+                                title="Password"
+                                description="Create a link that lets this person choose a new password. It works once, for one hour."
+                            />
+                            <ResetLinkForm
+                                accountId={account.id}
+                                submitLabel="Create reset link"
+                                pendingLabel="Creating..."
+                            />
+                        </section>
+                    )}
+                    {isOwner ? null : (
+                        <AccountAccessSection
+                            account={account}
+                            isSelf={isSelf}
                         />
-                        <ResetLinkForm
-                            accountId={account.id}
-                            submitLabel="Create reset link"
-                            pendingLabel="Creating..."
-                        />
-                    </section>
-                    <AccountAccessSection account={account} isSelf={isSelf} />
+                    )}
                 </div>
             </div>
         </div>

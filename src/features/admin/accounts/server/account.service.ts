@@ -11,6 +11,12 @@ import {
 import * as repository from "@/features/admin/accounts/server/account.repository";
 import { hashPassword } from "@/server/infrastructure/auth/password";
 import { createPasswordResetLink } from "@/server/infrastructure/auth/password-reset";
+import {
+    assertCanManageAccount,
+    DEFAULT_ADMIN,
+    isSuperAdmin,
+    SUPER_ADMIN,
+} from "@/server/infrastructure/authorization/permissions";
 import { requireAdmin } from "@/server/infrastructure/authorization/guards";
 import {
     AppError,
@@ -30,7 +36,7 @@ export async function listAccounts(
     accountRole: AccountRole,
     rawFilters: Record<string, unknown>,
 ) {
-    await requireAdmin();
+    await requireAdmin(accountRole === "ADMIN" ? "admins.view" : "users.view");
     const {
         q,
         status,
@@ -78,40 +84,65 @@ export async function listAccounts(
 
 export async function getAccount(id: string) {
     await requireAdmin();
-    return repository.findAccountWithRoles(id);
+    const account = await repository.findAccountWithRoles(id);
+    if (account)
+        await requireAdmin(
+            account.accountRole === "ADMIN" ? "admins.view" : "users.view",
+        );
+    return account;
 }
 
 export async function getAccountOverview() {
     await requireAdmin();
     const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
 
-    const [activeUsers, blockedUsers, activeAdmins, newUsers, recent] =
-        await Promise.all([
-            repository.countAccounts({
-                accountRole: "USER",
-                status: "ACTIVE",
-            }),
-            repository.countAccounts({
-                accountRole: "USER",
-                status: { not: "ACTIVE" },
-            }),
-            repository.countAccounts({
-                accountRole: "ADMIN",
-                status: "ACTIVE",
-            }),
-            repository.countAccounts({
-                accountRole: "USER",
-                createdAt: { gte: monthAgo },
-            }),
-            repository.findNewestAccounts(5),
-        ]);
+    const [
+        activeUsers,
+        inactiveUsers,
+        suspendedUsers,
+        activeAdmins,
+        newUsers,
+        recent,
+    ] = await Promise.all([
+        repository.countAccounts({
+            accountRole: "USER",
+            status: "ACTIVE",
+        }),
+        repository.countAccounts({
+            accountRole: "USER",
+            status: "INACTIVE",
+        }),
+        repository.countAccounts({
+            accountRole: "USER",
+            status: "SUSPENDED",
+        }),
+        repository.countAccounts({
+            accountRole: "ADMIN",
+            status: "ACTIVE",
+        }),
+        repository.countAccounts({
+            accountRole: "USER",
+            createdAt: { gte: monthAgo },
+        }),
+        repository.findNewestAccounts(5),
+    ]);
 
-    return { activeUsers, blockedUsers, activeAdmins, newUsers, recent };
+    return {
+        activeUsers,
+        inactiveUsers,
+        suspendedUsers,
+        activeAdmins,
+        newUsers,
+        recent,
+    };
 }
 
 export async function createAccount(input: unknown) {
     const actor = await requireAdmin();
     const { password, ...data } = createAccountSchema.parse(input);
+    await requireAdmin(
+        data.accountRole === "ADMIN" ? "admins.manage" : "users.manage",
+    );
     const passwordHash = await hashPassword(password);
 
     const existing = await repository.findAccountIdByEmail(data.email);
@@ -123,6 +154,8 @@ export async function createAccount(input: unknown) {
             data: { ...data, passwordHash, mustChangePassword: true },
             select: repository.accountSelect,
         });
+        if (data.accountRole === "ADMIN")
+            await grantDefaultRole(tx, account.id);
         await audit(tx, actor.id, "account.created", account.id, {
             accountRole: data.accountRole,
         });
@@ -133,6 +166,13 @@ export async function createAccount(input: unknown) {
 export async function updateAccount(id: string, input: unknown) {
     const actor = await requireAdmin();
     const data = updateAccountSchema.parse(input);
+    await assertCanManageAccount(actor.id, id);
+    if (actor.id !== id && (await isSuperAdmin(id)))
+        throw new AppError(
+            "Only the Super Admin can edit these details.",
+            "FORBIDDEN",
+            403,
+        );
 
     await prisma.$transaction(async (tx) => {
         const target = await findTarget(tx, id);
@@ -171,11 +211,20 @@ export async function setAccountStatus(id: string, status: AccountStatus) {
 }
 
 export async function setAccountRole(id: string, accountRole: AccountRole) {
+    await requireAdmin("admins.manage");
     await changeAccess(
         id,
         `account.role_${accountRole.toLowerCase()}`,
         async (tx) => {
             await tx.user.update({ where: { id }, data: { accountRole } });
+            if (accountRole === "ADMIN") await grantDefaultRole(tx, id);
+            else
+                await tx.userRole.deleteMany({
+                    where: {
+                        userId: id,
+                        role: { key: { in: [SUPER_ADMIN, DEFAULT_ADMIN] } },
+                    },
+                });
         },
     );
 }
@@ -193,6 +242,7 @@ export async function deleteAccount(id: string) {
 
 export async function createAccountResetLink(id: string) {
     const actor = await requireAdmin();
+    await assertCanManageAccount(actor.id, id);
     const target = await findTarget(prisma, id);
     if (target.status !== "ACTIVE")
         throw new ConflictError(
@@ -226,6 +276,8 @@ async function changeAccess(
         );
     }
 
+    await assertCanManageAccount(actor.id, id);
+
     await prisma.$transaction(
         async (tx) => {
             const stillAdmin = await tx.user.count({
@@ -234,6 +286,12 @@ async function changeAccess(
             if (!stillAdmin)
                 throw new AppError(
                     "You no longer have permission to do this.",
+                    "FORBIDDEN",
+                    403,
+                );
+            if (await isSuperAdmin(id))
+                throw new AppError(
+                    "The Super Admin cannot be changed.",
                     "FORBIDDEN",
                     403,
                 );
@@ -268,7 +326,8 @@ const EXPORT_LIMIT = 10_000;
 
 /** Safe account fields only, newest first, capped at EXPORT_LIMIT rows. */
 export async function exportAccounts(accountRole: "USER" | "ADMIN") {
-    const { id: actorId } = await requireAdmin();
+    const { id: actorId } = await requireAdmin("users.export");
+    if (accountRole === "ADMIN") await requireAdmin("admins.view");
     const [accounts] = await repository.findAccountPage(
         { accountRole },
         0,
@@ -290,6 +349,7 @@ export async function revokeAccountSessions(id: string) {
     const { id: actorId } = await requireAdmin();
     if (id === actorId)
         throw new ConflictError("Sign out your own devices from My account.");
+    await assertCanManageAccount(actorId, id);
 
     await prisma.$transaction(async (tx) => {
         if (!(await repository.findAccount(tx, id)))
@@ -300,4 +360,13 @@ export async function revokeAccountSessions(id: string) {
         });
         await audit(tx, actorId, "account.sessions_revoked", id);
     });
+}
+
+async function grantDefaultRole(tx: Prisma.TransactionClient, userId: string) {
+    const role = await tx.role.findUnique({ where: { key: DEFAULT_ADMIN } });
+    if (role)
+        await tx.userRole.createMany({
+            data: [{ userId, roleId: role.id }],
+            skipDuplicates: true,
+        });
 }

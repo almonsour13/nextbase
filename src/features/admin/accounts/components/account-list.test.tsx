@@ -1,6 +1,12 @@
 // @vitest-environment jsdom
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import {
+    act,
+    cleanup,
+    fireEvent,
+    render,
+    screen,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -35,7 +41,10 @@ function setup() {
 describe("account list", () => {
     beforeEach(() => {
         url.search = "";
-        vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
+        vi.stubGlobal(
+            "fetch",
+            vi.fn(() => new Promise(() => {})),
+        );
     });
     afterEach(() => {
         cleanup();
@@ -101,8 +110,8 @@ describe("account list", () => {
                 parseAccountFilters({ q: " a ", status: "x", page: "-2" }),
             ),
         ).toBe("?q=a");
-        expect(
-            accountSearch({ q: "", status: "ACTIVE", page: 3 }),
-        ).toBe("?status=ACTIVE&page=3");
+        expect(accountSearch({ q: "", status: "ACTIVE", page: 3 })).toBe(
+            "?status=ACTIVE&page=3",
+        );
     });
 });

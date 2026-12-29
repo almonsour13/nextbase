@@ -1,12 +1,15 @@
 import Link from "next/link";
 
+import { activityLabel } from "@/features/admin/activity/activity-labels";
 import { listActivity } from "@/features/admin/activity/server/activity.service";
+import { formatDateTime } from "@/shared/lib/format";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { DataTable } from "@/shared/components/data-table";
 import { PageHeader } from "@/shared/components/page-header";
 import { SectionHeading } from "@/shared/components/section-heading";
 import { StatCard } from "@/shared/components/stat-card";
 import { accountColumns, getAccountOverview } from "@/features/admin/accounts";
+import { hasPermission } from "@/server/infrastructure/authorization/permissions";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 
 // Rendered per request: the content depends on who is signed in.
@@ -15,16 +18,24 @@ export const instant = false;
 export const metadata = { title: "Admin dashboard" };
 
 export async function AdminDashboardPage() {
-    await requireAdminPage();
-    const { activeUsers, blockedUsers, activeAdmins, newUsers, recent } =
-        await getAccountOverview();
-    const { events } = await listActivity(1);
+    const user = await requireAdminPage();
+    const {
+        activeUsers,
+        inactiveUsers,
+        suspendedUsers,
+        activeAdmins,
+        newUsers,
+        recent,
+    } = await getAccountOverview();
+    const { events } = (await hasPermission(user.id, "activity.view"))
+        ? await listActivity(1)
+        : { events: [] };
 
     return (
         <div className="space-y-8">
             <PageHeader
                 title="Dashboard"
-                description="Accounts in your application."
+                description="Account status and recent changes."
                 actions={
                     <>
                         <Link
@@ -44,7 +55,7 @@ export async function AdminDashboardPage() {
             />
             <section
                 aria-label="Account totals"
-                className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
+                className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5"
             >
                 <StatCard
                     label="Active users"
@@ -58,10 +69,16 @@ export async function AdminDashboardPage() {
                     href="/admin/users?sort=createdAt&dir=desc"
                 />
                 <StatCard
-                    label="Inactive or suspended"
-                    value={blockedUsers}
-                    description="Opens all users"
-                    href="/admin/users"
+                    label="Inactive users"
+                    value={inactiveUsers}
+                    description="Cannot sign in"
+                    href="/admin/users?status=INACTIVE"
+                />
+                <StatCard
+                    label="Suspended users"
+                    value={suspendedUsers}
+                    description="Cannot sign in"
+                    href="/admin/users?status=SUSPENDED"
                 />
                 <StatCard
                     label="Active administrators"
@@ -94,13 +111,15 @@ export async function AdminDashboardPage() {
                         {events.slice(0, 5).map((event) => (
                             <li key={event.id} className="px-4 py-3 text-sm">
                                 <span className="font-medium">
-                                    {event.action.replace(/[._]/g, " ")}
+                                    {activityLabel(event.action)}
                                 </span>
                                 <span className="text-muted-foreground">
                                     {" by "}
                                     {event.actor?.name ||
                                         event.actor?.email ||
                                         "unknown user"}
+                                    {", "}
+                                    {formatDateTime(event.createdAt)}
                                 </span>
                             </li>
                         ))}

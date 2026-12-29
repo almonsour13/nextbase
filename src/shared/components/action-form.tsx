@@ -5,6 +5,7 @@ import { Check, Copy, Eye, EyeOff, Loader2 } from "lucide-react";
 import {
     useEffect,
     useId,
+    useLayoutEffect,
     useState,
     type ComponentProps,
     type ReactNode,
@@ -55,11 +56,23 @@ export type FormViewProps = Omit<
 >;
 
 /**
+ * Next.js keeps a left page alive, hidden. Rebuilding the form on the way out
+ * means returning never shows old edits or asks to discard them.
+ */
+export function ActionForm<Schema extends FormSchema>(
+    props: ActionFormProps<Schema>,
+) {
+    const [version, setVersion] = useState(0);
+    useLayoutEffect(() => () => setVersion((value) => value + 1), []);
+    return <FormInstance key={version} {...props} />;
+}
+
+/**
  * A React Hook Form validated by a Zod schema and wired to an async action
  * (usually a feature hook), with pending, error and success feedback.
  * method="post" keeps passwords out of the URL if submitted before hydration.
  */
-export function ActionForm<Schema extends FormSchema>({
+function FormInstance<Schema extends FormSchema>({
     schema,
     action,
     defaultValues,

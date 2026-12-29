@@ -33,6 +33,8 @@ export async function hasPermission(
     userId: string,
     permissionKey: string,
 ): Promise<boolean> {
+    if (await isSuperAdmin(userId)) return true;
+
     const assignment = await prisma.userRole.findFirst({
         where: {
             userId,
@@ -98,4 +100,33 @@ export async function requirePermission(permissionKey: string) {
     }
 
     return { userId };
+}
+
+export const SUPER_ADMIN = "super_admin";
+export const DEFAULT_ADMIN = "admin";
+
+export async function isSuperAdmin(userId: string) {
+    const assignment = await prisma.userRole.findFirst({
+        where: {
+            userId,
+            role: { key: SUPER_ADMIN },
+            user: { accountRole: "ADMIN" },
+        },
+        select: { userId: true },
+    });
+    return assignment !== null;
+}
+
+/** Admin accounts need admins.manage; only a Super Admin may touch another. */
+export async function assertCanManageAccount(actorId: string, id: string) {
+    const target = await prisma.user.findUnique({
+        where: { id },
+        select: { accountRole: true },
+    });
+    const key =
+        target?.accountRole === "ADMIN" ? "admins.manage" : "users.manage";
+    if (!(await hasPermission(actorId, key)))
+        throw new PermissionDeniedError(key);
+    if ((await isSuperAdmin(id)) && !(await isSuperAdmin(actorId)))
+        throw new PermissionDeniedError(SUPER_ADMIN);
 }

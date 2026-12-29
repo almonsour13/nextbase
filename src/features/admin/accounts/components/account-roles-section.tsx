@@ -15,6 +15,16 @@ type AccountRolesSectionProps = {
 export async function AccountRolesSection({
     account,
 }: AccountRolesSectionProps) {
+    if (account.roles.some(({ role }) => role.key === "super_admin"))
+        return (
+            <section className="space-y-4 rounded-xl border bg-card p-4">
+                <SectionHeading
+                    title="Role: Super Admin"
+                    description="Unrestricted access. This role is permanent and cannot be changed."
+                />
+            </section>
+        );
+
     const roles = await listRoleOptions();
     if (roles.length === 0) return null;
 
@@ -25,8 +35,8 @@ export async function AccountRolesSection({
     return (
         <section className="space-y-4 rounded-xl border bg-card p-4">
             <SectionHeading
-                title="Application roles"
-                description="Grant permissions used by your own features. These do not give administrator access."
+                title="Roles"
+                description="Set what an administrator can do. A role alone does not make someone an administrator."
             />
             <div className="flex flex-wrap gap-2">
                 {account.roles.map(({ role: item }) => (

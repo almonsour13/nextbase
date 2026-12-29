@@ -82,7 +82,11 @@ async function main() {
                 continue;
 
             const assigned = await prisma.role.findMany({
-                where: { key: { in: roleKeys } },
+                where: {
+                    key: { in: roleKeys },
+                    // Never add a second Super Admin.
+                    NOT: { key: "super_admin", users: { some: {} } },
+                },
                 select: { id: true },
             });
             await prisma.user.create({
