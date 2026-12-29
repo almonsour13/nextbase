@@ -7,7 +7,7 @@ export function Card({ className, ...props }: ComponentProps<"section">) {
         <section
             data-slot="card"
             className={cn(
-                "space-y-4 rounded-xl border bg-card p-4 text-card-foreground",
+                "space-y-4 rounded-xl border bg-card p-4 text-card-foreground shadow-xs sm:p-6",
                 className,
             )}
             {...props}

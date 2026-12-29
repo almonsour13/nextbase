@@ -262,13 +262,19 @@ test("manages application roles and administrator access", async () => {
 
 test("protects the signed-in administrator and fits a phone screen", async () => {
     await admin.goto(`/admin/admins?q=${adminEmail}`);
+    // An exact cell match: other addresses can contain this one.
     await admin
         .getByRole("row")
-        .filter({ hasText: adminEmail!.toLowerCase() })
+        .filter({
+            has: admin.getByRole("cell", {
+                name: adminEmail!.toLowerCase(),
+                exact: true,
+            }),
+        })
         .getByRole("link")
         .click();
     await expect(
-        admin.getByText("You cannot change your own access."),
+        admin.getByText(/This role is permanent and cannot be changed/),
     ).toBeVisible();
     await expect(admin.getByRole("button", { name: "Deactivate" })).toHaveCount(
         0,

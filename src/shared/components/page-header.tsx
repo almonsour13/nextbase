@@ -8,6 +8,8 @@ type PageHeaderProps = {
     actions?: ReactNode;
     /** Shown beside the title, e.g. an avatar. */
     media?: ReactNode;
+    /** Shown after the title, e.g. a status. */
+    badge?: ReactNode;
     /** Link to the parent list, shown above a detail page title. */
     back?: { href: string; label: string };
 };
@@ -17,10 +19,11 @@ export function PageHeader({
     description,
     actions,
     media,
+    badge,
     back,
 }: PageHeaderProps) {
     return (
-        <header className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-end sm:justify-between">
+        <header className="flex flex-col gap-4 border-b pb-6 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 space-y-1.5">
                 {back ? (
                     <Link
@@ -31,11 +34,12 @@ export function PageHeader({
                         {back.label}
                     </Link>
                 ) : null}
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                     {media}
                     <h1 className="text-2xl font-semibold tracking-tight break-words">
                         {title}
                     </h1>
+                    {badge}
                 </div>
                 {description ? (
                     <p className="max-w-2xl text-sm leading-6 text-muted-foreground">

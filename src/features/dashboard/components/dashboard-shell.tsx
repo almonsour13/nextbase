@@ -60,15 +60,18 @@ export function DashboardShell({
             </aside>
 
             <div className="min-h-screen lg:pl-64">
-                <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background px-2 lg:hidden">
+                <header className="sticky top-0 z-10 flex h-14 items-center gap-1 border-b bg-background px-2 lg:hidden">
                     <MobileNav area={area} title={appConfig.name} />
-                    <span className="flex-1 text-sm font-medium">
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
                         {sectionName}
                     </span>
-                    {area === "admin" ? <QuickJump /> : null}
+                    {area === "admin" ? <QuickJump compact /> : null}
                     <AccountMenu {...account} compact />
                 </header>
-                <main id="content" className="w-full p-4 lg:p-8">
+                <main
+                    id="content"
+                    className="mx-auto w-full max-w-7xl p-4 lg:p-8"
+                >
                     {children}
                 </main>
             </div>

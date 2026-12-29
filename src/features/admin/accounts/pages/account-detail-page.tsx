@@ -1,5 +1,9 @@
 import { canManageAccount } from "@/server/infrastructure/authorization/permissions";
-import { can, managePermission, viewPermission } from "@/shared/lib/permissions";
+import {
+    can,
+    managePermission,
+    viewPermission,
+} from "@/shared/lib/permissions";
 import { Avatar } from "@/shared/components/ui/avatar";
 import { notFound, redirect } from "next/navigation";
 
@@ -21,9 +25,12 @@ import {
 import type { AccountRole } from "@/features/admin/accounts/schemas/account.schema";
 import { getAccount } from "@/features/admin/accounts/server/account.service";
 import { formatDate } from "@/shared/lib/format";
-import { getCurrentAccess, requireAdminPage } from "@/server/infrastructure/authorization/guards";
+import {
+    getCurrentAccess,
+    requireAdminPage,
+} from "@/server/infrastructure/authorization/guards";
 
-const card = "space-y-4 rounded-xl border bg-card p-4";
+const card = "space-y-4 rounded-xl border bg-card p-4 shadow-xs sm:p-6";
 
 type AccountDetailProps = {
     role: AccountRole;
@@ -48,12 +55,13 @@ export async function AccountDetailPage({
     // Only the Super Admin edits their own details and password.
     const access = await getCurrentAccess();
     // Includes the rule that a stronger administrator cannot be managed.
-    const manage = can(access, managePermission(account.accountRole)) &&
+    const manage =
+        can(access, managePermission(account.accountRole)) &&
         (await canManageAccount(actor.id, account.id));
     const locked = !manage || (isOwner && !isSelf);
 
     return (
-        <div className="max-w-[960px] space-y-6">
+        <div className="mx-auto w-full max-w-[960px] space-y-6">
             <PageHeader
                 back={{
                     href: accountListPath(role),
@@ -67,11 +75,11 @@ export async function AccountDetailPage({
                 }
                 title={account.name || "Unnamed account"}
                 description={account.email ?? undefined}
-                actions={<StatusBadge status={account.status} />}
+                badge={<StatusBadge status={account.status} />}
             />
             <Notice value={notice} />
 
-            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
                 <div className="space-y-6">
                     {locked ? null : (
                         <section className={card}>

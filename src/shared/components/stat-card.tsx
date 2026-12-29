@@ -18,7 +18,7 @@ export function StatCard({
     href,
 }: StatCardProps) {
     return (
-        <article className="relative rounded-xl border bg-card p-4 focus-within:ring-3 focus-within:ring-ring/50 has-[a]:hover:bg-muted/50">
+        <article className="relative h-full rounded-xl border bg-card p-4 shadow-xs focus-within:ring-3 focus-within:ring-ring/50 has-[a]:hover:bg-muted/50">
             {href ? (
                 <Link href={href} className="absolute inset-0 rounded-xl">
                     <span className="sr-only">View {label}</span>

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import { buttonVariants } from "@/shared/components/ui/button";
+
 import { AuthCard } from "@/features/auth/components/auth-card";
 import { EmailVerificationButton } from "@/features/auth/components/email-verification-button";
 
@@ -30,7 +32,14 @@ export default async function VerifyEmailPage({
             ) : (
                 <p className="text-sm">This link is incomplete.</p>
             )}
-            <Link href="/" className="text-sm underline underline-offset-4">
+            <Link
+                href="/"
+                className={buttonVariants({
+                    variant: "outline",
+                    size: "lg",
+                    className: "w-full",
+                })}
+            >
                 Continue to the app
             </Link>
         </AuthCard>

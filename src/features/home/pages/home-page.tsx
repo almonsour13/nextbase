@@ -36,9 +36,9 @@ export async function HomePage() {
                     </Link>
                 )}
             </header>
-            <main className="mx-auto max-w-[960px] space-y-12 px-4 py-16 lg:px-8">
-                <section className="space-y-6">
-                    <h1 className="max-w-xl text-4xl font-semibold tracking-tight">
+            <main className="mx-auto max-w-[960px] space-y-16 px-4 py-16 sm:py-24 lg:px-8">
+                <section className="flex flex-col items-center space-y-6 text-center">
+                    <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
                         Manage your people and their access in one place.
                     </h1>
                     <p className="max-w-xl text-muted-foreground">

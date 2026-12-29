@@ -1,3 +1,4 @@
+import { Card } from "@/shared/components/ui/card";
 import { managePermission } from "@/shared/lib/permissions";
 import { NewAccountFields } from "@/features/admin/accounts/components/new-account-fields";
 import { PageHeader } from "@/shared/components/page-header";
@@ -9,17 +10,19 @@ export async function NewAccountPage({ role }: { role: AccountRole }) {
     await requireAdminPage(managePermission(role));
 
     return (
-        <div className="max-w-[640px] space-y-6">
+        <div className="mx-auto w-full max-w-[640px] space-y-6">
             <PageHeader
                 title={role === "ADMIN" ? "Add administrator" : "Add user"}
                 description="Set a temporary password and share it securely. Ask the person to change it after signing in."
             />
-            <CreateAccountForm
-                submitLabel="Create account"
-                pendingLabel="Creating..."
-            >
-                <NewAccountFields role={role} />
-            </CreateAccountForm>
+            <Card>
+                <CreateAccountForm
+                    submitLabel="Create account"
+                    pendingLabel="Creating..."
+                >
+                    <NewAccountFields role={role} />
+                </CreateAccountForm>
+            </Card>
         </div>
     );
 }

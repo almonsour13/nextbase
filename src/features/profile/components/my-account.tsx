@@ -10,34 +10,41 @@ import { getEmailSender } from "@/server/infrastructure/email";
 import { hasPassword } from "@/features/profile/server/profile.service";
 import { requireUserPage } from "@/server/infrastructure/authorization/guards";
 
+/** Heading on the left, its controls on the right. */
+const row = "lg:grid lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-8 lg:space-y-0";
+
 export async function MyAccount() {
     const user = await requireUserPage();
     const passwordSet = await hasPassword();
 
     return (
-        <div className="max-w-[640px] space-y-6">
+        <div className="mx-auto w-full max-w-[960px] space-y-6">
             <PageHeader
                 title="My account"
                 description={user.email ?? undefined}
             />
             {!user.emailVerified && getEmailSender() ? (
-                <Card>
+                <Card className={row}>
                     <SectionHeading
                         title="Verify your email"
                         description="Your address has not been confirmed yet."
                     />
-                    <EmailVerificationButton
-                        path="/api/v1/profile/verify-email"
-                        label="Send verification email"
-                        success="Check your inbox for the link."
-                    />
+                    <div className="min-w-0 space-y-4">
+                        <EmailVerificationButton
+                            path="/api/v1/profile/verify-email"
+                            label="Send verification email"
+                            success="Check your inbox for the link."
+                        />
+                    </div>
                 </Card>
             ) : null}
-            <Card>
+            <Card className={row}>
                 <SectionHeading title="Profile" />
-                <ProfileForm name={user.name ?? ""} />
+                <div className="min-w-0 space-y-4">
+                    <ProfileForm name={user.name ?? ""} />
+                </div>
             </Card>
-            <Card>
+            <Card className={row}>
                 <SectionHeading
                     title="Password"
                     description={
@@ -46,21 +53,27 @@ export async function MyAccount() {
                             : "This account signs in with Google and has no password."
                     }
                 />
-                {passwordSet ? <ChangePasswordForm /> : null}
+                <div className="min-w-0 space-y-4">
+                    {passwordSet ? <ChangePasswordForm /> : null}
+                </div>
             </Card>
-            <Card>
+            <Card className={row}>
                 <SectionHeading
                     title="Appearance"
                     description="Saved on this device."
                 />
-                <ThemeSelect />
+                <div className="min-w-0 space-y-4">
+                    <ThemeSelect />
+                </div>
             </Card>
-            <Card>
+            <Card className={row}>
                 <SectionHeading
                     title="Sessions"
                     description="Use this if you lose a device."
                 />
-                <SignOutAllButton />
+                <div className="min-w-0 space-y-4">
+                    <SignOutAllButton />
+                </div>
             </Card>
         </div>
     );

@@ -231,31 +231,67 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
                     <DataTable
                         caption={title}
                         columns={[
-                            ...(canSelect ? [{
-                                header: "Select",
-                                className: "w-10",
-                                cell: (account: (typeof data.accounts)[number]) => (
-                                    <input
-                                        type="checkbox"
-                                        className="size-4"
-                                        aria-label={`Select ${account.name || account.email}`}
-                                        checked={selected.includes(account.id)}
-                                        onChange={(event) =>
-                                            setSelected(
-                                                event.target.checked
-                                                    ? [
-                                                          ...selectedIds,
-                                                          account.id,
-                                                      ]
-                                                    : selectedIds.filter(
-                                                          (id) =>
-                                                              id !== account.id,
-                                                      ),
-                                            )
-                                        }
-                                    />
-                                ),
-                            }] : []),
+                            ...(canSelect
+                                ? [
+                                      {
+                                          header: "Select",
+                                          headerContent: (
+                                              <input
+                                                  type="checkbox"
+                                                  className="size-4 align-middle accent-primary"
+                                                  aria-label="Select all on this page"
+                                                  checked={
+                                                      data.accounts.length >
+                                                          0 &&
+                                                      data.accounts.every(
+                                                          (account) =>
+                                                              selectedIds.includes(
+                                                                  account.id,
+                                                              ),
+                                                      )
+                                                  }
+                                                  onChange={(event) =>
+                                                      setSelected(
+                                                          event.target.checked
+                                                              ? data.accounts.map(
+                                                                    (account) =>
+                                                                        account.id,
+                                                                )
+                                                              : [],
+                                                      )
+                                                  }
+                                              />
+                                          ),
+                                          className: "w-10",
+                                          cell: (
+                                              account: (typeof data.accounts)[number],
+                                          ) => (
+                                              <input
+                                                  type="checkbox"
+                                                  className="size-4 accent-primary"
+                                                  aria-label={`Select ${account.name || account.email}`}
+                                                  checked={selected.includes(
+                                                      account.id,
+                                                  )}
+                                                  onChange={(event) =>
+                                                      setSelected(
+                                                          event.target.checked
+                                                              ? [
+                                                                    ...selectedIds,
+                                                                    account.id,
+                                                                ]
+                                                              : selectedIds.filter(
+                                                                    (id) =>
+                                                                        id !==
+                                                                        account.id,
+                                                                ),
+                                                      )
+                                                  }
+                                              />
+                                          ),
+                                      },
+                                  ]
+                                : []),
                             ...columns,
                         ]}
                         rows={data.accounts}

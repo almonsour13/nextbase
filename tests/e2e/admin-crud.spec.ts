@@ -50,8 +50,9 @@ test("profile save, role unassignment and role and permission deletion", async (
     await page.getByRole("button", { name: "Create role" }).click();
     await expect(page.getByText(`Temp role ${stamp}`)).toBeVisible();
 
-    await page.goto(`/admin/admins?q=${adminEmail}`);
-    await page.getByRole("link", { name: `Admin ${stamp}` }).click();
+    // Not the signed-in Super Admin, whose role cannot be changed.
+    await page.goto("/admin/users");
+    await page.getByRole("row").nth(1).getByRole("link").first().click();
     await field(page, "Role").selectOption({ label: `Temp role ${stamp}` });
     await page.getByRole("button", { name: "Assign role" }).click();
     await confirm(page, `Remove Temp role ${stamp}`);
@@ -203,7 +204,7 @@ test("theme, activity, export and session revocation", async ({ page }) => {
     expect(await csv.text()).not.toMatch(/passwordHash|scrypt/);
 
     await page.goto("/admin/activity");
-    await expect(page.getByText("account exported").first()).toBeVisible();
+    await expect(page.getByText("Exported accounts").first()).toBeVisible();
 
     await page.goto("/admin/account");
     await page.getByRole("button", { name: "Sign out all devices" }).click();

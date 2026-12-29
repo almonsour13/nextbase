@@ -146,11 +146,13 @@ function FormInstance<Schema extends FormSchema>({
                     className={cn(
                         "col-span-full",
                         // Edit forms can be long: keep Save in reach.
-                        requireChanges && "sticky bottom-0 bg-card py-2",
+                        requireChanges &&
+                            isDirty &&
+                            "sticky bottom-2 z-[5] flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-background p-3 shadow-md",
                     )}
                 >
                     {requireChanges && isDirty ? (
-                        <p role="status" className="mb-2 text-xs text-warning">
+                        <p role="status" className="text-xs text-warning">
                             You have unsaved changes.
                         </p>
                     ) : null}

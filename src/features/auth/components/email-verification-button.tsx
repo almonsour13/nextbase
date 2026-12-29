@@ -37,7 +37,12 @@ export function EmailVerificationButton({
 
     return (
         <div className="space-y-2">
-            <Button disabled={state.pending} onClick={() => void submit()}>
+            <Button
+                size="lg"
+                className="w-full"
+                disabled={state.pending}
+                onClick={() => void submit()}
+            >
                 {state.pending ? "Please wait..." : label}
             </Button>
             <p role="status" className="text-sm text-muted-foreground">

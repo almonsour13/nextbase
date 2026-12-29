@@ -18,22 +18,41 @@ const destinations: Destination[] = [
         items.map((item) => ({
             href: item.href,
             label: item.label,
-            needs: "permission" in item ? [item.permission as SystemPermission] : [],
+            needs:
+                "permission" in item
+                    ? [item.permission as SystemPermission]
+                    : [],
         })),
     ),
-    { href: "/admin/users/new", label: "Add user", needs: ["users.view", "users.manage"] },
-    { href: "/admin/roles?new=1", label: "New role", needs: ["roles.view", "roles.manage"] },
+    {
+        href: "/admin/users/new",
+        label: "Add user",
+        needs: ["users.view", "users.manage"],
+    },
+    {
+        href: "/admin/roles?new=1",
+        label: "New role",
+        needs: ["roles.view", "roles.manage"],
+    },
     { href: "/admin/account", label: "My account", needs: [] },
 ];
 
 /** Finds an admin page or action by name. Ctrl/Cmd+K opens it. */
-export function QuickJump({ shortcut = false }: { shortcut?: boolean }) {
+export function QuickJump({
+    shortcut = false,
+    compact = false,
+}: {
+    shortcut?: boolean;
+    /** Icon only, for the narrow mobile header. */
+    compact?: boolean;
+}) {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
     const needle = query.trim().toLowerCase();
     const can = useCan();
     const matches = destinations.filter(
-        ({ label, needs }) => can(...needs) && label.toLowerCase().includes(needle),
+        ({ label, needs }) =>
+            can(...needs) && label.toLowerCase().includes(needle),
     );
 
     function change(next: boolean) {
@@ -57,11 +76,16 @@ export function QuickJump({ shortcut = false }: { shortcut?: boolean }) {
         <Dialog.Root open={open} onOpenChange={change}>
             <Dialog.Trigger
                 render={
-                    <Button variant="outline" className="justify-start gap-2" />
+                    <Button
+                        variant="outline"
+                        className={
+                            compact ? "size-10 px-0" : "justify-start gap-2"
+                        }
+                    />
                 }
             >
                 <Search aria-hidden className="size-4" />
-                Jump to
+                <span className={compact ? "sr-only" : undefined}>Jump to</span>
                 {shortcut ? (
                     <kbd className="ml-auto text-xs text-muted-foreground">
                         Ctrl/⌘ K
