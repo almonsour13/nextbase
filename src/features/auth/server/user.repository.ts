@@ -26,7 +26,11 @@ export const replacePassword = (id: string, passwordHash: string) =>
     prisma.$transaction([
         prisma.user.update({
             where: { id },
-            data: { passwordHash, sessionVersion: { increment: 1 } },
+            data: {
+                passwordHash,
+                mustChangePassword: false,
+                sessionVersion: { increment: 1 },
+            },
         }),
         prisma.passwordResetToken.deleteMany({ where: { userId: id } }),
         prisma.auditEvent.create({

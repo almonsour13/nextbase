@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { listActivity } from "@/features/admin/activity/server/activity.service";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { DataTable } from "@/shared/components/data-table";
 import { PageHeader } from "@/shared/components/page-header";
@@ -17,6 +18,7 @@ export async function AdminDashboardPage() {
     await requireAdminPage();
     const { activeUsers, blockedUsers, activeAdmins, newUsers, recent } =
         await getAccountOverview();
+    const { events } = await listActivity(1);
 
     return (
         <div className="space-y-8">
@@ -80,6 +82,36 @@ export async function AdminDashboardPage() {
                         </p>
                     }
                 />
+            </section>
+            <section className="space-y-4">
+                <SectionHeading title="Recent activity" />
+                {events.length === 0 ? (
+                    <p className="text-sm text-muted-foreground">
+                        No activity yet.
+                    </p>
+                ) : (
+                    <ul className="divide-y rounded-xl border bg-card">
+                        {events.slice(0, 5).map((event) => (
+                            <li key={event.id} className="px-4 py-3 text-sm">
+                                <span className="font-medium">
+                                    {event.action.replace(/[._]/g, " ")}
+                                </span>
+                                <span className="text-muted-foreground">
+                                    {" by "}
+                                    {event.actor?.name ||
+                                        event.actor?.email ||
+                                        "unknown user"}
+                                </span>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                <Link
+                    href="/admin/activity"
+                    className="text-sm underline underline-offset-4"
+                >
+                    View all activity
+                </Link>
             </section>
         </div>
     );

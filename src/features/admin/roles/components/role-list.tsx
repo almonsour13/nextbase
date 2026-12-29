@@ -8,18 +8,13 @@ import { Input } from "@/shared/components/ui/input";
 import Link from "next/link";
 
 import { DeleteRoleButton } from "@/features/admin/roles/components/role-actions";
-import type { PermissionGroup } from "@/features/admin/roles/components/permission-checkboxes";
-import { RoleFormDialog } from "@/features/admin/roles/components/role-form-dialog";
 import { useRoleList } from "@/features/admin/roles/hooks/use-role-list";
+import { buttonVariants } from "@/shared/components/ui/button";
 import { EmptyState } from "@/shared/components/empty-state";
 import { PageLoading } from "@/shared/components/page-loading";
 import { QueryError } from "@/shared/components/query-error";
 
-export function RoleList({
-    permissionGroups,
-}: {
-    permissionGroups: PermissionGroup[];
-}) {
+export function RoleList() {
     const { data: roles, error, refetch } = useRoleList();
     const [search, setSearch] = useState("");
     const failure = error ? (
@@ -97,10 +92,15 @@ export function RoleList({
                             ),
                             cell: (role) => (
                                 <div className="flex justify-end gap-2">
-                                    <RoleFormDialog
-                                        roleId={role.id}
-                                        permissionGroups={permissionGroups}
-                                    />
+                                    <Link
+                                        href={`/admin/roles/${role.id}`}
+                                        aria-label={`Edit ${role.name}`}
+                                        className={buttonVariants({
+                                            variant: "outline",
+                                        })}
+                                    >
+                                        Edit
+                                    </Link>
                                     <DeleteRoleButton
                                         roleId={role.id}
                                         name={role.name}

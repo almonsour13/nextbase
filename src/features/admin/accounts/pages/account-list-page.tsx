@@ -1,3 +1,4 @@
+import { buttonVariants } from "@/shared/components/ui/button";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 
 import {
@@ -60,7 +61,18 @@ export async function AccountListPage({
             <PageHeader
                 title={title}
                 description={description}
-                actions={<NewAccountDialog role={role} label={add} />}
+                actions={
+                    <>
+                        <a
+                            href={`/api/v1/admin/accounts/export?accountRole=${role}`}
+                            download
+                            className={buttonVariants({ variant: "outline" })}
+                        >
+                            Export CSV
+                        </a>
+                        <NewAccountDialog role={role} label={add} />
+                    </>
+                }
             />
             <Notice value={searchParams.notice} />
 

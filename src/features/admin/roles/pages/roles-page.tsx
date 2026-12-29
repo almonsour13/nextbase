@@ -47,7 +47,7 @@ export async function RolesPage({ searchParams }: PageProps<"/admin/roles">) {
             />
             <Notice value={notice} />
             <HydrationBoundary state={dehydrate(queryClient)}>
-                <RoleList permissionGroups={permissionGroups} />
+                <RoleList />
             </HydrationBoundary>
         </div>
     );

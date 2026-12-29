@@ -9,6 +9,7 @@ import {
     resetPasswordSchema,
 } from "@/features/auth/schemas/auth.schema";
 import { getResetLinkSender } from "@/features/auth/server/reset-sender";
+import { sendVerificationEmail } from "@/features/auth/server/verification.service";
 import * as repository from "@/features/auth/server/user.repository";
 import { signIn, signOut } from "@/server/infrastructure/auth/auth";
 import {
@@ -73,10 +74,19 @@ export async function register(input: unknown, headers: Headers) {
         throw new ConflictError("An account with this email already exists.");
 
     // Only these fields are written, so a crafted request cannot choose a role.
-    await repository.insertUser({
+    const user = await repository.insertUser({
         name: data.name,
         email: data.email,
         passwordHash: await hashPassword(data.password),
+    });
+
+    // Sent after the response; a failed delivery must not fail registration.
+    after(async () => {
+        try {
+            await sendVerificationEmail(user.id, data.email);
+        } catch (error) {
+            logger.error("Verification delivery failed", describeError(error));
+        }
     });
 }
 

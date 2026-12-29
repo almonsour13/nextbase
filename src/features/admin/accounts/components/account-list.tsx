@@ -2,7 +2,7 @@
 
 import { Search } from "lucide-react";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 
 import {
     accountSearch,
@@ -10,6 +10,7 @@ import {
     type AccountFilters,
 } from "@/features/admin/accounts/api/account-queries";
 import { getAccountColumns } from "@/features/admin/accounts/components/account-columns";
+import { BulkActions } from "@/features/admin/accounts/components/bulk-actions";
 import { useAccountList } from "@/features/admin/accounts/hooks/use-account-list";
 import type { AccountRole } from "@/features/admin/accounts/schemas/account.schema";
 import { DataTable } from "@/shared/components/data-table";
@@ -43,6 +44,7 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
     const { q, status, page, sort, dir, size } = filters;
     // Everything but the page: changing any of these starts at page 1.
     const view = { status, sort, dir, size };
+    const [selected, setSelected] = useState<string[]>([]);
     const { data, error, isPlaceholderData, refetch } = useAccountList(
         role,
         filters,
@@ -53,6 +55,9 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
     if (draft.q !== q)
         setDraft({ q, text: draft.text.trim() === q ? draft.text : q });
 
+    // Opening a result cancels a search that has not been applied yet,
+    // which would otherwise replace the account page with the list again.
+    const pending = useRef<ReturnType<typeof setTimeout>>(undefined);
     useEffect(() => {
         const next = draft.text.trim();
         if (next === q) return;
@@ -61,10 +66,15 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
             () => show({ q: next, ...current, page: 1 }, "replace"),
             300,
         );
+        pending.current = timer;
         return () => clearTimeout(timer);
     }, [draft.text, q, status, sort, dir, size]);
 
     // Past the last page, for example after deleting its only account.
+    // Only rows on screen can be acted on.
+    const selectedIds = selected.filter((id) =>
+        data?.accounts.some((account) => account.id === id),
+    );
     const lastPage = data && !isPlaceholderData ? data.totalPages : undefined;
     useEffect(() => {
         if (lastPage !== undefined && page > lastPage)
@@ -122,7 +132,8 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
     /** A click anywhere in a row opens it; the name link serves keyboards. */
     function openRow(event: MouseEvent) {
         const target = event.target as Element;
-        if (target.closest("a, button, input, select, th")) return;
+        if (target.closest("a, tbody tr")) clearTimeout(pending.current);
+        if (target.closest("a, button, input, input, select, th")) return;
         target.closest("tr")?.querySelector("a")?.click();
     }
 
@@ -141,16 +152,16 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
                         className="pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground"
                     />
                     <Input
-                    name="q"
-                    type="search"
-                    value={draft.text}
-                    maxLength={100}
-                    onChange={(event) =>
-                        setDraft({ q, text: event.target.value })
-                    }
-                    placeholder="Search name or email"
-                    aria-label="Search name or email"
-                    className="pl-9"
+                        name="q"
+                        type="search"
+                        value={draft.text}
+                        maxLength={100}
+                        onChange={(event) =>
+                            setDraft({ q, text: event.target.value })
+                        }
+                        placeholder="Search name or email"
+                        aria-label="Search name or email"
+                        className="pl-9"
                     />
                 </div>
                 <NativeSelect
@@ -201,9 +212,42 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
                     onClick={openRow}
                     className={`space-y-6 [&_tbody_tr]:cursor-pointer ${isPlaceholderData ? "opacity-60" : ""}`}
                 >
+                    {selectedIds.length > 0 ? (
+                        <BulkActions
+                            ids={selectedIds}
+                            onDone={() => setSelected([])}
+                        />
+                    ) : null}
                     <DataTable
                         caption={title}
-                        columns={columns}
+                        columns={[
+                            {
+                                header: "Select",
+                                className: "w-10",
+                                cell: (account) => (
+                                    <input
+                                        type="checkbox"
+                                        className="size-4"
+                                        aria-label={`Select ${account.name || account.email}`}
+                                        checked={selected.includes(account.id)}
+                                        onChange={(event) =>
+                                            setSelected(
+                                                event.target.checked
+                                                    ? [
+                                                          ...selectedIds,
+                                                          account.id,
+                                                      ]
+                                                    : selectedIds.filter(
+                                                          (id) =>
+                                                              id !== account.id,
+                                                      ),
+                                            )
+                                        }
+                                    />
+                                ),
+                            },
+                            ...columns,
+                        ]}
                         rows={data.accounts}
                         rowKey={(account) => account.id}
                         empty={

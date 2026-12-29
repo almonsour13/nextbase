@@ -120,7 +120,7 @@ export async function createAccount(input: unknown) {
 
     return prisma.$transaction(async (tx) => {
         const account = await tx.user.create({
-            data: { ...data, passwordHash },
+            data: { ...data, passwordHash, mustChangePassword: true },
             select: repository.accountSelect,
         });
         await audit(tx, actor.id, "account.created", account.id, {
@@ -261,5 +261,43 @@ function audit(
 ) {
     return db.auditEvent.create({
         data: { actorId, action, resourceType: "user", resourceId, metadata },
+    });
+}
+
+const EXPORT_LIMIT = 10_000;
+
+/** Safe account fields only, newest first, capped at EXPORT_LIMIT rows. */
+export async function exportAccounts(accountRole: "USER" | "ADMIN") {
+    const { id: actorId } = await requireAdmin();
+    const [accounts] = await repository.findAccountPage(
+        { accountRole },
+        0,
+        EXPORT_LIMIT,
+    );
+    await prisma.auditEvent.create({
+        data: {
+            actorId,
+            action: "account.exported",
+            resourceType: "user",
+            metadata: { accountRole, count: accounts.length },
+        },
+    });
+    return accounts;
+}
+
+/** Ends another account's sessions. Use "Sign out all devices" for your own. */
+export async function revokeAccountSessions(id: string) {
+    const { id: actorId } = await requireAdmin();
+    if (id === actorId)
+        throw new ConflictError("Sign out your own devices from My account.");
+
+    await prisma.$transaction(async (tx) => {
+        if (!(await repository.findAccount(tx, id)))
+            throw new NotFoundError("That account no longer exists.");
+        await tx.user.update({
+            where: { id },
+            data: { sessionVersion: { increment: 1 } },
+        });
+        await audit(tx, actorId, "account.sessions_revoked", id);
     });
 }

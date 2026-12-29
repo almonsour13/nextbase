@@ -31,3 +31,11 @@ Login, registration, password change and reset are limited **in process memory**
 
 -   Registration says when an email is already registered.
 -   There is no email verification, multi-factor authentication or account self-deletion.
+
+## Temporary passwords
+
+An account created by an administrator must change its password at first sign-in (`/change-password`). Until then, pages redirect there and administrator APIs return 403. Existing accounts are unaffected.
+
+## Email verification
+
+With `RESEND_API_KEY` and `EMAIL_FROM` set, registration emails a 24-hour, single-use link, and My account can resend it. Verification is informational: unverified accounts can still sign in. Without email configured, nothing is shown or sent.

@@ -1,3 +1,4 @@
+import { RevokeSessionsButton } from "@/features/admin/accounts/components/revoke-sessions-button";
 import {
     AccountRoleButton,
     AccountStatusButton,
@@ -31,6 +32,7 @@ export function AccountAccessSection({
             />
             {isSelf ? null : (
                 <div className="flex flex-wrap gap-2">
+                    <RevokeSessionsButton accountId={account.id} />
                     {account.status !== "ACTIVE" ? (
                         <AccountStatusButton
                             accountId={account.id}

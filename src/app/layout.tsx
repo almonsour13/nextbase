@@ -26,8 +26,17 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     return (
         <html
             lang="en"
+            suppressHydrationWarning
             className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
         >
+            <head>
+                {/* Applies the saved theme before first paint. */}
+                <script
+                    dangerouslySetInnerHTML={{
+                        __html: `try{var t=localStorage.getItem("theme");document.documentElement.classList.toggle("dark",t==="dark"||((!t||t==="system")&&matchMedia("(prefers-color-scheme: dark)").matches))}catch(e){}`,
+                    }}
+                />
+            </head>
             <body className="min-h-full flex flex-col">
                 <QueryProvider>{children}</QueryProvider>
                 <Toaster position="bottom-right" />

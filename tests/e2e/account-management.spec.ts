@@ -201,7 +201,9 @@ test("manages application roles and administrator access", async () => {
     await field(admin, "Name").fill(`Reporter ${stamp}`);
     await field(admin, "Key").fill(`reporter.${stamp}`);
     await admin.getByRole("button", { name: "Create role" }).click();
-    await admin.getByRole("link", { name: `Reporter ${stamp}` }).click();
+    await admin
+        .getByRole("link", { name: `Reporter ${stamp}`, exact: true })
+        .click();
 
     // Edit the role: rename it and grant the new permission under its category.
     await expect(

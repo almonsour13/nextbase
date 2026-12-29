@@ -1,6 +1,7 @@
 "use client";
 
 import {
+    Activity,
     KeyRound,
     LayoutDashboard,
     ShieldCheck,
@@ -15,7 +16,11 @@ const navigation = {
         {
             group: "Overview",
             items: [
-                { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+                {
+                    href: "/dashboard",
+                    label: "Dashboard",
+                    icon: LayoutDashboard,
+                },
             ],
         },
     ],
@@ -34,14 +39,28 @@ const navigation = {
             group: "People",
             items: [
                 { href: "/admin/users", label: "Users", icon: Users },
-                { href: "/admin/admins", label: "Administrators", icon: UserCog },
+                {
+                    href: "/admin/admins",
+                    label: "Administrators",
+                    icon: UserCog,
+                },
             ],
         },
         {
             group: "Access",
             items: [
                 { href: "/admin/roles", label: "Roles", icon: ShieldCheck },
-                { href: "/admin/permissions", label: "Permissions", icon: KeyRound },
+                {
+                    href: "/admin/permissions",
+                    label: "Permissions",
+                    icon: KeyRound,
+                },
+            ],
+        },
+        {
+            group: "System",
+            items: [
+                { href: "/admin/activity", label: "Activity", icon: Activity },
             ],
         },
     ],

@@ -29,6 +29,7 @@ export const getCurrentUser = cache(async () => {
             createdAt: true,
             lastLoginAt: true,
             emailVerified: true,
+            mustChangePassword: true,
         },
     });
 
@@ -46,6 +47,12 @@ export async function requireUser() {
 /** For Server Actions and Route Handlers: throws 401 or 403. */
 export async function requireAdmin() {
     const user = await requireUser();
+    if (user.mustChangePassword)
+        throw new AppError(
+            "Change your temporary password first.",
+            "PASSWORD_CHANGE_REQUIRED",
+            403,
+        );
     if (user.accountRole !== "ADMIN") {
         throw new AppError(
             "You do not have permission to perform this action.",
@@ -65,6 +72,7 @@ export async function requireUserPage() {
 
 export async function requireAdminPage() {
     const user = await requireUserPage();
+    if (user.mustChangePassword) redirect("/change-password");
     if (user.accountRole !== "ADMIN") redirect("/dashboard");
     return user;
 }
@@ -72,6 +80,7 @@ export async function requireAdminPage() {
 /** For the /dashboard area, which is for regular users. Admins have their own. */
 export async function requireMemberPage() {
     const user = await requireUserPage();
+    if (user.mustChangePassword) redirect("/change-password");
     if (user.accountRole === "ADMIN") redirect("/admin/dashboard");
     return user;
 }

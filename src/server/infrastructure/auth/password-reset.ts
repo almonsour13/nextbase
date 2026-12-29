@@ -64,7 +64,11 @@ export async function resetPassword(token: string, password: string) {
 
         await tx.user.update({
             where: { id: record.userId },
-            data: { passwordHash, sessionVersion: { increment: 1 } },
+            data: {
+                passwordHash,
+                mustChangePassword: false,
+                sessionVersion: { increment: 1 },
+            },
         });
         await tx.auditEvent.create({
             data: {

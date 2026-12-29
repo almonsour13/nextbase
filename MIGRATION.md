@@ -78,9 +78,9 @@ Account list URLs and `GET /api/v1/admin/accounts` accept optional `sort`, `dir`
 
 Not done:
 
-- D7 (theme selector) and N1–N7 await approval.
+- N4, N5 and N6 are not built. D7, N1, N2, N3 and N7 are done (N2 adds a migration).
 - Role editing stays a dialog as well as a page; U3 asks for the page only.
 - No separate `Sheet`, `Table` or `Pagination` component: the drawer uses Base UI Dialog and tables use `DataTable`.
 - The unsaved-change prompt does not cover the browser back button.
 - Browser checks used Chromium only: axe at 375px and 1440px, overflow at five widths. No manual keyboard or screen-reader pass.
-- Dashboard "recent activity" depends on N1; "Sessions" on My account depends on N3.
+- The dashboard does not yet show recent activity from the activity log.
