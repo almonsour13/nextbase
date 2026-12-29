@@ -15,6 +15,9 @@ export type ConfirmActionProps = {
     title: string;
     description: string;
     destructive?: boolean;
+    /** Pass both to open the dialog from elsewhere, without a trigger button. */
+    open?: boolean;
+    onOpenChange?: (open: boolean) => void;
 };
 
 /** A button that asks for confirmation before running an action. */
@@ -25,8 +28,12 @@ export function ConfirmAction({
     title,
     description,
     destructive,
+    open: controlled,
+    onOpenChange,
 }: ConfirmActionProps) {
-    const [open, setOpen] = useState(false);
+    const [own, setOwn] = useState(false);
+    const open = controlled ?? own;
+    const setOpen = onOpenChange ?? setOwn;
     const [pending, startTransition] = useTransition();
     const variant = destructive ? "destructive" : "outline";
 
@@ -46,11 +53,11 @@ export function ConfirmAction({
 
     return (
         <AlertDialog.Root open={open} onOpenChange={setOpen}>
-            <AlertDialog.Trigger
-                render={<Button variant={variant} />}
-            >
-                {label}
-            </AlertDialog.Trigger>
+            {controlled === undefined ? (
+                <AlertDialog.Trigger render={<Button variant={variant} />}>
+                    {label}
+                </AlertDialog.Trigger>
+            ) : null}
             <AlertDialog.Portal>
                 <AlertDialog.Backdrop className="fixed inset-0 z-40 bg-black/40" />
                 <AlertDialog.Popup className="fixed top-1/2 left-1/2 z-50 max-h-[90dvh] w-[calc(100vw-2rem)] overflow-y-auto max-w-md -translate-x-1/2 -translate-y-1/2 rounded-xl border bg-popover p-6 text-popover-foreground shadow-lg">

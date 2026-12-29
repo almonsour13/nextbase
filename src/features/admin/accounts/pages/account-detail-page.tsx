@@ -1,3 +1,4 @@
+import { Avatar } from "@/shared/components/ui/avatar";
 import { notFound, redirect } from "next/navigation";
 
 import { Field } from "@/shared/components/action-form";
@@ -20,7 +21,7 @@ import { getAccount } from "@/features/admin/accounts/server/account.service";
 import { formatDate } from "@/shared/lib/format";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 
-const card = "space-y-4 rounded-lg border bg-card p-5 sm:p-6";
+const card = "space-y-4 rounded-xl border bg-card p-4";
 
 type AccountDetailProps = {
     role: AccountRole;
@@ -41,74 +42,93 @@ export async function AccountDetailPage({
     const isSelf = actor.id === account.id;
 
     return (
-        <div className="space-y-6">
+        <div className="max-w-[960px] space-y-6">
             <PageHeader
                 back={{
                     href: accountListPath(role),
                     label: `Back to ${role === "ADMIN" ? "administrators" : "users"}`,
                 }}
+                media={
+                    <Avatar
+                        name={account.name || account.email || "?"}
+                        className="size-10"
+                    />
+                }
                 title={account.name || "Unnamed account"}
                 description={account.email ?? undefined}
                 actions={<StatusBadge status={account.status} />}
             />
             <Notice value={notice} />
 
-            <dl className="flex flex-wrap gap-x-10 gap-y-3 text-sm">
-                <div>
-                    <dt className="text-muted-foreground">Registered</dt>
-                    <dd>{formatDate(account.createdAt)}</dd>
+            <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+                <div className="space-y-6">
+                    <section className={card}>
+                        <SectionHeading title="Details" />
+                        <EditAccountForm
+                            accountId={account.id}
+                            submitLabel="Save changes"
+                        >
+                            <Field
+                                label="Name"
+                                name="name"
+                                defaultValue={account.name ?? ""}
+                                required
+                                minLength={2}
+                                maxLength={80}
+                            />
+                            <Field
+                                label="Email"
+                                name="email"
+                                type="email"
+                                defaultValue={account.email ?? ""}
+                                required
+                                maxLength={254}
+                            />
+                        </EditAccountForm>
+                    </section>
+                    <AccountRolesSection account={account} />
                 </div>
-                <div>
-                    <dt className="text-muted-foreground">Last sign-in</dt>
-                    <dd>{formatDate(account.lastLoginAt)}</dd>
-                </div>
-                <div>
-                    <dt className="text-muted-foreground">Account type</dt>
-                    <dd>{role === "ADMIN" ? "Administrator" : "User"}</dd>
-                </div>
-            </dl>
-
-            <div className="grid items-start gap-6 xl:grid-cols-2">
-                <section className={card}>
-                    <SectionHeading title="Details" />
-                    <EditAccountForm
-                        accountId={account.id}
-                        submitLabel="Save changes"
-                    >
-                        <Field
-                            label="Name"
-                            name="name"
-                            defaultValue={account.name ?? ""}
-                            required
-                            minLength={2}
-                            maxLength={80}
+                <div className="space-y-6">
+                    <section className={card}>
+                        <SectionHeading title="Information" />
+                        <dl className="space-y-3 text-sm">
+                            <div>
+                                <dt className="text-muted-foreground">
+                                    Registered
+                                </dt>
+                                <dd>{formatDate(account.createdAt)}</dd>
+                            </div>
+                            <div>
+                                <dt className="text-muted-foreground">
+                                    Last sign-in
+                                </dt>
+                                <dd>{formatDate(account.lastLoginAt)}</dd>
+                            </div>
+                            <div>
+                                <dt className="text-muted-foreground">
+                                    Account type
+                                </dt>
+                                <dd>
+                                    {role === "ADMIN"
+                                        ? "Administrator"
+                                        : "User"}
+                                </dd>
+                            </div>
+                        </dl>
+                    </section>
+                    <section className={card}>
+                        <SectionHeading
+                            title="Password"
+                            description="Create a link that lets this person choose a new password. It works once, for one hour."
                         />
-                        <Field
-                            label="Email"
-                            name="email"
-                            type="email"
-                            defaultValue={account.email ?? ""}
-                            required
-                            maxLength={254}
+                        <ResetLinkForm
+                            accountId={account.id}
+                            submitLabel="Create reset link"
+                            pendingLabel="Creating..."
                         />
-                    </EditAccountForm>
-                </section>
-
-                <section className={card}>
-                    <SectionHeading
-                        title="Password"
-                        description="Create a link that lets this person choose a new password. It works once, for one hour."
-                    />
-                    <ResetLinkForm
-                        accountId={account.id}
-                        submitLabel="Create reset link"
-                        pendingLabel="Creating..."
-                    />
-                </section>
-
-                <AccountAccessSection account={account} isSelf={isSelf} />
-
-                <AccountRolesSection account={account} />
+                    </section>
+                    <AccountAccessSection account={account} isSelf={isSelf} />
+                </div>
             </div>
         </div>
     );

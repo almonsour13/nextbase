@@ -20,7 +20,7 @@ export async function PermissionDetailPage({
     if (!permission) notFound();
 
     return (
-        <div className="max-w-xl space-y-6">
+        <div className="max-w-[960px] space-y-6">
             <PageHeader
                 back={{ href: "/admin/permissions", label: "Back to permissions" }}
                 title={permission.name} description={permission.key} />

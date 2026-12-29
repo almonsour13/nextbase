@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 type StatCardProps = {
@@ -5,11 +6,24 @@ type StatCardProps = {
     value: string | number;
     description?: string;
     icon?: ReactNode;
+    /** Makes the whole card a link. */
+    href?: string;
 };
 
-export function StatCard({ label, value, description, icon }: StatCardProps) {
+export function StatCard({
+    label,
+    value,
+    description,
+    icon,
+    href,
+}: StatCardProps) {
     return (
-        <article className="rounded-lg border bg-card p-5">
+        <article className="relative rounded-xl border bg-card p-4 focus-within:ring-3 focus-within:ring-ring/50 has-[a]:hover:bg-muted/50">
+            {href ? (
+                <Link href={href} className="absolute inset-0 rounded-xl">
+                    <span className="sr-only">View {label}</span>
+                </Link>
+            ) : null}
             <div className="flex items-center justify-between gap-3">
                 <p className="text-sm font-medium text-muted-foreground">
                     {label}

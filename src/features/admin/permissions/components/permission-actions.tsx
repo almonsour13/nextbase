@@ -1,12 +1,12 @@
 "use client";
 
+import { DeleteMenu } from "@/shared/components/delete-menu";
 import { usePermissionMutations } from "@/features/admin/permissions/hooks/use-permission-mutations";
 import { permissionDetailsSchema } from "@/features/admin/permissions/schemas/permission.schema";
 import {
     ActionForm,
     type FormViewProps,
 } from "@/shared/components/action-form";
-import { ConfirmAction } from "@/shared/components/confirm-action";
 
 export function EditPermissionForm({
     permissionId,
@@ -32,12 +32,11 @@ export function DeletePermissionButton({
 }) {
     const { remove } = usePermissionMutations();
     return (
-        <ConfirmAction
-            action={() => remove(permissionId)}
-            label="Delete"
-            destructive
+        <DeleteMenu
+            name={name}
             title={`Delete ${name}?`}
             description="It is removed from every role."
+            action={() => remove(permissionId)}
         />
     );
 }

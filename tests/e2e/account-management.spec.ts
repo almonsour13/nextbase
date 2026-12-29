@@ -90,7 +90,6 @@ test("lets an administrator find, edit and create users", async () => {
     }
     await admin.goto("/admin/users");
     await field(admin, "Search name or email").fill(userEmail);
-    await admin.getByRole("button", { name: "Apply" }).click();
     await admin.getByRole("link", { name: "Morgan Member" }).click();
     await expect(
         admin.getByRole("heading", { name: "Morgan Member" }),
@@ -224,7 +223,7 @@ test("manages application roles and administrator access", async () => {
 
     await admin.goto("/admin/permissions");
     await admin
-        .getByRole("listitem")
+        .getByRole("row")
         .filter({ hasText: `reports.export${stamp}` })
         .getByRole("button", { name: "Edit" })
         .click();
@@ -233,7 +232,10 @@ test("manages application roles and administrator access", async () => {
     await expect(admin.getByRole("dialog")).toBeHidden();
     await admin.goto("/admin/permissions");
     await expect(
-        admin.getByRole("region", { name: `Module ${stamp}` }),
+        admin.getByRole("region", {
+            name: `Module ${stamp}`,
+            exact: true,
+        }),
     ).toContainText(`reports.export${stamp}`);
 
     await admin.goto(memberUrl);

@@ -13,11 +13,14 @@ type AccountAccessSectionProps = {
 };
 
 /** Status, administrator access and deletion, each behind a confirmation. */
-export function AccountAccessSection({ account, isSelf }: AccountAccessSectionProps) {
+export function AccountAccessSection({
+    account,
+    isSelf,
+}: AccountAccessSectionProps) {
     const name = account.name || account.email || "this account";
 
     return (
-        <section className="space-y-4 rounded-lg border bg-card p-5 sm:p-6">
+        <section className="space-y-4 rounded-xl border bg-card p-4">
             <SectionHeading
                 title="Access"
                 description={
@@ -45,25 +48,35 @@ export function AccountAccessSection({ account, isSelf }: AccountAccessSectionPr
                             description={`${name} will be signed out. You can reactivate the account later.`}
                         />
                     )}
-                    {account.status !== "SUSPENDED" ? (
-                        <AccountStatusButton
+
+                    {account.accountRole === "USER" ? (
+                        <AccountRoleButton
                             accountId={account.id}
-                            status="SUSPENDED"
-                            label="Suspend"
-                            destructive
-                            title="Suspend account?"
-                            description={`${name} will be signed out until an administrator reactivates the account.`}
+                            accountRole="ADMIN"
+                            label="Make administrator"
+                            title="Give administrator access?"
+                            description={`${name} will be able to manage every account, including yours.`}
                         />
                     ) : null}
-                    {account.accountRole === "USER" ? (
-                        <>
-                            <AccountRoleButton
+                </div>
+            )}
+            {isSelf ? null : (
+                <div className="space-y-2 rounded-lg border border-destructive/40 p-4">
+                    <h3 className="text-sm font-semibold text-destructive">
+                        Danger zone
+                    </h3>
+                    <div className="flex flex-wrap gap-2">
+                        {account.status !== "SUSPENDED" ? (
+                            <AccountStatusButton
                                 accountId={account.id}
-                                accountRole="ADMIN"
-                                label="Make administrator"
-                                title="Give administrator access?"
-                                description={`${name} will be able to manage every account, including yours.`}
+                                status="SUSPENDED"
+                                label="Suspend"
+                                destructive
+                                title="Suspend account?"
+                                description={`${name} will be signed out until an administrator reactivates the account.`}
                             />
+                        ) : null}
+                        {account.accountRole === "USER" ? (
                             <DeleteAccountButton
                                 accountId={account.id}
                                 label="Delete account"
@@ -71,17 +84,17 @@ export function AccountAccessSection({ account, isSelf }: AccountAccessSectionPr
                                 title="Delete account permanently?"
                                 description={`This removes ${name} and their linked data. It cannot be undone.`}
                             />
-                        </>
-                    ) : (
-                        <AccountRoleButton
-                            accountId={account.id}
-                            accountRole="USER"
-                            label="Remove administrator access"
-                            destructive
-                            title="Remove administrator access?"
-                            description={`${name} will become a regular user.`}
-                        />
-                    )}
+                        ) : (
+                            <AccountRoleButton
+                                accountId={account.id}
+                                accountRole="USER"
+                                label="Remove administrator access"
+                                destructive
+                                title="Remove administrator access?"
+                                description={`${name} will become a regular user.`}
+                            />
+                        )}
+                    </div>
                 </div>
             )}
         </section>

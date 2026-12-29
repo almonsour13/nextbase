@@ -18,8 +18,14 @@ export function AuthCard({
                 <div className="space-y-2 text-center">
                     <Link
                         href="/"
-                        className="text-sm font-semibold tracking-tight"
+                        className="inline-flex items-center gap-2 text-sm font-semibold"
                     >
+                        <span
+                            aria-hidden
+                            className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground"
+                        >
+                            {appConfig.name.charAt(0)}
+                        </span>
                         {appConfig.name}
                     </Link>
                     <h1 className="text-2xl font-semibold tracking-tight">

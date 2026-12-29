@@ -1,143 +1,78 @@
-import { EmptyState } from "@/shared/components/empty-state";
+import Link from "next/link";
+
+import { findAccessSummary } from "@/features/dashboard/server/dashboard.repository";
 import { PageHeader } from "@/shared/components/page-header";
 import { SectionHeading } from "@/shared/components/section-heading";
-import { StatCard } from "@/shared/components/stat-card";
+import { Badge } from "@/shared/components/ui/badge";
+import { buttonVariants } from "@/shared/components/ui/button";
+import { Card } from "@/shared/components/ui/card";
 import { formatDate } from "@/shared/lib/format";
-import { findAccessSummary } from "@/features/dashboard/server/dashboard.repository";
 import { requireMemberPage } from "@/server/infrastructure/authorization/guards";
+
+// Rendered per request: the content depends on who is signed in.
+export const instant = false;
+
+export const metadata = { title: "Dashboard" };
 
 export async function DashboardPage() {
     const user = await requireMemberPage();
-
     const account = await findAccessSummary(user.id);
 
     if (!account) return null;
 
     const roles = account.roles.map(({ role }) => role);
-    const permissions = [
-        ...new Set(
-            roles.flatMap((role) =>
-                role.permissions.map(({ permission }) => permission.key),
-            ),
-        ),
+    const firstName = user.name?.trim().split(/\s+/)[0] || "there";
+    const details = [
+        ["Name", user.name || "Not provided"],
+        ["Email", user.email || "Not provided"],
+        ["Member since", formatDate(account.createdAt)],
     ];
-    const displayName = user.name?.trim().split(/\s+/)[0] || "there";
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-6">
             <PageHeader
-                eyebrow="Workspace overview"
-                title={`Welcome back, ${displayName}.`}
-                description="Your account and access at a glance. Add project-specific modules as your application grows."
+                title={`Welcome back, ${firstName}.`}
+                description="Your account and access at a glance."
             />
-
-            <section
-                aria-label="Account summary"
-                className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
-            >
-                <StatCard
-                    label="Assigned roles"
-                    value={roles.length}
-                    description={
-                        roles.length
-                            ? roles.map((role) => role.name).join(", ")
-                            : "No roles assigned"
-                    }
-                />
-                <StatCard
-                    label="Effective permissions"
-                    value={permissions.length}
-                    description="Combined access granted by your assigned roles"
-                />
-                <StatCard
-                    label="Email verification"
-                    value={account.emailVerified ? "Verified" : "Pending"}
-                    description={`Member since ${formatDate(account.createdAt)}`}
-                />
-            </section>
-
-            <section className="grid gap-6 xl:grid-cols-[minmax(0,1.4fr)_minmax(280px,0.6fr)]">
-                <div className="space-y-5 rounded-lg border bg-card p-5 sm:p-6">
-                    <SectionHeading
-                        title="Your workspace"
-                        description="A neutral starting point for the features in your application."
-                    />
-                    <EmptyState
-                        title="Ready for your application features"
-                        description="Add project-specific modules, metrics, and workflows here. Nextbase keeps this overview domain-neutral so it can be reused across projects."
-                    />
-                </div>
-
-                <aside className="rounded-lg border bg-card p-5 sm:p-6">
-                    <SectionHeading title="Account details" />
-                    <dl className="mt-5 space-y-4">
-                        <div>
-                            <dt className="text-xs font-medium text-muted-foreground">
-                                Name
-                            </dt>
-                            <dd className="mt-1 text-sm">
-                                {user.name || "Not provided"}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="text-xs font-medium text-muted-foreground">
-                                Email
-                            </dt>
-                            <dd className="mt-1 break-all text-sm">
-                                {user.email || "Not provided"}
-                            </dd>
-                        </div>
-                        <div>
-                            <dt className="text-xs font-medium text-muted-foreground">
-                                User ID
-                            </dt>
-                            <dd className="mt-1 break-all font-mono text-xs">
-                                {user.id}
-                            </dd>
-                        </div>
-                    </dl>
-                </aside>
-            </section>
-
-            <section className="space-y-5 rounded-lg border bg-card p-5 sm:p-6">
-                <SectionHeading
-                    title="Access assigned to you"
-                    description="Your current roles and effective permission keys."
-                />
-                {roles.length === 0 ? (
-                    <p className="text-sm text-muted-foreground">
-                        No roles have been assigned to this account.
-                    </p>
-                ) : (
-                    <div className="flex flex-wrap gap-2">
-                        {roles.map((role) => (
-                            <span
-                                key={role.id}
-                                className="rounded-md border px-3 py-1.5 text-sm"
-                            >
-                                {role.name}
-                            </span>
+            <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2">
+                <Card>
+                    <SectionHeading title="Account" />
+                    <dl className="space-y-2 text-sm">
+                        {details.map(([term, value]) => (
+                            <div key={term} className="flex gap-4">
+                                <dt className="w-28 shrink-0 text-muted-foreground">
+                                    {term}
+                                </dt>
+                                <dd className="min-w-0 truncate">{value}</dd>
+                            </div>
                         ))}
+                    </dl>
+                    <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-sm text-muted-foreground">
+                            Roles
+                        </span>
+                        {roles.length === 0 ? (
+                            <span className="text-sm">None assigned</span>
+                        ) : (
+                            roles.map((role) => (
+                                <Badge key={role.id}>{role.name}</Badge>
+                            ))
+                        )}
                     </div>
-                )}
-                {permissions.length > 0 ? (
-                    <div className="border-t pt-4">
-                        <p className="text-xs font-medium text-muted-foreground">
-                            Permission keys
-                        </p>
-                        <div className="mt-2 flex flex-wrap gap-2">
-                            {permissions.map((permission) => (
-                                <code
-                                    key={permission}
-                                    className="rounded bg-muted px-2 py-1 text-xs"
-                                >
-                                    {permission}
-                                </code>
-                            ))}
-                        </div>
+                </Card>
+                <Card>
+                    <SectionHeading title="Quick links" />
+                    <div className="flex flex-wrap gap-2">
+                        <Link
+                            href="/dashboard/account"
+                            className={buttonVariants({ variant: "outline" })}
+                        >
+                            Edit profile and password
+                        </Link>
                     </div>
-                ) : null}
-            </section>
+                </Card>
+            </div>
+            {/* Application-specific content goes here. */}
         </div>
     );
 }

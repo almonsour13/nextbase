@@ -48,7 +48,7 @@ test("profile save, role unassignment and role and permission deletion", async (
     await field(page, "Name").fill(`Temp role ${stamp}`);
     await field(page, "Key").fill(`temp.role${stamp}`);
     await page.getByRole("button", { name: "Create role" }).click();
-    await expect(page.getByText(`temp.role${stamp}`)).toBeVisible();
+    await expect(page.getByText(`Temp role ${stamp}`)).toBeVisible();
 
     await page.goto(`/admin/admins?q=${adminEmail}`);
     await page.getByRole("link", { name: `Admin ${stamp}` }).click();
@@ -61,30 +61,36 @@ test("profile save, role unassignment and role and permission deletion", async (
 
     await page.goto("/admin/roles");
     await page
-        .getByRole("listitem")
-        .filter({ hasText: `temp.role${stamp}` })
-        .getByRole("button", { name: "Delete" })
+        .getByRole("row")
+        .filter({ hasText: `Temp role ${stamp}` })
+        .getByRole("button", { name: /^Actions for / })
         .click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
     await page
         .getByRole("alertdialog")
         .getByRole("button", { name: "Delete" })
         .click();
     await expect(page).toHaveURL(/\/admin\/roles\?notice=deleted/);
-    await expect(page.getByText(`temp.role${stamp}`)).toHaveCount(0);
+    await expect(page.getByText(`Temp role ${stamp}`)).toHaveCount(0);
 
     await page.goto("/admin/permissions");
     await page
-        .getByRole("listitem")
+        .getByRole("row")
         .filter({ hasText: `temp.key${stamp}` })
-        .getByRole("button", { name: "Delete" })
+        .getByRole("button", { name: /^Actions for / })
         .click();
+    await page.getByRole("menuitem", { name: "Delete" }).click();
     await page
         .getByRole("alertdialog")
         .getByRole("button", { name: "Delete" })
         .click();
     await expect(page.getByText(`temp.key${stamp}`)).toHaveCount(0);
 
-    await page.getByRole("button", { name: "Sign out" }).click();
+    await page
+        .getByRole("button", { name: "Account menu" })
+        .filter({ visible: true })
+        .click();
+    await page.getByRole("menuitem", { name: "Sign out" }).click();
     await expect(page).toHaveURL(/\/login/);
 });
 

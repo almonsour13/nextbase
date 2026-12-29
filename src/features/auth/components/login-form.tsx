@@ -42,6 +42,7 @@ export function LoginForm({
                 <Field
                     label="Email address"
                     name="email"
+                    autoFocus
                     type="email"
                     autoComplete="email"
                     required
@@ -59,7 +60,7 @@ export function LoginForm({
                 <p className="text-right text-sm">
                     <Link
                         href="/forgot-password"
-                        className="underline underline-offset-4"
+                        className="text-link underline underline-offset-4"
                     >
                         Forgot password?
                     </Link>
@@ -70,7 +71,7 @@ export function LoginForm({
                 New to the application?{" "}
                 <Link
                     href="/register"
-                    className="font-medium text-foreground underline underline-offset-4"
+                    className="font-medium text-link underline underline-offset-4"
                 >
                     Create an account
                 </Link>

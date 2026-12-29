@@ -6,17 +6,15 @@ import { describe, expect, it } from "vitest";
 import { PageHeader } from "./page-header";
 
 describe("PageHeader", () => {
-    it("renders its title, description, eyebrow, and actions", () => {
+    it("renders its title, description, and actions", () => {
         render(
             <PageHeader
-                eyebrow="Workspace"
                 title="Settings"
                 description="Manage application settings."
                 actions={<button type="button">Save changes</button>}
             />,
         );
 
-        expect(screen.getByText("Workspace")).toBeInTheDocument();
         expect(
             screen.getByRole("heading", { name: "Settings" }),
         ).toBeInTheDocument();

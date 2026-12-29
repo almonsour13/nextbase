@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { DashboardShell } from "./dashboard-shell";
@@ -45,11 +45,14 @@ describe("DashboardShell", () => {
         ).not.toHaveAttribute("aria-current");
     });
 
-    it("renders sign-out controls for desktop and mobile layouts", () => {
+    it("offers the account menu on desktop and mobile layouts", async () => {
         render(<DashboardShell {...props} />);
+        const triggers = screen.getAllByRole("button", { name: "Account menu" });
+        expect(triggers).toHaveLength(2);
 
+        fireEvent.click(triggers[0]);
         expect(
-            screen.getAllByRole("button", { name: "Sign out" }),
-        ).toHaveLength(2);
+            await screen.findByRole("menuitem", { name: "Sign out" }),
+        ).toBeInTheDocument();
     });
 });

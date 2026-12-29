@@ -67,6 +67,34 @@ describe("account list", () => {
         await vi.waitFor(() => expect(fetch).toHaveBeenCalledOnce());
     });
 
+    it("sorts from a column header", () => {
+        const push = vi.spyOn(window.history, "pushState");
+        const client = new QueryClient({
+            defaultOptions: { queries: { staleTime: 60_000 } },
+        });
+        client.setQueryData(accountKeys.list("USER", filters), {
+            ...data,
+            accounts: [
+                {
+                    id: "a",
+                    name: "Ana",
+                    email: "ana@example.com",
+                    status: "ACTIVE",
+                    accountRole: "USER",
+                    createdAt: "2026-01-01T00:00:00.000Z",
+                    lastLoginAt: null,
+                },
+            ],
+        });
+        render(
+            <QueryClientProvider client={client}>
+                <AccountList role="USER" title="Users" timeZone="UTC" />
+            </QueryClientProvider>,
+        );
+        fireEvent.click(screen.getByRole("button", { name: "Name" }));
+        expect(push).toHaveBeenCalledWith(null, "", "/?sort=name&dir=asc");
+    });
+
     it("round-trips URL state and drops invalid values", () => {
         expect(
             accountSearch(

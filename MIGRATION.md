@@ -69,3 +69,18 @@ Remaining:
 ## UI consistency pass
 
 - src/shared/components/input-class.ts -> src/shared/components/native-select.tsx (text inputs now use ui/input)
+
+## UI/UX improvement pass
+
+Done: F1–F6, D1–D6, U1, U2, U4–U10 and the page redesigns listed in the change set.
+Account list URLs and `GET /api/v1/admin/accounts` accept optional `sort`, `dir` and `size`.
+`GET /api/v1/admin/permissions` also returns the roles using each permission.
+
+Not done:
+
+- D7 (theme selector) and N1–N7 await approval.
+- Role editing stays a dialog as well as a page; U3 asks for the page only.
+- No separate `Sheet`, `Table` or `Pagination` component: the drawer uses Base UI Dialog and tables use `DataTable`.
+- The unsaved-change prompt does not cover the browser back button.
+- Browser checks used Chromium only: axe at 375px and 1440px, overflow at five widths. No manual keyboard or screen-reader pass.
+- Dashboard "recent activity" depends on N1; "Sessions" on My account depends on N3.

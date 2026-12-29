@@ -1,3 +1,4 @@
+import { Avatar } from "@/shared/components/ui/avatar";
 import Link from "next/link";
 
 import type { Column } from "@/shared/components/data-table";
@@ -11,28 +12,46 @@ export const getAccountColumns = (
 ): Column<AccountListItem>[] => [
     {
         header: "Name",
+        // Takes the spare width on phones so long values truncate.
+        className: "w-full max-w-0 md:w-auto md:max-w-none",
         cell: (account) => (
-            <Link
-                href={accountPath(account)}
-                className="font-medium underline-offset-4 hover:underline"
-            >
-                {account.name || "Unnamed account"}
-            </Link>
+            <div className="flex min-w-0 items-center gap-2">
+                <Avatar name={account.name || account.email || "?"} />
+                <div className="min-w-0">
+                    <Link
+                        href={accountPath(account)}
+                        className="block truncate font-medium text-link underline-offset-4 hover:underline"
+                    >
+                        {account.name || "Unnamed account"}
+                    </Link>
+                    <div className="space-y-1 md:hidden">
+                        <p className="truncate text-xs text-muted-foreground">
+                            {account.email ?? "None"}
+                        </p>
+                        <StatusBadge status={account.status} />
+                    </div>
+                </div>
+            </div>
         ),
     },
     {
         header: "Email",
-        className: "break-all whitespace-normal sm:break-normal",
+        className: "hidden md:table-cell",
         cell: (account) => account.email ?? "None",
     },
     {
         header: "Status",
+        className: "hidden md:table-cell",
         cell: (account) => <StatusBadge status={account.status} />,
     },
-    { header: "Registered", className: "hidden md:table-cell", cell: (account) => formatDate(account.createdAt, timeZone) },
+    {
+        header: "Registered",
+        className: "hidden lg:table-cell",
+        cell: (account) => formatDate(account.createdAt, timeZone),
+    },
     {
         header: "Last sign-in",
-        className: "hidden md:table-cell",
+        className: "hidden lg:table-cell",
         cell: (account) => formatDate(account.lastLoginAt, timeZone),
     },
 ];

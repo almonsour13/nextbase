@@ -1,5 +1,8 @@
 "use client";
 
+import { DataTable } from "@/shared/components/data-table";
+
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 
 import { DeletePermissionButton } from "@/features/admin/permissions/components/permission-actions";
@@ -75,34 +78,57 @@ export function PermissionList() {
                         className="space-y-3"
                     >
                         <SectionHeading title={category} />
-                        <ul className="divide-y rounded-lg border bg-background">
-                            {items.map((permission) => (
-                                <li
-                                    key={permission.id}
-                                    className="flex flex-wrap items-center justify-between gap-3 px-5 py-4"
-                                >
-                                    <div>
-                                        <p className="text-sm font-semibold">
-                                            {permission.name}
-                                        </p>
-                                        <p className="mt-1 font-mono text-xs text-muted-foreground">
-                                            {permission.key}
-                                        </p>
-                                        <p className="mt-1 text-xs text-muted-foreground">
-                                            Granted to roles:{" "}
-                                            {permission._count.roles}
-                                        </p>
-                                    </div>
-                                    <div className="flex gap-2">
-                                        <PermissionFormDialog permission={permission} />
-                                        <DeletePermissionButton
-                                            permissionId={permission.id}
-                                            name={permission.name}
-                                        />
-                                    </div>
-                                </li>
-                            ))}
-                        </ul>
+                        <DataTable
+                            caption={`${category} permissions`}
+                            rows={items}
+                            rowKey={(permission) => permission.id}
+                            empty={null}
+                            columns={[
+                                {
+                                    header: "Permission",
+                                    className: "w-1/2 whitespace-normal",
+                                    cell: (permission) => (
+                                        <>
+                                            <Link
+                                                href={`/admin/permissions/${permission.id}`}
+                                                className="font-medium text-link underline-offset-4 hover:underline"
+                                            >
+                                                {permission.name}
+                                            </Link>
+                                            <p className="font-mono text-xs break-all text-muted-foreground">
+                                                {permission.key}
+                                            </p>
+                                        </>
+                                    ),
+                                },
+                                {
+                                    header: "Used by",
+                                    className:
+                                        "hidden w-1/2 whitespace-normal md:table-cell",
+                                    cell: (permission) =>
+                                        permission.roles
+                                            ?.map(({ role }) => role.name)
+                                            .join(", ") || "No roles",
+                                },
+                                {
+                                    header: "Actions",
+                                    headerContent: (
+                                        <span className="sr-only">Actions</span>
+                                    ),
+                                    cell: (permission) => (
+                                        <div className="flex justify-end gap-2">
+                                            <PermissionFormDialog
+                                                permission={permission}
+                                            />
+                                            <DeletePermissionButton
+                                                permissionId={permission.id}
+                                                name={permission.name}
+                                            />
+                                        </div>
+                                    ),
+                                },
+                            ]}
+                        />
                     </section>
                 ))
             )}

@@ -2,32 +2,13 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { appConfig } from "@/config/app";
-import { signOutAction } from "@/features/auth/actions";
-import { SignOutButton } from "@/shared/components/sign-out-button";
-import {
-    NavLinks,
-    type NavItem,
-} from "@/features/dashboard/components/nav-links";
-
-// Add a page to the sidebar by adding it to one of these lists.
-const navigation: Record<"dashboard" | "admin", NavItem[]> = {
-    dashboard: [
-        { href: "/dashboard", label: "Overview" },
-        { href: "/dashboard/account", label: "My account" },
-    ],
-    admin: [
-        { href: "/admin/dashboard", label: "Dashboard" },
-        { href: "/admin/users", label: "Users" },
-        { href: "/admin/admins", label: "Administrators" },
-        { href: "/admin/roles", label: "Roles" },
-        { href: "/admin/permissions", label: "Permissions" },
-        { href: "/admin/account", label: "My account" },
-    ],
-};
+import { AccountMenu } from "@/features/dashboard/components/account-menu";
+import { MobileNav } from "@/features/dashboard/components/mobile-nav";
+import { NavLinks, type NavArea } from "@/features/dashboard/components/nav-links";
 
 type DashboardShellProps = {
     children: ReactNode;
-    area: keyof typeof navigation;
+    area: NavArea;
     userName: string | null;
     userEmail: string | null;
 };
@@ -39,10 +20,13 @@ export function DashboardShell({
     userName,
     userEmail,
 }: DashboardShellProps) {
-    const displayName = userName?.trim() || userEmail || "Account";
+    const account = {
+        name: userName?.trim() || userEmail || "Account",
+        email: userEmail || "Signed in",
+        accountHref: area === "admin" ? "/admin/account" : "/dashboard/account",
+    };
     const sectionName = area === "admin" ? "Administration" : "Workspace";
-    const items = navigation[area];
-    const home = items[0].href;
+    const home = area === "admin" ? "/admin/dashboard" : "/dashboard";
 
     return (
         <div className="min-h-screen bg-muted/30">
@@ -58,53 +42,23 @@ export function DashboardShell({
                         {appConfig.name}
                     </Link>
                 </div>
-                <div className="flex-1 overflow-y-auto px-3 py-6">
-                    <NavLinks
-                        items={items}
-                        label={`${sectionName} navigation`}
-                        className="space-y-1"
-                    />
+                <div className="flex-1 overflow-y-auto p-4">
+                    <NavLinks area={area} label={`${sectionName} navigation`} />
                 </div>
-                <div className="space-y-3 border-t p-4">
-                    <div className="min-w-0 px-3">
-                        <p className="truncate text-sm font-medium">
-                            {displayName}
-                        </p>
-                        <p className="truncate text-xs text-muted-foreground">
-                            {userEmail || "Signed in"}
-                        </p>
-                    </div>
-                    <form action={signOutAction}>
-                        <SignOutButton variant="ghost" className="w-full justify-start px-3" />
-                    </form>
+                <div className="border-t p-2">
+                    <AccountMenu {...account} />
                 </div>
             </aside>
 
             <div className="min-h-screen lg:pl-64">
-                <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
-                    <div className="flex h-16 items-center justify-between gap-4 px-5 sm:px-8">
-                        <div className="flex min-w-0 items-center gap-2 text-sm font-medium">
-                        <Link href={home} className="font-semibold lg:hidden">
-                            {appConfig.name}
-                        </Link>
-                        <span className="truncate text-muted-foreground lg:text-foreground">
-                            {sectionName}
-                        </span>
-                    </div>
-                        <form action={signOutAction} className="lg:hidden">
-                            <SignOutButton variant="outline" />
-                        </form>
-                    </div>
-                    <NavLinks
-                        items={items}
-                        label="Mobile navigation"
-                        className="flex flex-wrap gap-1 border-t px-2 py-2 sm:px-5 lg:hidden"
-                    />
+                <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background px-2 lg:hidden">
+                    <MobileNav area={area} title={appConfig.name} />
+                    <span className="flex-1 text-sm font-medium">
+                        {sectionName}
+                    </span>
+                    <AccountMenu {...account} compact />
                 </header>
-                <main
-                    id="content"
-                    className="mx-auto w-full max-w-7xl px-5 py-8 sm:px-8"
-                >
+                <main id="content" className="w-full p-4 lg:p-8">
                     {children}
                 </main>
             </div>

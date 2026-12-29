@@ -5,8 +5,9 @@ import type { ReactNode } from "react";
 type PageHeaderProps = {
     title: string;
     description?: string;
-    eyebrow?: string;
     actions?: ReactNode;
+    /** Shown beside the title, e.g. an avatar. */
+    media?: ReactNode;
     /** Link to the parent list, shown above a detail page title. */
     back?: { href: string; label: string };
 };
@@ -14,8 +15,8 @@ type PageHeaderProps = {
 export function PageHeader({
     title,
     description,
-    eyebrow,
     actions,
+    media,
     back,
 }: PageHeaderProps) {
     return (
@@ -30,14 +31,12 @@ export function PageHeader({
                         {back.label}
                     </Link>
                 ) : null}
-                {eyebrow ? (
-                    <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                        {eyebrow}
-                    </p>
-                ) : null}
-                <h1 className="text-2xl font-semibold tracking-tight break-words sm:text-3xl">
-                    {title}
-                </h1>
+                <div className="flex items-center gap-3">
+                    {media}
+                    <h1 className="text-2xl font-semibold tracking-tight break-words">
+                        {title}
+                    </h1>
+                </div>
                 {description ? (
                     <p className="max-w-2xl text-sm leading-6 text-muted-foreground">
                         {description}

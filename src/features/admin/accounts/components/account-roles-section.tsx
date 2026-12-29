@@ -12,7 +12,9 @@ type AccountRolesSectionProps = {
 };
 
 /** Application roles assigned to one account. Hidden when none exist. */
-export async function AccountRolesSection({ account }: AccountRolesSectionProps) {
+export async function AccountRolesSection({
+    account,
+}: AccountRolesSectionProps) {
     const roles = await listRoleOptions();
     if (roles.length === 0) return null;
 
@@ -21,7 +23,7 @@ export async function AccountRolesSection({ account }: AccountRolesSectionProps)
     const name = account.name || account.email || "this account";
 
     return (
-        <section className="space-y-4 rounded-lg border bg-card p-5 sm:p-6">
+        <section className="space-y-4 rounded-xl border bg-card p-4">
             <SectionHeading
                 title="Application roles"
                 description="Grant permissions used by your own features. These do not give administrator access."

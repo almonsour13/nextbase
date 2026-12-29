@@ -42,6 +42,7 @@ export function RegisterForm({
                 <Field
                     label="Full name"
                     name="name"
+                    autoFocus
                     autoComplete="name"
                     required
                     minLength={2}
@@ -81,7 +82,7 @@ export function RegisterForm({
                 Already registered?{" "}
                 <Link
                     href="/login"
-                    className="font-medium text-foreground underline underline-offset-4"
+                    className="font-medium text-link underline underline-offset-4"
                 >
                     Sign in
                 </Link>

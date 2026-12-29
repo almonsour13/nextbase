@@ -1,5 +1,7 @@
 "use client";
 
+import { DiscardDialog } from "@/shared/components/unsaved-guard";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2 } from "lucide-react";
 import { useState } from "react";
@@ -59,6 +61,7 @@ export function PermissionFormDialog({
 }: PermissionFormDialogProps) {
     const { create, update, isSaving } = usePermissionMutations();
     const [open, setOpen] = useState(false);
+    const [discarding, setDiscarding] = useState(false);
     const isEdit = permission !== undefined;
     const {
         register,
@@ -100,6 +103,7 @@ export function PermissionFormDialog({
                 if (isSaving) return;
                 // Start every opening from the latest saved values.
                 if (next) reset(formValues(permission));
+                else if (isDirty) return setDiscarding(true);
                 setOpen(next);
             }}
         >
@@ -107,7 +111,7 @@ export function PermissionFormDialog({
                 render={
                     <Button
                         variant={isEdit ? "outline" : "default"}
-                        size={isEdit ? "default" : "lg"}
+                        className={isEdit ? "h-10 md:h-8" : undefined}
                     />
                 }
             >
@@ -211,6 +215,14 @@ export function PermissionFormDialog({
                     </DialogFooter>
                 </form>
             </DialogContent>
+            <DiscardDialog
+                open={discarding}
+                onKeep={() => setDiscarding(false)}
+                onDiscard={() => {
+                    setDiscarding(false);
+                    setOpen(false);
+                }}
+            />
         </Dialog>
     );
 }

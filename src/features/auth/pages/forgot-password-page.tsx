@@ -1,4 +1,6 @@
 import Link from "next/link";
+
+import { buttonVariants } from "@/shared/components/ui/button";
 import { connection } from "next/server";
 import { Suspense } from "react";
 
@@ -12,9 +14,18 @@ async function ForgotPasswordContent() {
 
     if (!getResetLinkSender()) {
         return (
-            <p className="text-center text-sm text-muted-foreground">
-                Ask an administrator for a password reset link.
-            </p>
+            <div
+                role="status"
+                className="space-y-2 rounded-lg border bg-muted p-4 text-sm"
+            >
+                <p className="font-medium">
+                    Email reset is not available, so no email will be sent.
+                </p>
+                <p>
+                    Ask an administrator for a password reset link. It works
+                    once, for one hour.
+                </p>
+            </div>
         );
     }
 
@@ -25,16 +36,21 @@ export function ForgotPasswordPage() {
     return (
         <AuthCard
             title="Forgot your password?"
-            description="Get a link to choose a new one."
+            description="How to choose a new one."
         >
             <Suspense>
                 <ForgotPasswordContent />
             </Suspense>
-            <p className="text-center text-sm">
-                <Link href="/login" className="underline underline-offset-4">
-                    Back to sign in
-                </Link>
-            </p>
+            <Link
+                href="/login"
+                className={buttonVariants({
+                    variant: "outline",
+                    size: "lg",
+                    className: "w-full",
+                })}
+            >
+                Back to sign in
+            </Link>
         </AuthCard>
     );
 }

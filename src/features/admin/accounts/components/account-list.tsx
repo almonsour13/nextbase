@@ -1,5 +1,6 @@
 "use client";
 
+import { Search } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState, type MouseEvent } from "react";
 
@@ -19,6 +20,12 @@ import { PageLoading } from "@/shared/components/page-loading";
 import { QueryError } from "@/shared/components/query-error";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
 
+const sortKeys: Record<string, AccountFilters["sort"]> = {
+    Name: "name",
+    Registered: "createdAt",
+    "Last sign-in": "lastLoginAt",
+};
+
 type AccountListProps = {
     role: AccountRole;
     title: string;
@@ -33,7 +40,9 @@ function show(filters: AccountFilters, mode: "push" | "replace" = "push") {
 
 export function AccountList({ role, title, timeZone }: AccountListProps) {
     const filters = parseAccountFilters(Object.fromEntries(useSearchParams()));
-    const { q, status, page } = filters;
+    const { q, status, page, sort, dir, size } = filters;
+    // Everything but the page: changing any of these starts at page 1.
+    const view = { status, sort, dir, size };
     const { data, error, isPlaceholderData, refetch } = useAccountList(
         role,
         filters,
@@ -47,28 +56,29 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
     useEffect(() => {
         const next = draft.text.trim();
         if (next === q) return;
+        const current = { status, sort, dir, size };
         const timer = setTimeout(
-            () => show({ q: next, status, page: 1 }, "replace"),
+            () => show({ q: next, ...current, page: 1 }, "replace"),
             300,
         );
         return () => clearTimeout(timer);
-    }, [draft.text, q, status]);
+    }, [draft.text, q, status, sort, dir, size]);
 
     // Past the last page, for example after deleting its only account.
     const lastPage = data && !isPlaceholderData ? data.totalPages : undefined;
     useEffect(() => {
         if (lastPage !== undefined && page > lastPage)
-            show({ q, status, page: lastPage }, "replace");
-    }, [lastPage, q, status, page]);
+            show({ q, status, sort, dir, size, page: lastPage }, "replace");
+    }, [lastPage, q, status, sort, dir, size, page]);
 
     const pageLink = (target: number, label: string) => (
         <a
-            href={accountSearch({ q, status, page: target }) || "?"}
+            href={accountSearch({ q, ...view, page: target }) || "?"}
             onClick={(event: MouseEvent) => {
                 // Leave "open in new tab" clicks to the browser.
                 if (event.metaKey || event.ctrlKey || event.shiftKey) return;
                 event.preventDefault();
-                show({ q, status, page: target });
+                show({ q, ...view, page: target });
             }}
             className={buttonVariants({
                 variant: "outline",
@@ -79,16 +89,58 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
         </a>
     );
 
+    const columns = getAccountColumns(timeZone).map((column) => {
+        const key = sortKeys[column.header];
+        if (!key) return column;
+        const active = (sort ?? "createdAt") === key;
+        const current = dir ?? "desc";
+        const next = active && current === "asc" ? "desc" : "asc";
+        return {
+            ...column,
+            sorted: active
+                ? current === "asc"
+                    ? ("ascending" as const)
+                    : ("descending" as const)
+                : undefined,
+            headerContent: (
+                <button
+                    type="button"
+                    onClick={() =>
+                        show({ q, ...view, sort: key, dir: next, page: 1 })
+                    }
+                    className="flex h-8 cursor-pointer items-center gap-1 rounded-md focus-visible:ring-3 focus-visible:ring-ring/50"
+                >
+                    {column.header}
+                    {active ? (
+                        <span aria-hidden>{current === "asc" ? "↑" : "↓"}</span>
+                    ) : null}
+                </button>
+            ),
+        };
+    });
+
+    /** A click anywhere in a row opens it; the name link serves keyboards. */
+    function openRow(event: MouseEvent) {
+        const target = event.target as Element;
+        if (target.closest("a, button, input, select, th")) return;
+        target.closest("tr")?.querySelector("a")?.click();
+    }
+
     return (
         <>
             <form
                 className="flex flex-col gap-2 sm:flex-row"
                 onSubmit={(event) => {
                     event.preventDefault();
-                    show({ q: draft.text.trim(), status, page: 1 });
+                    show({ q: draft.text.trim(), ...view, page: 1 });
                 }}
             >
-                <Input
+                <div className="relative sm:w-full sm:max-w-sm">
+                    <Search
+                        aria-hidden
+                        className="pointer-events-none absolute top-3 left-3 size-4 text-muted-foreground"
+                    />
+                    <Input
                     name="q"
                     type="search"
                     value={draft.text}
@@ -98,14 +150,16 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
                     }
                     placeholder="Search name or email"
                     aria-label="Search name or email"
-                    className="sm:max-w-sm"
-                />
+                    className="pl-9"
+                    />
+                </div>
                 <NativeSelect
                     name="status"
                     value={status ?? ""}
                     onChange={(event) =>
                         show(
                             parseAccountFilters({
+                                ...view,
                                 q: draft.text,
                                 status: event.target.value,
                             }),
@@ -119,10 +173,18 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
                     <option value="INACTIVE">Inactive</option>
                     <option value="SUSPENDED">Suspended</option>
                 </NativeSelect>
-                <Button type="submit" variant="outline" size="lg"
-                    className="px-4">
-                    Apply
-                </Button>
+                {q || status || draft.text ? (
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        onClick={() => {
+                            setDraft({ q: "", text: "" });
+                            show({ q: "", sort, dir, size, page: 1 });
+                        }}
+                    >
+                        Clear filters
+                    </Button>
+                ) : null}
             </form>
 
             {error ? (
@@ -131,16 +193,17 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
 
             {!data ? (
                 error ? null : (
-                    <PageLoading />
+                    <PageLoading variant="table" />
                 )
             ) : (
                 <div
                     aria-busy={isPlaceholderData}
-                    className={`space-y-6 ${isPlaceholderData ? "opacity-60" : ""}`}
+                    onClick={openRow}
+                    className={`space-y-6 [&_tbody_tr]:cursor-pointer ${isPlaceholderData ? "opacity-60" : ""}`}
                 >
                     <DataTable
                         caption={title}
-                        columns={getAccountColumns(timeZone)}
+                        columns={columns}
                         rows={data.accounts}
                         rowKey={(account) => account.id}
                         empty={
@@ -164,6 +227,24 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
                             {data.page} of {data.totalPages}
                         </p>
                         <div className="flex gap-2">
+                            <NativeSelect
+                                aria-label="Rows per page"
+                                value={size ?? 20}
+                                onChange={(event) =>
+                                    show(
+                                        parseAccountFilters({
+                                            ...view,
+                                            q,
+                                            size: event.target.value,
+                                        }),
+                                    )
+                                }
+                                className="w-20"
+                            >
+                                {[10, 20, 50].map((value) => (
+                                    <option key={value}>{value}</option>
+                                ))}
+                            </NativeSelect>
                             {page > 1
                                 ? pageLink(
                                       Math.min(page - 1, data.totalPages),

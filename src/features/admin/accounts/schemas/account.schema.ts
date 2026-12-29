@@ -43,4 +43,14 @@ export const accountListSchema = z.object({
     q: z.string().trim().max(100).catch(""),
     status: accountStatusSchema.optional().catch(undefined),
     page: z.coerce.number().int().min(1).max(10_000).catch(1),
+    sort: z
+        .enum(["name", "createdAt", "lastLoginAt"])
+        .optional()
+        .catch(undefined),
+    dir: z.enum(["asc", "desc"]).optional().catch(undefined),
+    size: z.coerce
+        .number()
+        .pipe(z.union([z.literal(10), z.literal(50)]))
+        .optional()
+        .catch(undefined),
 });

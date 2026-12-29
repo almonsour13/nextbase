@@ -31,7 +31,14 @@ export async function listAccounts(
     rawFilters: Record<string, unknown>,
 ) {
     await requireAdmin();
-    const { q, status, page } = accountListSchema.parse(rawFilters);
+    const {
+        q,
+        status,
+        page,
+        sort = "createdAt",
+        dir = "desc",
+        size = PAGE_SIZE,
+    } = accountListSchema.parse(rawFilters);
 
     const where: Prisma.UserWhereInput = {
         accountRole,
@@ -48,15 +55,22 @@ export async function listAccounts(
 
     const [accounts, total] = await repository.findAccountPage(
         where,
-        (page - 1) * PAGE_SIZE,
-        PAGE_SIZE,
+        (page - 1) * size,
+        size,
+        [
+            // Accounts that never signed in go last in either direction.
+            sort === "lastLoginAt"
+                ? { lastLoginAt: { sort: dir, nulls: "last" } }
+                : { [sort]: dir },
+            { id: dir },
+        ],
     );
 
     return {
         accounts,
         total,
         page,
-        totalPages: Math.max(1, Math.ceil(total / PAGE_SIZE)),
+        totalPages: Math.max(1, Math.ceil(total / size)),
         q,
         status,
     };

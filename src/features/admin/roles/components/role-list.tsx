@@ -1,5 +1,10 @@
 "use client";
 
+import { DataTable } from "@/shared/components/data-table";
+
+import { useState } from "react";
+import { Input } from "@/shared/components/ui/input";
+
 import Link from "next/link";
 
 import { DeleteRoleButton } from "@/features/admin/roles/components/role-actions";
@@ -16,54 +21,95 @@ export function RoleList({
     permissionGroups: PermissionGroup[];
 }) {
     const { data: roles, error, refetch } = useRoleList();
+    const [search, setSearch] = useState("");
     const failure = error ? (
         <QueryError error={error} retry={() => void refetch()} />
     ) : null;
     if (!roles) return failure ?? <PageLoading />;
+    const needle = search.trim().toLowerCase();
+    const matches = roles.filter(({ name, description }) =>
+        `${name} ${description ?? ""}`.toLowerCase().includes(needle),
+    );
 
     return (
         <>
             {failure}
-            {roles.length === 0 ? (
+            <Input
+                type="search"
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                placeholder="Search roles"
+                aria-label="Search roles"
+                className="sm:max-w-sm"
+            />
+            {roles.length > 0 && matches.length === 0 ? (
+                <EmptyState
+                    title="No matching roles"
+                    description="Try a different search."
+                />
+            ) : roles.length === 0 ? (
                 <EmptyState
                     title="No roles yet"
                     description="Create one when a feature needs finer access than administrator or user."
                 />
             ) : (
-                <ul className="divide-y rounded-lg border bg-background">
-                    {roles.map((role) => (
-                        <li
-                            key={role.id}
-                            className="flex flex-wrap items-center justify-between gap-4 p-5"
-                        >
-                            <div className="min-w-0">
-                                <Link
-                                    href={`/admin/roles/${role.id}`}
-                                    className="text-sm font-semibold underline-offset-4 hover:underline"
-                                >
-                                    {role.name}
-                                </Link>
-                                <p className="mt-1 font-mono text-xs text-muted-foreground">
-                                    {role.key}
-                                </p>
-                                <p className="mt-1 text-xs text-muted-foreground">
-                                    Users: {role._count.users}. Permissions:{" "}
-                                    {role._count.permissions}.
-                                </p>
-                            </div>
-                            <div className="flex gap-2">
-                                <RoleFormDialog
-                                    roleId={role.id}
-                                    permissionGroups={permissionGroups}
-                                />
-                                <DeleteRoleButton
-                                    roleId={role.id}
-                                    name={role.name}
-                                />
-                            </div>
-                        </li>
-                    ))}
-                </ul>
+                <DataTable
+                    caption="Roles"
+                    rows={matches}
+                    rowKey={(role) => role.id}
+                    empty={null}
+                    columns={[
+                        {
+                            header: "Role",
+                            className: "w-full whitespace-normal",
+                            cell: (role) => (
+                                <>
+                                    <Link
+                                        href={`/admin/roles/${role.id}`}
+                                        className="font-medium text-link underline-offset-4 hover:underline"
+                                    >
+                                        {role.name}
+                                    </Link>
+                                    <p className="text-xs text-muted-foreground">
+                                        {role.description || "No description"}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground md:hidden">
+                                        {role._count.users} users,{" "}
+                                        {role._count.permissions} permissions
+                                    </p>
+                                </>
+                            ),
+                        },
+                        {
+                            header: "Users",
+                            className: "hidden md:table-cell",
+                            cell: (role) => role._count.users,
+                        },
+                        {
+                            header: "Permissions",
+                            className: "hidden md:table-cell",
+                            cell: (role) => role._count.permissions,
+                        },
+                        {
+                            header: "Actions",
+                            headerContent: (
+                                <span className="sr-only">Actions</span>
+                            ),
+                            cell: (role) => (
+                                <div className="flex justify-end gap-2">
+                                    <RoleFormDialog
+                                        roleId={role.id}
+                                        permissionGroups={permissionGroups}
+                                    />
+                                    <DeleteRoleButton
+                                        roleId={role.id}
+                                        name={role.name}
+                                    />
+                                </div>
+                            ),
+                        },
+                    ]}
+                />
             )}
         </>
     );

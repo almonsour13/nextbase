@@ -1,4 +1,4 @@
-import { Field, HiddenField } from "@/shared/components/action-form";
+import { NewAccountFields } from "@/features/admin/accounts/components/new-account-fields";
 import { PageHeader } from "@/shared/components/page-header";
 import { CreateAccountForm } from "@/features/admin/accounts/components/account-actions";
 import type { AccountRole } from "@/features/admin/accounts/schemas/account.schema";
@@ -8,7 +8,7 @@ export async function NewAccountPage({ role }: { role: AccountRole }) {
     await requireAdminPage();
 
     return (
-        <div className="max-w-xl space-y-6">
+        <div className="max-w-[640px] space-y-6">
             <PageHeader
                 title={role === "ADMIN" ? "Add administrator" : "Add user"}
                 description="Set a temporary password and share it securely. Ask the person to change it after signing in."
@@ -17,33 +17,7 @@ export async function NewAccountPage({ role }: { role: AccountRole }) {
                 submitLabel="Create account"
                 pendingLabel="Creating..."
             >
-                <HiddenField name="accountRole" value={role} />
-                <Field
-                    label="Name"
-                    name="name"
-                    required
-                    minLength={2}
-                    maxLength={80}
-                    autoComplete="off"
-                />
-                <Field
-                    label="Email"
-                    name="email"
-                    type="email"
-                    required
-                    maxLength={254}
-                    autoComplete="off"
-                />
-                <Field
-                    label="Temporary password"
-                    name="password"
-                    type="password"
-                    required
-                    minLength={8}
-                    maxLength={128}
-                    autoComplete="new-password"
-                    hint="At least 8 characters."
-                />
+                <NewAccountFields role={role} />
             </CreateAccountForm>
         </div>
     );

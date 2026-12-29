@@ -35,7 +35,10 @@ export function ResetPasswordPage({
                 <ResetPasswordContent searchParams={searchParams} />
             </Suspense>
             <p className="text-center text-sm">
-                <Link href="/login" className="underline underline-offset-4">
+                <Link
+                    href="/login"
+                    className="text-link underline underline-offset-4"
+                >
                     Back to sign in
                 </Link>
             </p>

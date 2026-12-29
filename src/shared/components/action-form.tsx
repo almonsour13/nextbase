@@ -1,8 +1,14 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Loader2 } from "lucide-react";
-import { useId, useState, type ComponentProps, type ReactNode } from "react";
+import { Check, Copy, Eye, EyeOff, Loader2 } from "lucide-react";
+import {
+    useEffect,
+    useId,
+    useState,
+    type ComponentProps,
+    type ReactNode,
+} from "react";
 import {
     FormProvider,
     useForm,
@@ -16,6 +22,7 @@ import type { z } from "zod";
 
 import { NativeSelect } from "@/shared/components/native-select";
 import { Input } from "@/shared/components/ui/input";
+import { UnsavedGuard } from "@/shared/components/unsaved-guard";
 import { Button } from "@/shared/components/ui/button";
 import type { ActionState } from "@/shared/lib/action-state";
 import { cn } from "@/shared/lib/utils";
@@ -36,6 +43,9 @@ export type ActionFormProps<Schema extends FormSchema = FormSchema> = {
     resetOnSuccess?: boolean;
     /** For edit forms: submit stays disabled until a value changes. */
     requireChanges?: boolean;
+    /** Ask before leaving with typed values. Implied by `requireChanges`. */
+    warnUnsaved?: boolean;
+    onDirtyChange?: (dirty: boolean) => void;
 };
 
 /** What a feature's form component accepts from its page. */
@@ -60,6 +70,8 @@ export function ActionForm<Schema extends FormSchema>({
     submitClassName,
     resetOnSuccess,
     requireChanges,
+    warnUnsaved,
+    onDirtyChange,
 }: ActionFormProps<Schema>) {
     const [state, setState] = useState<ActionState>({});
     const form = useForm<FieldValues, unknown, FieldValues>({
@@ -68,6 +80,10 @@ export function ActionForm<Schema extends FormSchema>({
         defaultValues,
     });
     const { isSubmitting: pending, isDirty } = form.formState;
+
+    useEffect(() => {
+        onDirtyChange?.(isDirty);
+    }, [isDirty, onDirtyChange]);
 
     const onSubmit = form.handleSubmit(async (values) => {
         setState({});
@@ -86,6 +102,9 @@ export function ActionForm<Schema extends FormSchema>({
 
     return (
         <FormProvider {...form}>
+            <UnsavedGuard
+                dirty={Boolean(requireChanges || warnUnsaved) && isDirty}
+            />
             <form
                 method="post"
                 noValidate
@@ -108,18 +127,20 @@ export function ActionForm<Schema extends FormSchema>({
                         {state.message}
                     </p>
                 ) : null}
-                {state.link ? (
-                    <label className="block space-y-1.5 text-sm font-medium">
-                        One-time reset link (shown only now)
-                        <Input
-                            readOnly
-                            value={state.link}
-                            onFocus={(event) => event.currentTarget.select()}
-                        />
-                    </label>
-                ) : null}
+                {state.link ? <ResetLink link={state.link} /> : null}
                 {children}
-                <div className="col-span-full">
+                <div
+                    className={cn(
+                        "col-span-full",
+                        // Edit forms can be long: keep Save in reach.
+                        requireChanges && "sticky bottom-0 bg-card py-2",
+                    )}
+                >
+                    {requireChanges && isDirty ? (
+                        <p role="status" className="mb-2 text-xs text-warning">
+                            You have unsaved changes.
+                        </p>
+                    ) : null}
                     <Button
                         type="submit"
                         disabled={pending || (requireChanges && !isDirty)}
@@ -137,6 +158,39 @@ export function ActionForm<Schema extends FormSchema>({
                 </div>
             </form>
         </FormProvider>
+    );
+}
+
+function ResetLink({ link }: { link: string }) {
+    const [copied, setCopied] = useState(false);
+    const id = useId();
+
+    async function copy() {
+        try {
+            await navigator.clipboard.writeText(link);
+            setCopied(true);
+            toast.success("Link copied.");
+        } catch {
+            toast.error("Could not copy. Select the link and copy it.");
+        }
+    }
+
+    return (
+        <div className="space-y-1.5 text-sm font-medium">
+            <label htmlFor={id}>One-time reset link (shown only now)</label>
+            <div className="flex gap-2">
+                <Input
+                    id={id}
+                    readOnly
+                    value={link}
+                    onFocus={(event) => event.currentTarget.select()}
+                />
+                <Button type="button" variant="outline" onClick={copy}>
+                    {copied ? <Check aria-hidden /> : <Copy aria-hidden />}
+                    {copied ? "Copied" : "Copy"}
+                </Button>
+            </div>
+        </div>
     );
 }
 
@@ -158,19 +212,40 @@ export function Field({ label, name, hint, className, ...props }: FieldProps) {
     const generatedId = useId();
     const id = props.id ?? generatedId;
     const messageId = error || hint ? `${id}-message` : undefined;
+    const isPassword = props.type === "password";
+    const [revealed, setRevealed] = useState(false);
 
     return (
         <div className={cn("space-y-1.5", className)}>
             <label htmlFor={id} className="text-sm font-medium">
                 {label}
             </label>
-            <Input
-                aria-invalid={Boolean(error)}
-                aria-describedby={messageId}
-                {...props}
-                {...register(name)}
-                id={id}
-            />
+            <div className="relative">
+                <Input
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={messageId}
+                    {...props}
+                    className={cn(isPassword && "pr-11")}
+                    {...register(name)}
+                    id={id}
+                    type={revealed ? "text" : props.type}
+                />
+                {isPassword ? (
+                    <button
+                        type="button"
+                        onClick={() => setRevealed(!revealed)}
+                        aria-label="Show password"
+                        aria-pressed={revealed}
+                        className="absolute inset-y-0 right-0 flex w-10 cursor-pointer items-center justify-center rounded-r-lg text-muted-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+                    >
+                        {revealed ? (
+                            <EyeOff className="size-4" aria-hidden />
+                        ) : (
+                            <Eye className="size-4" aria-hidden />
+                        )}
+                    </button>
+                ) : null}
+            </div>
             {messageId ? (
                 <p
                     id={messageId}

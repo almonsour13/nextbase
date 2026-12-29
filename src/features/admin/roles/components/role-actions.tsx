@@ -1,5 +1,6 @@
 "use client";
 
+import { DeleteMenu } from "@/shared/components/delete-menu";
 import { useRoleMutations } from "@/features/admin/roles/hooks/use-role-mutation";
 import {
     assignRoleSchema,
@@ -37,12 +38,11 @@ export function DeleteRoleButton({
 }) {
     const { remove } = useRoleMutations();
     return (
-        <ConfirmAction
-            action={() => remove(roleId)}
-            label="Delete"
-            destructive
+        <DeleteMenu
+            name={name}
             title={`Delete ${name}?`}
             description="Everyone assigned to this role loses its permissions."
+            action={() => remove(roleId)}
         />
     );
 }

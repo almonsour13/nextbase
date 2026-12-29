@@ -33,7 +33,7 @@ export async function RoleDetailPage({
     );
 
     return (
-        <div className="max-w-2xl space-y-6">
+        <div className="max-w-[960px] space-y-6">
             <PageHeader
                 back={{ href: "/admin/roles", label: "Back to roles" }}
                 title={role.name} description={role.key} />

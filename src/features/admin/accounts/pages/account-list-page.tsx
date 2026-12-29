@@ -1,84 +1,76 @@
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
-import Link from "next/link";
 
 import {
-  accountKeys,
-  parseAccountFilters,
+    accountKeys,
+    parseAccountFilters,
 } from "@/features/admin/accounts/api/account-queries";
+import { NewAccountDialog } from "@/features/admin/accounts/components/new-account-dialog";
 import { AccountList } from "@/features/admin/accounts/components/account-list";
 import type { AccountRole } from "@/features/admin/accounts/schemas/account.schema";
 import { listAccounts } from "@/features/admin/accounts/server/account.service";
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 import { Notice } from "@/shared/components/notice";
 import { PageHeader } from "@/shared/components/page-header";
-import { buttonVariants } from "@/shared/components/ui/button";
 import { getQueryClient } from "@/shared/lib/query-client";
 import { serialize } from "@/shared/lib/serialize";
 
 const copy = {
-  USER: {
-    title: "Users",
-    path: "/admin/users",
-    add: "Add user",
-    description: "People with access to your application.",
-  },
-  ADMIN: {
-    title: "Administrators",
-    path: "/admin/admins",
-    add: "Add administrator",
-    description: "Accounts that can manage everything in this area.",
-  },
+    USER: {
+        title: "Users",
+        path: "/admin/users",
+        add: "Add user",
+        description: "People with access to your application.",
+    },
+    ADMIN: {
+        title: "Administrators",
+        path: "/admin/admins",
+        add: "Add administrator",
+        description: "Accounts that can manage everything in this area.",
+    },
 };
 
 type AccountListProps = {
-  role: AccountRole;
-  searchParams: Record<string, string | string[] | undefined>;
+    role: AccountRole;
+    searchParams: Record<string, string | string[] | undefined>;
 };
 
 export async function AccountListPage({
-  role,
-  searchParams,
+    role,
+    searchParams,
 }: AccountListProps) {
-  // Redirect before querying: pages render alongside their layout.
-  await requireAdminPage();
-  const { title, path, add, description } = copy[role];
-  const queryClient = getQueryClient();
-  const filters = parseAccountFilters(searchParams);
+    // Redirect before querying: pages render alongside their layout.
+    await requireAdminPage();
+    const { title, add, description } = copy[role];
+    const queryClient = getQueryClient();
+    const filters = parseAccountFilters(searchParams);
 
-  await queryClient.prefetchQuery({
-    queryKey: accountKeys.list(role, filters),
-    queryFn: async () => {
-      const { accounts, total, page, totalPages } = await listAccounts(
-        role,
-        searchParams,
-      );
-      return serialize({ accounts, total, page, totalPages });
-    },
-  });
+    await queryClient.prefetchQuery({
+        queryKey: accountKeys.list(role, filters),
+        queryFn: async () => {
+            const { accounts, total, page, totalPages } = await listAccounts(
+                role,
+                searchParams,
+            );
+            return serialize({ accounts, total, page, totalPages });
+        },
+    });
 
-  return (
-    <div className="space-y-6">
-      <PageHeader
-        title={title}
-        description={description}
-        actions={
-          <Link
-            href={`${path}/new`}
-            className={buttonVariants({ size: "lg", className: "px-4" })}
-          >
-            {add}
-          </Link>
-        }
-      />
-      <Notice value={searchParams.notice} />
+    return (
+        <div className="space-y-6">
+            <PageHeader
+                title={title}
+                description={description}
+                actions={<NewAccountDialog role={role} label={add} />}
+            />
+            <Notice value={searchParams.notice} />
 
-      <HydrationBoundary state={dehydrate(queryClient)}>
-        <AccountList
-          role={role}
-          title={title}
-          timeZone={process.env.APP_TIMEZONE || "UTC"}
-        />
-      </HydrationBoundary>
-    </div>
-  );
+            <HydrationBoundary state={dehydrate(queryClient)}>
+                <AccountList
+                    role={role}
+                    title={title}
+                    timeZone={process.env.APP_TIMEZONE || "UTC"}
+                />
+            </HydrationBoundary>
+        </div>
+    );
 }

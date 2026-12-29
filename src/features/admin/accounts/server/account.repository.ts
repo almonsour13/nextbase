@@ -18,12 +18,16 @@ export function findAccountPage(
     where: Prisma.UserWhereInput,
     skip: number,
     take: number,
+    orderBy: Prisma.UserOrderByWithRelationInput[] = [
+        { createdAt: "desc" },
+        { id: "desc" },
+    ],
 ) {
     return Promise.all([
         prisma.user.findMany({
             where,
             select: accountSelect,
-            orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+            orderBy,
             skip,
             take,
         }),

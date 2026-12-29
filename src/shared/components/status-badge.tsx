@@ -1,8 +1,8 @@
 import { cn } from "@/shared/lib/utils";
 
 const styles = {
-    ACTIVE: ["Active", "border-border"],
-    INACTIVE: ["Inactive", "border-border bg-muted text-muted-foreground"],
+    ACTIVE: ["Active", "border-success/30 bg-success/5 text-success"],
+    INACTIVE: ["Inactive", "border-warning/30 bg-warning/5 text-warning"],
     SUSPENDED: [
         "Suspended",
         "border-destructive/30 bg-destructive/5 text-destructive",

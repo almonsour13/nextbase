@@ -7,7 +7,7 @@ test("public homepage presents the application foundation", async ({
 
     await expect(
         page.getByRole("heading", {
-            name: "A solid starting point for your next application.",
+            name: "Manage your people and their access in one place.",
         }),
     ).toBeVisible();
 

@@ -1,1 +1,5 @@
-export { PageLoading as default } from "@/shared/components/page-loading";
+import { PageLoading } from "@/shared/components/page-loading";
+
+export default function Loading() {
+    return <PageLoading variant="cards" header />;
+}

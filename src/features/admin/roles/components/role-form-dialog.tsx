@@ -1,5 +1,7 @@
 "use client";
 
+import { DiscardDialog } from "@/shared/components/unsaved-guard";
+
 import {
     PermissionCheckboxes,
     type PermissionGroup,
@@ -46,6 +48,8 @@ type RoleFormDialogProps = {
     /** Leave out to create a role. */
     roleId?: string;
     permissionGroups?: PermissionGroup[];
+    /** Opens the dialog on arrival, for "New role" links. */
+    defaultOpen?: boolean;
 };
 
 const formValues = (role?: RoleDetail): RoleFormInput => ({
@@ -59,9 +63,10 @@ const formValues = (role?: RoleDetail): RoleFormInput => ({
 export function RoleFormDialog({
     roleId,
     permissionGroups = [],
+    defaultOpen = false,
 }: RoleFormDialogProps) {
     const { create, update, isSaving } = useRoleMutations();
-    const [open, setOpen] = useState(false);
+    const [open, setOpen] = useState(defaultOpen);
     const isEdit = roleId !== undefined;
     // Loaded when the dialog opens: the list only has permission counts.
     const { data: role, error, refetch } = useRole(roleId, open);
@@ -82,6 +87,7 @@ export function RoleFormDialog({
         handleSubmit,
         reset,
         setError,
+        setFocus,
         formState: { errors, isSubmitting, isDirty },
     } = form;
     const id = (field: string) => `role-${role?.id ?? "new"}-${field}`;
@@ -91,9 +97,22 @@ export function RoleFormDialog({
         if (open && role) reset(formValues(role), { keepDirtyValues: true });
     }, [open, role, reset]);
 
+    // The fields are disabled while loading, so focus Name once they are not.
+    useEffect(() => {
+        if (!open || !ready) return;
+        const frame = requestAnimationFrame(() => setFocus("name"));
+        return () => cancelAnimationFrame(frame);
+    }, [open, ready, setFocus]);
+
+    const [discarding, setDiscarding] = useState(false);
+
     function close() {
+        setDiscarding(false);
         reset(formValues());
         setOpen(false);
+        // So a reload does not open it again.
+        if (defaultOpen)
+            window.history.replaceState(null, "", window.location.pathname);
     }
 
     const onSubmit = handleSubmit(async (values) => {
@@ -123,6 +142,7 @@ export function RoleFormDialog({
             onOpenChange={(next) => {
                 if (isSaving) return;
                 if (next) setOpen(true);
+                else if (isDirty) setDiscarding(true);
                 else close();
             }}
         >
@@ -130,13 +150,13 @@ export function RoleFormDialog({
                 render={
                     <Button
                         variant={isEdit ? "outline" : "default"}
-                        size={isEdit ? "default" : "lg"}
+                        className={isEdit ? "h-10 md:h-8" : undefined}
                     />
                 }
             >
                 {isEdit ? "Edit" : "New role"}
             </DialogTrigger>
-            <DialogContent className="max-h-[90dvh] overflow-y-auto sm:max-w-lg">
+            <DialogContent className="flex max-h-[90dvh] flex-col sm:max-w-lg">
                 <DialogHeader>
                     <DialogTitle>
                         {isEdit ? "Edit role" : "New role"}
@@ -151,109 +171,122 @@ export function RoleFormDialog({
                     <QueryError error={error} retry={() => void refetch()} />
                 ) : null}
                 <FormProvider {...form}>
-                    <form noValidate onSubmit={onSubmit} className="grid gap-4">
-                    {/* The overlay covers the fields only, so Cancel stays usable. */}
-                    <div className="relative">
-                        <fieldset disabled={!ready} className="min-w-0">
-                            <FieldGroup>
-                                <Field>
-                                    <FieldLabel htmlFor={id("name")}>
-                                        Name
-                                    </FieldLabel>
-                                    <Input
-                                        {...register("name")}
-                                        id={id("name")}
-                                        maxLength={80}
-                                        aria-invalid={!!errors.name}
+                    <form
+                        noValidate
+                        onSubmit={onSubmit}
+                        className="flex min-h-0 flex-col gap-4"
+                    >
+                        {/* The overlay covers the fields only, so Cancel stays usable. */}
+                        <div className="relative min-h-0 overflow-y-auto p-1">
+                            <fieldset disabled={!ready} className="min-w-0">
+                                <FieldGroup>
+                                    <Field>
+                                        <FieldLabel htmlFor={id("name")}>
+                                            Name
+                                        </FieldLabel>
+                                        <Input
+                                            {...register("name")}
+                                            id={id("name")}
+                                            maxLength={80}
+                                            aria-invalid={!!errors.name}
+                                        />
+                                        <FieldError>
+                                            {errors.name?.message}
+                                        </FieldError>
+                                    </Field>
+                                    <Field>
+                                        <FieldLabel htmlFor={id("key")}>
+                                            Key
+                                        </FieldLabel>
+                                        <Input
+                                            {...register("key")}
+                                            id={id("key")}
+                                            readOnly={isEdit}
+                                            maxLength={120}
+                                            placeholder="project.editor"
+                                            aria-invalid={!!errors.key}
+                                        />
+                                        <FieldError>
+                                            {errors.key?.message}
+                                        </FieldError>
+                                    </Field>
+                                    <Field>
+                                        <FieldLabel htmlFor={id("description")}>
+                                            Description
+                                        </FieldLabel>
+                                        <Textarea
+                                            {...register("description")}
+                                            id={id("description")}
+                                            maxLength={240}
+                                            aria-invalid={!!errors.description}
+                                        />
+                                        <FieldError>
+                                            {errors.description?.message}
+                                        </FieldError>
+                                    </Field>
+                                    {permissionGroups.length === 0 ? (
+                                        <p className="text-sm text-muted-foreground">
+                                            There are no permissions yet.
+                                        </p>
+                                    ) : null}
+                                    <PermissionCheckboxes
+                                        groups={permissionGroups}
                                     />
                                     <FieldError>
-                                        {errors.name?.message}
+                                        {errors.permissionIds?.message}
                                     </FieldError>
-                                </Field>
-                                <Field>
-                                    <FieldLabel htmlFor={id("key")}>
-                                        Key
-                                    </FieldLabel>
-                                    <Input
-                                        {...register("key")}
-                                        id={id("key")}
-                                        readOnly={isEdit}
-                                        maxLength={120}
-                                        placeholder="project.editor"
-                                        aria-invalid={!!errors.key}
-                                    />
-                                    <FieldError>
-                                        {errors.key?.message}
-                                    </FieldError>
-                                </Field>
-                                <Field>
-                                    <FieldLabel htmlFor={id("description")}>
-                                        Description
-                                    </FieldLabel>
-                                    <Textarea
-                                        {...register("description")}
-                                        id={id("description")}
-                                        maxLength={240}
-                                        aria-invalid={!!errors.description}
-                                    />
-                                    <FieldError>
-                                        {errors.description?.message}
-                                    </FieldError>
-                                </Field>
-                                {permissionGroups.length === 0 ? (
-                                    <p className="text-sm text-muted-foreground">
-                                        There are no permissions yet.
-                                    </p>
-                                ) : null}
-                                <PermissionCheckboxes groups={permissionGroups} />
-                                <FieldError>
-                                    {errors.permissionIds?.message}
-                                </FieldError>
-                            </FieldGroup>
-                        </fieldset>
-                        {!ready && !error ? (
-                            <div
-                                role="status"
-                                aria-label="Loading role"
-                                className="absolute inset-0 flex items-center justify-center bg-background/80"
-                            >
-                                <Loader2 className="size-8 animate-spin" />
-                            </div>
-                        ) : null}
-                    </div>
-                    <DialogFooter>
-                        <DialogClose
-                            render={
-                                <Button
-                                    variant="outline"
-                                    disabled={isSubmitting}
-                                />
-                            }
-                        >
-                            Cancel
-                        </DialogClose>
-                        <Button
-                            type="submit"
-                            disabled={
-                                isSubmitting || !ready || (isEdit && !isDirty)
-                            }
-                        >
-                            {isSubmitting ? (
-                                <Loader2
-                                    className="size-4 animate-spin"
-                                    aria-hidden
-                                />
+                                </FieldGroup>
+                            </fieldset>
+                            {!ready && !error ? (
+                                <div
+                                    role="status"
+                                    aria-label="Loading role"
+                                    className="absolute inset-0 flex items-center justify-center bg-background/80"
+                                >
+                                    <Loader2 className="size-8 animate-spin" />
+                                </div>
                             ) : null}
-                            {isSubmitting
-                                ? "Saving..."
-                                : isEdit
-                                  ? "Save changes"
-                                  : "Create role"}
-                        </Button>
-                    </DialogFooter>
-                </form>
+                        </div>
+                        <DialogFooter>
+                            <DialogClose
+                                render={
+                                    <Button
+                                        variant="outline"
+                                        disabled={isSubmitting}
+                                    />
+                                }
+                            >
+                                Cancel
+                            </DialogClose>
+                            <Button
+                                type="submit"
+                                disabled={
+                                    isSubmitting ||
+                                    !ready ||
+                                    (isEdit && !isDirty)
+                                }
+                            >
+                                {isSubmitting ? (
+                                    <Loader2
+                                        className="size-4 animate-spin"
+                                        aria-hidden
+                                    />
+                                ) : null}
+                                {isSubmitting
+                                    ? "Saving..."
+                                    : isEdit
+                                      ? "Save changes"
+                                      : "Create role"}
+                            </Button>
+                        </DialogFooter>
+                    </form>
                 </FormProvider>
             </DialogContent>
+            <DiscardDialog
+                open={discarding}
+                onKeep={() => setDiscarding(false)}
+                onDiscard={close}
+            />
         </Dialog>
     );
 }

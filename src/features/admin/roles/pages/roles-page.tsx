@@ -1,4 +1,3 @@
-
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 
 import { roleKeys } from "@/features/admin/roles/api/roles-queries";
@@ -23,7 +22,7 @@ export const metadata = { title: "Roles" };
 export async function RolesPage({ searchParams }: PageProps<"/admin/roles">) {
     await requireAdminPage();
     const queryClient = getQueryClient();
-    const [{ notice }, permissions] = await Promise.all([
+    const [{ notice, new: create }, permissions] = await Promise.all([
         searchParams,
         listAllPermissions(),
         queryClient.prefetchQuery({
@@ -39,7 +38,12 @@ export async function RolesPage({ searchParams }: PageProps<"/admin/roles">) {
             <PageHeader
                 title="Roles"
                 description="Optional groups of permissions for your own features. Administrator access is set on each account."
-                actions={<RoleFormDialog permissionGroups={permissionGroups} />}
+                actions={
+                    <RoleFormDialog
+                        permissionGroups={permissionGroups}
+                        defaultOpen={create === "1"}
+                    />
+                }
             />
             <Notice value={notice} />
             <HydrationBoundary state={dehydrate(queryClient)}>

@@ -3,6 +3,9 @@ import type { ReactNode } from "react";
 
 export type Column<Row> = {
     header: string;
+    /** Replaces the header text, e.g. with a sort button. */
+    headerContent?: ReactNode;
+    sorted?: "ascending" | "descending";
     cell: (row: Row) => ReactNode;
     /** Applied to the header and cells, e.g. "hidden md:table-cell". */
     className?: string;
@@ -40,9 +43,10 @@ export function DataTable<Row>({
                             <th
                                 key={column.header}
                                 scope="col"
+                                aria-sort={column.sorted}
                                 className={cn("px-4 py-3 font-medium whitespace-nowrap", column.className)}
                             >
-                                {column.header}
+                                {column.headerContent ?? column.header}
                             </th>
                         ))}
                     </tr>

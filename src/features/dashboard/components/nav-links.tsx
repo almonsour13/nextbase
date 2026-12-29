@@ -1,9 +1,53 @@
 "use client";
 
+import {
+    KeyRound,
+    LayoutDashboard,
+    ShieldCheck,
+    UserCog,
+    Users,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export type NavItem = { href: string; label: string };
+const navigation = {
+    dashboard: [
+        {
+            group: "Overview",
+            items: [
+                { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+            ],
+        },
+    ],
+    admin: [
+        {
+            group: "Overview",
+            items: [
+                {
+                    href: "/admin/dashboard",
+                    label: "Dashboard",
+                    icon: LayoutDashboard,
+                },
+            ],
+        },
+        {
+            group: "People",
+            items: [
+                { href: "/admin/users", label: "Users", icon: Users },
+                { href: "/admin/admins", label: "Administrators", icon: UserCog },
+            ],
+        },
+        {
+            group: "Access",
+            items: [
+                { href: "/admin/roles", label: "Roles", icon: ShieldCheck },
+                { href: "/admin/permissions", label: "Permissions", icon: KeyRound },
+            ],
+        },
+    ],
+};
+
+export type NavArea = keyof typeof navigation;
 
 /** The dashboard root only matches exactly; other items also match their sub-pages. */
 const isActive = (pathname: string, href: string) =>
@@ -11,29 +55,38 @@ const isActive = (pathname: string, href: string) =>
     (href !== "/dashboard" && pathname.startsWith(`${href}/`));
 
 export function NavLinks({
-    items,
+    area,
     label,
-    className,
+    onNavigate,
 }: {
-    items: NavItem[];
+    area: NavArea;
     label: string;
-    className?: string;
+    onNavigate?: () => void;
 }) {
     const pathname = usePathname();
 
     return (
-        <nav aria-label={label} className={className}>
-            {items.map((item) => (
-                <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-current={
-                        isActive(pathname, item.href) ? "page" : undefined
-                    }
-                    className="block shrink-0 rounded-md px-3 py-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground aria-[current=page]:bg-muted aria-[current=page]:text-foreground"
-                >
-                    {item.label}
-                </Link>
+        <nav aria-label={label} className="space-y-4">
+            {navigation[area].map(({ group, items }) => (
+                <div key={group} className="space-y-1">
+                    <p className="px-2 text-xs font-medium text-muted-foreground">
+                        {group}
+                    </p>
+                    {items.map(({ href, label, icon: Icon }) => (
+                        <Link
+                            key={href}
+                            href={href}
+                            onClick={onNavigate}
+                            aria-current={
+                                isActive(pathname, href) ? "page" : undefined
+                            }
+                            className="flex h-10 items-center gap-2 rounded-lg px-2 text-sm font-medium text-muted-foreground transition hover:bg-muted hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=page]:bg-sidebar-accent aria-[current=page]:text-sidebar-accent-foreground"
+                        >
+                            <Icon className="size-4" aria-hidden />
+                            {label}
+                        </Link>
+                    ))}
+                </div>
             ))}
         </nav>
     );

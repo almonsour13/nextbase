@@ -1,3 +1,4 @@
+import { Alert } from "@/shared/components/ui/alert";
 const NOTICES: Record<string, string> = {
     created: "Account created.",
     role: "Account access updated.",
@@ -10,12 +11,5 @@ export function Notice({ value }: { value?: string | string[] }) {
         typeof value === "string" && Object.hasOwn(NOTICES, value)
             ? NOTICES[value]
             : null;
-    return message ? (
-        <p
-            role="status"
-            className="rounded-md border bg-muted px-3 py-2 text-sm"
-        >
-            {message}
-        </p>
-    ) : null;
+    return message ? <Alert variant="success">{message}</Alert> : null;
 }

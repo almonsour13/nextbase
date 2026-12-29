@@ -27,7 +27,12 @@ type ButtonProps = Omit<ConfirmActionProps, "action" | "fields"> & {
 export function CreateAccountForm(props: FormViewProps) {
     const { create } = useAccountMutations();
     return (
-        <ActionForm {...props} schema={createAccountSchema} action={create} />
+        <ActionForm
+            {...props}
+            schema={createAccountSchema}
+            action={create}
+            warnUnsaved
+        />
     );
 }
 

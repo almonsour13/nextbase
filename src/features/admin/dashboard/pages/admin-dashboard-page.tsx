@@ -1,3 +1,6 @@
+import Link from "next/link";
+
+import { buttonVariants } from "@/shared/components/ui/button";
 import { DataTable } from "@/shared/components/data-table";
 import { PageHeader } from "@/shared/components/page-header";
 import { SectionHeading } from "@/shared/components/section-heading";
@@ -20,19 +23,49 @@ export async function AdminDashboardPage() {
             <PageHeader
                 title="Dashboard"
                 description="Accounts in your application."
+                actions={
+                    <>
+                        <Link
+                            href="/admin/users/new"
+                            className={buttonVariants()}
+                        >
+                            Add user
+                        </Link>
+                        <Link
+                            href="/admin/roles?new=1"
+                            className={buttonVariants({ variant: "outline" })}
+                        >
+                            New role
+                        </Link>
+                    </>
+                }
             />
             <section
                 aria-label="Account totals"
                 className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
             >
-                <StatCard label="Active users" value={activeUsers} />
+                <StatCard
+                    label="Active users"
+                    value={activeUsers}
+                    href="/admin/users?status=ACTIVE"
+                />
                 <StatCard
                     label="New users"
                     value={newUsers}
                     description="Registered in the last 30 days"
+                    href="/admin/users?sort=createdAt&dir=desc"
                 />
-                <StatCard label="Inactive or suspended" value={blockedUsers} />
-                <StatCard label="Active administrators" value={activeAdmins} />
+                <StatCard
+                    label="Inactive or suspended"
+                    value={blockedUsers}
+                    description="Opens all users"
+                    href="/admin/users"
+                />
+                <StatCard
+                    label="Active administrators"
+                    value={activeAdmins}
+                    href="/admin/admins?status=ACTIVE"
+                />
             </section>
             <section className="space-y-4">
                 <SectionHeading title="Newest accounts" />
