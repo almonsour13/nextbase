@@ -1,5 +1,7 @@
 "use client";
 
+import { useCan } from "@/shared/components/access";
+import type { SystemPermission } from "@/shared/lib/permissions";
 import {
     Activity,
     KeyRound,
@@ -38,9 +40,9 @@ export const navigation = {
         {
             group: "People",
             items: [
-                { href: "/admin/users", label: "Users", icon: Users },
+                { href: "/admin/users", permission: "users.view" as const, label: "Users", icon: Users },
                 {
-                    href: "/admin/admins",
+                    href: "/admin/admins", permission: "admins.view" as const,
                     label: "Administrators",
                     icon: UserCog,
                 },
@@ -49,9 +51,9 @@ export const navigation = {
         {
             group: "Access",
             items: [
-                { href: "/admin/roles", label: "Roles", icon: ShieldCheck },
+                { href: "/admin/roles", permission: "roles.view" as const, label: "Roles", icon: ShieldCheck },
                 {
-                    href: "/admin/permissions",
+                    href: "/admin/permissions", permission: "permissions.view" as const,
                     label: "Permissions",
                     icon: KeyRound,
                 },
@@ -60,7 +62,7 @@ export const navigation = {
         {
             group: "System",
             items: [
-                { href: "/admin/activity", label: "Activity", icon: Activity },
+                { href: "/admin/activity", permission: "activity.view" as const, label: "Activity", icon: Activity },
             ],
         },
     ],
@@ -83,10 +85,17 @@ export function NavLinks({
     onNavigate?: () => void;
 }) {
     const pathname = usePathname();
+    const can = useCan();
+    const groups = navigation[area]
+        .map(({ group, items }) => ({
+            group,
+            items: items.filter((item) => !("permission" in item) || can(item.permission as SystemPermission)),
+        }))
+        .filter(({ items }) => items.length > 0);
 
     return (
         <nav aria-label={label} className="space-y-4">
-            {navigation[area].map(({ group, items }) => (
+            {groups.map(({ group, items }) => (
                 <div key={group} className="space-y-1">
                     <p className="px-2 text-xs font-medium text-muted-foreground">
                         {group}

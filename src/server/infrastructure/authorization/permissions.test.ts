@@ -6,6 +6,7 @@ import { prisma } from "@/server/infrastructure/prisma/client";
 import {
     AuthenticationRequiredError,
     PermissionDeniedError,
+    assertHoldsKeys,
     getUserPermissions,
     hasPermission,
     requirePermission,
@@ -17,6 +18,9 @@ vi.mock("@/server/infrastructure/auth/auth", () => ({
 
 vi.mock("@/server/infrastructure/prisma/client", () => ({
     prisma: {
+        user: {
+            findUnique: vi.fn(async () => ({ status: "ACTIVE", mustChangePassword: false })),
+        },
         userRole: {
             findFirst: vi.fn(),
             findMany: vi.fn(),
@@ -63,6 +67,30 @@ describe("permission helpers", () => {
             },
             select: { userId: true },
         });
+    });
+
+    it("refuses a temporary password even with the permission", async () => {
+        vi.mocked(auth).mockResolvedValue({ user: { id: "user-1" } } as never);
+        vi.mocked(prisma.user.findUnique).mockResolvedValueOnce({
+            status: "ACTIVE",
+            mustChangePassword: true,
+        } as never);
+
+        await expect(requirePermission("projects.read")).rejects.toMatchObject({
+            code: "PASSWORD_CHANGE_REQUIRED",
+        });
+    });
+
+    it("stops an admin granting permissions they do not hold", async () => {
+        vi.mocked(prisma.userRole.findFirst).mockResolvedValue(null);
+        vi.mocked(prisma.userRole.findMany).mockResolvedValue([
+            { role: { permissions: [{ permission: { key: "roles.manage" } }] } },
+        ] as never);
+
+        await expect(assertHoldsKeys("admin-1", ["roles.manage"])).resolves.toBeUndefined();
+        await expect(
+            assertHoldsKeys("admin-1", ["admins.manage"]),
+        ).rejects.toBeInstanceOf(PermissionDeniedError);
     });
 
     it("returns false when no matching assignment exists", async () => {

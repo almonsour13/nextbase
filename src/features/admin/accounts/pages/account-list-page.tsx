@@ -1,3 +1,4 @@
+import { can, managePermission, viewPermission } from "@/shared/lib/permissions";
 import { buttonVariants } from "@/shared/components/ui/button";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 
@@ -9,7 +10,7 @@ import { NewAccountDialog } from "@/features/admin/accounts/components/new-accou
 import { AccountList } from "@/features/admin/accounts/components/account-list";
 import type { AccountRole } from "@/features/admin/accounts/schemas/account.schema";
 import { listAccounts } from "@/features/admin/accounts/server/account.service";
-import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
+import { getCurrentAccess, requireAdminPage } from "@/server/infrastructure/authorization/guards";
 import { Notice } from "@/shared/components/notice";
 import { PageHeader } from "@/shared/components/page-header";
 import { getQueryClient } from "@/shared/lib/query-client";
@@ -40,8 +41,9 @@ export async function AccountListPage({
     searchParams,
 }: AccountListProps) {
     // Redirect before querying: pages render alongside their layout.
-    await requireAdminPage();
+    await requireAdminPage(viewPermission(role));
     const { title, add, description } = copy[role];
+    const access = await getCurrentAccess();
     const queryClient = getQueryClient();
     const filters = parseAccountFilters(searchParams);
 
@@ -63,6 +65,7 @@ export async function AccountListPage({
                 description={description}
                 actions={
                     <>
+                        {can(access, "users.export") ? (
                         <a
                             href={`/api/v1/admin/accounts/export?accountRole=${role}`}
                             download
@@ -70,7 +73,10 @@ export async function AccountListPage({
                         >
                             Export CSV
                         </a>
-                        <NewAccountDialog role={role} label={add} />
+                        ) : null}
+                        {can(access, managePermission(role)) ? (
+                            <NewAccountDialog role={role} label={add} />
+                        ) : null}
                     </>
                 }
             />

@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { permissionKeys } from "@/features/admin/permissions/api/permissions-queries";
+import { AccessProvider } from "@/shared/components/access";
 import { PermissionList } from "@/features/admin/permissions/components/permission-list";
 import { usePermissionMutations } from "@/features/admin/permissions/hooks/use-permission-mutations";
 
@@ -35,7 +36,9 @@ function wrap() {
     ]);
     client.setQueryData(["roles", "list"], []);
     const wrapper = ({ children }: { children: ReactNode }) => (
-        <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        <AccessProvider access={{ superAdmin: true, keys: [] }}>
+            <QueryClientProvider client={client}>{children}</QueryClientProvider>
+        </AccessProvider>
     );
     return { client, wrapper };
 }

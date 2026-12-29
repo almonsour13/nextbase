@@ -1,5 +1,6 @@
 "use client";
 
+import { useCan } from "@/shared/components/access";
 import { DataTable } from "@/shared/components/data-table";
 
 import { useState } from "react";
@@ -17,6 +18,7 @@ import { QueryError } from "@/shared/components/query-error";
 export function RoleList() {
     const { data: roles, error, refetch } = useRoleList();
     const [search, setSearch] = useState("");
+    const can = useCan();
     const failure = error ? (
         <QueryError error={error} retry={() => void refetch()} />
     ) : null;
@@ -94,9 +96,9 @@ export function RoleList() {
                                 <span className="sr-only">Actions</span>
                             ),
                             cell: (role) =>
-                                role.key === "super_admin" ? (
+                                role.key === "super_admin" || !role.manageable || !can("roles.manage") ? (
                                     <p className="text-right text-xs text-muted-foreground">
-                                        Protected
+                                        {role.key === "super_admin" ? "Protected" : "View only"}
                                     </p>
                                 ) : (
                                     <div className="flex justify-end gap-2">

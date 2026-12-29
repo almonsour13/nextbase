@@ -1,5 +1,7 @@
 "use client";
 
+import { useCan } from "@/shared/components/access";
+import type { SystemPermission } from "@/shared/lib/permissions";
 import { Dialog } from "@base-ui/react/dialog";
 import { Search } from "lucide-react";
 import Link from "next/link";
@@ -9,11 +11,19 @@ import { navigation } from "@/features/dashboard/components/nav-links";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 
-const destinations = [
-    ...navigation.admin.flatMap(({ items }) => items),
-    { href: "/admin/users/new", label: "Add user" },
-    { href: "/admin/roles?new=1", label: "New role" },
-    { href: "/admin/account", label: "My account" },
+type Destination = { href: string; label: string; needs: SystemPermission[] };
+
+const destinations: Destination[] = [
+    ...navigation.admin.flatMap(({ items }) =>
+        items.map((item) => ({
+            href: item.href,
+            label: item.label,
+            needs: "permission" in item ? [item.permission as SystemPermission] : [],
+        })),
+    ),
+    { href: "/admin/users/new", label: "Add user", needs: ["users.view", "users.manage"] },
+    { href: "/admin/roles?new=1", label: "New role", needs: ["roles.view", "roles.manage"] },
+    { href: "/admin/account", label: "My account", needs: [] },
 ];
 
 /** Finds an admin page or action by name. Ctrl/Cmd+K opens it. */
@@ -21,8 +31,9 @@ export function QuickJump({ shortcut = false }: { shortcut?: boolean }) {
     const [open, setOpen] = useState(false);
     const [query, setQuery] = useState("");
     const needle = query.trim().toLowerCase();
-    const matches = destinations.filter(({ label }) =>
-        label.toLowerCase().includes(needle),
+    const can = useCan();
+    const matches = destinations.filter(
+        ({ label, needs }) => can(...needs) && label.toLowerCase().includes(needle),
     );
 
     function change(next: boolean) {

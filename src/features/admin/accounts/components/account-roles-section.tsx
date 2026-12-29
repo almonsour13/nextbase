@@ -1,3 +1,8 @@
+import {
+    getCurrentAccess,
+    requireAdminPage,
+} from "@/server/infrastructure/authorization/guards";
+import { can } from "@/shared/lib/permissions";
 import type { getAccount } from "@/features/admin/accounts/server/account.service";
 import {
     AssignRoleForm,
@@ -25,11 +30,29 @@ export async function AccountRolesSection({
             </section>
         );
 
+    const actor = await requireAdminPage();
+    const access = await getCurrentAccess();
+    const editable =
+        can(access, "roles.view", "roles.assign") &&
+        (actor.id !== account.id || access.superAdmin);
+    if (!editable)
+        return (
+            <section className="space-y-2 rounded-xl border bg-card p-4">
+                <SectionHeading title="Roles" />
+                <p className="text-sm text-muted-foreground">
+                    {account.roles.map(({ role }) => role.name).join(", ") || "No roles"}
+                </p>
+            </section>
+        );
+
     const roles = await listRoleOptions();
     if (roles.length === 0) return null;
 
     const assigned = new Set(account.roles.map((entry) => entry.role.id));
-    const unassigned = roles.filter((item) => !assigned.has(item.id));
+    const allowed = new Set(roles.filter((item) => item.assignable).map((item) => item.id));
+    const unassigned = roles.filter(
+        (item) => item.assignable && !assigned.has(item.id),
+    );
     const name = account.name || account.email || "this account";
 
     return (
@@ -39,7 +62,7 @@ export async function AccountRolesSection({
                 description="Set what an administrator can do. A role alone does not make someone an administrator."
             />
             <div className="flex flex-wrap gap-2">
-                {account.roles.map(({ role: item }) => (
+                {account.roles.filter(({ role }) => allowed.has(role.id)).map(({ role: item }) => (
                     <RemoveUserRoleButton
                         key={item.id}
                         userId={account.id}

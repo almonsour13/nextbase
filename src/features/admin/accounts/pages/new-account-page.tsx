@@ -1,3 +1,4 @@
+import { managePermission } from "@/shared/lib/permissions";
 import { NewAccountFields } from "@/features/admin/accounts/components/new-account-fields";
 import { PageHeader } from "@/shared/components/page-header";
 import { CreateAccountForm } from "@/features/admin/accounts/components/account-actions";
@@ -5,7 +6,7 @@ import type { AccountRole } from "@/features/admin/accounts/schemas/account.sche
 import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
 
 export async function NewAccountPage({ role }: { role: AccountRole }) {
-    await requireAdminPage();
+    await requireAdminPage(managePermission(role));
 
     return (
         <div className="max-w-[640px] space-y-6">

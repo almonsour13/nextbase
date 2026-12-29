@@ -1,5 +1,7 @@
 "use client";
 
+import { useCan } from "@/shared/components/access";
+import { managePermission } from "@/shared/lib/permissions";
 import { Search } from "lucide-react";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
@@ -40,6 +42,9 @@ function show(filters: AccountFilters, mode: "push" | "replace" = "push") {
 }
 
 export function AccountList({ role, title, timeZone }: AccountListProps) {
+    const can = useCan();
+    const canManage = can(managePermission(role));
+    const canSelect = canManage || can("roles.view", "roles.assign");
     const filters = parseAccountFilters(Object.fromEntries(useSearchParams()));
     const { q, status, page, sort, dir, size } = filters;
     // Everything but the page: changing any of these starts at page 1.
@@ -219,16 +224,17 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
                     {selectedIds.length > 0 ? (
                         <BulkActions
                             ids={selectedIds}
+                            role={role}
                             onDone={() => setSelected([])}
                         />
                     ) : null}
                     <DataTable
                         caption={title}
                         columns={[
-                            {
+                            ...(canSelect ? [{
                                 header: "Select",
                                 className: "w-10",
-                                cell: (account) => (
+                                cell: (account: (typeof data.accounts)[number]) => (
                                     <input
                                         type="checkbox"
                                         className="size-4"
@@ -249,7 +255,7 @@ export function AccountList({ role, title, timeZone }: AccountListProps) {
                                         }
                                     />
                                 ),
-                            },
+                            }] : []),
                             ...columns,
                         ]}
                         rows={data.accounts}

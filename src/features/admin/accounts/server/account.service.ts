@@ -16,7 +16,10 @@ import {
     DEFAULT_ADMIN,
     isSuperAdmin,
     SUPER_ADMIN,
+    assertHoldsRole,
+    getAccess,
 } from "@/server/infrastructure/authorization/permissions";
+import { can } from "@/shared/lib/permissions";
 import { requireAdmin } from "@/server/infrastructure/authorization/guards";
 import {
     AppError,
@@ -93,8 +96,17 @@ export async function getAccount(id: string) {
 }
 
 export async function getAccountOverview() {
-    await requireAdmin();
+    const actor = await requireAdmin();
+    const access = await getAccess(actor.id);
+    const users = can(access, "users.view");
+    const admins = can(access, "admins.view");
     const monthAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const count = (allowed: boolean, where: Prisma.UserWhereInput) =>
+        allowed ? repository.countAccounts(where) : null;
+    const visible: AccountRole[] = [
+        ...(users ? (["USER"] as const) : []),
+        ...(admins ? (["ADMIN"] as const) : []),
+    ];
 
     const [
         activeUsers,
@@ -104,27 +116,12 @@ export async function getAccountOverview() {
         newUsers,
         recent,
     ] = await Promise.all([
-        repository.countAccounts({
-            accountRole: "USER",
-            status: "ACTIVE",
-        }),
-        repository.countAccounts({
-            accountRole: "USER",
-            status: "INACTIVE",
-        }),
-        repository.countAccounts({
-            accountRole: "USER",
-            status: "SUSPENDED",
-        }),
-        repository.countAccounts({
-            accountRole: "ADMIN",
-            status: "ACTIVE",
-        }),
-        repository.countAccounts({
-            accountRole: "USER",
-            createdAt: { gte: monthAgo },
-        }),
-        repository.findNewestAccounts(5),
+        count(users, { accountRole: "USER", status: "ACTIVE" }),
+        count(users, { accountRole: "USER", status: "INACTIVE" }),
+        count(users, { accountRole: "USER", status: "SUSPENDED" }),
+        count(admins, { accountRole: "ADMIN", status: "ACTIVE" }),
+        count(users, { accountRole: "USER", createdAt: { gte: monthAgo } }),
+        visible.length ? repository.findNewestAccounts(5, visible) : [],
     ]);
 
     return {
@@ -143,6 +140,7 @@ export async function createAccount(input: unknown) {
     await requireAdmin(
         data.accountRole === "ADMIN" ? "admins.manage" : "users.manage",
     );
+    if (data.accountRole === "ADMIN") await assertCanGrantAdmin(actor.id);
     const passwordHash = await hashPassword(password);
 
     const existing = await repository.findAccountIdByEmail(data.email);
@@ -211,7 +209,8 @@ export async function setAccountStatus(id: string, status: AccountStatus) {
 }
 
 export async function setAccountRole(id: string, accountRole: AccountRole) {
-    await requireAdmin("admins.manage");
+    const actor = await requireAdmin("admins.manage");
+    if (accountRole === "ADMIN") await assertCanGrantAdmin(actor.id);
     await changeAccess(
         id,
         `account.role_${accountRole.toLowerCase()}`,
@@ -360,6 +359,14 @@ export async function revokeAccountSessions(id: string) {
         });
         await audit(tx, actorId, "account.sessions_revoked", id);
     });
+}
+
+async function assertCanGrantAdmin(actorId: string) {
+    const role = await prisma.role.findUnique({
+        where: { key: DEFAULT_ADMIN },
+        select: { id: true },
+    });
+    if (role) await assertHoldsRole(actorId, role.id);
 }
 
 async function grantDefaultRole(tx: Prisma.TransactionClient, userId: string) {

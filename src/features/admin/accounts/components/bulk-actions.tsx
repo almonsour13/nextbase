@@ -1,5 +1,7 @@
 "use client";
 
+import { useCan } from "@/shared/components/access";
+import { managePermission } from "@/shared/lib/permissions";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
@@ -12,16 +14,22 @@ type Result = { updated: number; failed: number; reason?: string };
 
 export function BulkActions({
     ids,
+    role,
     onDone,
 }: {
     ids: string[];
+    role: "ADMIN" | "USER";
     onDone: () => void;
 }) {
     const queryClient = useQueryClient();
+    const can = useCan();
+    const canManage = can(managePermission(role));
+    const canAssign = can("roles.view", "roles.assign");
     const [roleId, setRoleId] = useState("");
     const roles = useQuery({
         queryKey: ["roles", "options"],
-        queryFn: async (): Promise<{ id: string; name: string }[]> => {
+        enabled: canAssign,
+        queryFn: async (): Promise<{ id: string; name: string; assignable?: boolean }[]> => {
             const response = await fetch("/api/v1/admin/roles");
             const body = await response.json();
             if (!body.success) throw new Error(body.error.message);
@@ -55,6 +63,8 @@ export function BulkActions({
             className="flex flex-wrap items-center gap-2 rounded-xl border bg-card p-4"
         >
             <p className="mr-auto text-sm font-medium">{count} selected</p>
+            {canManage ? (
+                <>
             <ConfirmAction
                 label="Activate"
                 title={`Activate ${count}?`}
@@ -68,6 +78,10 @@ export function BulkActions({
                 description="They will be signed out until reactivated."
                 action={run({ action: "deactivate", ids })}
             />
+                </>
+            ) : null}
+            {canAssign ? (
+                <>
             <NativeSelect
                 aria-label="Role to assign"
                 value={roleId}
@@ -78,6 +92,7 @@ export function BulkActions({
                 {roles.data
                     ?.filter(
                         (role) =>
+                            role.assignable !== false &&
                             !("key" in role && role.key === "super_admin"),
                     )
                     .map((role) => (
@@ -93,6 +108,8 @@ export function BulkActions({
                     description="They gain the permissions this role grants."
                     action={run({ action: "assignRole", ids, roleId })}
                 />
+            ) : null}
+                </>
             ) : null}
         </div>
     );

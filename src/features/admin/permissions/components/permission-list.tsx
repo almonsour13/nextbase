@@ -1,5 +1,6 @@
 "use client";
 
+import { useCan } from "@/shared/components/access";
 import { DataTable } from "@/shared/components/data-table";
 
 import Link from "next/link";
@@ -16,6 +17,7 @@ import { QueryError } from "@/shared/components/query-error";
 import { SectionHeading } from "@/shared/components/section-heading";
 
 export function PermissionList() {
+    const canManage = useCan()("permissions.manage");
     const search = useSearchParams().get("q") ?? "";
     const { data: permissions, error, refetch } = usePermissionList();
     const failure = error ? (
@@ -89,12 +91,16 @@ export function PermissionList() {
                                     className: "w-1/2 whitespace-normal",
                                     cell: (permission) => (
                                         <>
-                                            <Link
+                                            {canManage ? (
+<Link
                                                 href={`/admin/permissions/${permission.id}`}
                                                 className="font-medium text-link underline-offset-4 hover:underline"
                                             >
                                                 {permission.name}
                                             </Link>
+) : (
+<span className="font-medium">{permission.name}</span>
+)}
                                             <p className="font-mono text-xs break-all text-muted-foreground">
                                                 {permission.key}
                                             </p>
@@ -110,12 +116,13 @@ export function PermissionList() {
                                             ?.map(({ role }) => role.name)
                                             .join(", ") || "No roles",
                                 },
-                                {
+                                ...(canManage ? [
+{
                                     header: "Actions",
                                     headerContent: (
                                         <span className="sr-only">Actions</span>
                                     ),
-                                    cell: (permission) => (
+                                    cell: (permission: (typeof items)[number]) => (
                                         <div className="flex justify-end gap-2">
                                             <PermissionFormDialog
                                                 permission={permission}
@@ -126,7 +133,8 @@ export function PermissionList() {
                                             />
                                         </div>
                                     ),
-                                },
+                                }
+] : []),
                             ]}
                         />
                     </section>

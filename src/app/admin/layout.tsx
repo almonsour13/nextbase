@@ -1,5 +1,9 @@
+import { AccessProvider } from "@/shared/components/access";
 import { AdminShell } from "@/layouts/admin";
-import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
+import {
+    getCurrentAccess,
+    requireAdminPage,
+} from "@/server/infrastructure/authorization/guards";
 
 // Authentication is request-specific.
 export const instant = false;
@@ -9,8 +13,10 @@ export default async function AdminLayout({ children }: LayoutProps<"/admin">) {
     const user = await requireAdminPage();
 
     return (
-        <AdminShell userName={user.name} userEmail={user.email}>
-            {children}
-        </AdminShell>
+        <AccessProvider access={await getCurrentAccess()}>
+            <AdminShell userName={user.name} userEmail={user.email}>
+                {children}
+            </AdminShell>
+        </AccessProvider>
     );
 }

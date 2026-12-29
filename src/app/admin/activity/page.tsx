@@ -19,7 +19,7 @@ export const metadata: Metadata = { title: "Activity" };
 export default async function ActivityPage({
     searchParams,
 }: PageProps<"/admin/activity">) {
-    await requireAdminPage();
+    await requireAdminPage("activity.view");
     const params = await searchParams;
     const area = findActivityArea(params.area);
     const href = (target: number) =>

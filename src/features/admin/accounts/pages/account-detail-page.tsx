@@ -1,3 +1,5 @@
+import { canManageAccount } from "@/server/infrastructure/authorization/permissions";
+import { can, managePermission, viewPermission } from "@/shared/lib/permissions";
 import { Avatar } from "@/shared/components/ui/avatar";
 import { notFound, redirect } from "next/navigation";
 
@@ -19,7 +21,7 @@ import {
 import type { AccountRole } from "@/features/admin/accounts/schemas/account.schema";
 import { getAccount } from "@/features/admin/accounts/server/account.service";
 import { formatDate } from "@/shared/lib/format";
-import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
+import { getCurrentAccess, requireAdminPage } from "@/server/infrastructure/authorization/guards";
 
 const card = "space-y-4 rounded-xl border bg-card p-4";
 
@@ -34,7 +36,7 @@ export async function AccountDetailPage({
     id,
     notice,
 }: AccountDetailProps) {
-    const actor = await requireAdminPage();
+    const actor = await requireAdminPage(viewPermission(role));
     const account = await getAccount(id);
     if (!account) notFound();
     if (account.accountRole !== role) redirect(accountPath(account));
@@ -44,7 +46,11 @@ export async function AccountDetailPage({
         ({ role }) => role.key === "super_admin",
     );
     // Only the Super Admin edits their own details and password.
-    const locked = isOwner && !isSelf;
+    const access = await getCurrentAccess();
+    // Includes the rule that a stronger administrator cannot be managed.
+    const manage = can(access, managePermission(account.accountRole)) &&
+        (await canManageAccount(actor.id, account.id));
+    const locked = !manage || (isOwner && !isSelf);
 
     return (
         <div className="max-w-[960px] space-y-6">
@@ -136,10 +142,11 @@ export async function AccountDetailPage({
                             />
                         </section>
                     )}
-                    {isOwner ? null : (
+                    {isOwner || (!manage && !isSelf) ? null : (
                         <AccountAccessSection
                             account={account}
                             isSelf={isSelf}
+                            canChangeType={can(access, "admins.manage")}
                         />
                     )}
                 </div>

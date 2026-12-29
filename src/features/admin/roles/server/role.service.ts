@@ -11,17 +11,32 @@ import {
     DEFAULT_ADMIN,
     isSuperAdmin,
     SUPER_ADMIN,
+    assertHoldsPermissionIds,
+    assertHoldsRole,
+    PermissionDeniedError,
 } from "@/server/infrastructure/authorization/permissions";
 import { AppError, NotFoundError } from "@/server/infrastructure/http/errors";
 
 export async function listRoles() {
-    await requireAdmin("roles.view");
-    return repository.findRolesWithCounts();
+    const actor = await requireAdmin("roles.view");
+    const roles = await repository.findRolesWithCounts();
+    return Promise.all(
+        roles.map(async (role) => ({
+            ...role,
+            manageable: await isAllowed(assertHoldsRole(actor.id, role.id)),
+        })),
+    );
 }
 
 export async function listRoleOptions() {
-    await requireAdmin("roles.view");
-    return repository.findRoleOptions();
+    const actor = await requireAdmin("roles.view");
+    const roles = await repository.findRoleOptions();
+    return Promise.all(
+        roles.map(async (role) => ({
+            ...role,
+            assignable: await isAllowed(assertHoldsRole(actor.id, role.id)),
+        })),
+    );
 }
 
 export async function getRole(id: string) {
@@ -37,6 +52,7 @@ export async function getRoleDetail(id: string) {
 export async function createRole(input: unknown) {
     const { id: actorId } = await requireAdmin("roles.manage");
     const { permissionIds = [], ...data } = roleInputSchema.parse(input);
+    await assertHoldsPermissionIds(actorId, permissionIds);
     return withAudit(
         {
             actorId,
@@ -64,6 +80,8 @@ export async function updateRole(roleId: string, input: unknown) {
     const { id: actorId } = await requireAdmin("roles.manage");
     await assertRoleEditable(roleId);
     const { permissionIds, name, description } = roleUpdateSchema.parse(input);
+    await assertHoldsRole(actorId, roleId);
+    await assertHoldsPermissionIds(actorId, permissionIds ?? []);
     return withAudit(
         {
             actorId,
@@ -91,6 +109,7 @@ export async function deleteRole(roleId: string) {
         throw new ForbiddenRoleError(
             "The default Admin role cannot be deleted.",
         );
+    await assertHoldsRole(actorId, roleId);
     return withAudit(
         {
             actorId,
@@ -162,4 +181,15 @@ async function assertCanChangeRole(
         );
     if (actorId === userId && !(await isSuperAdmin(actorId)))
         throw new ForbiddenRoleError("You cannot change your own access.");
+    await assertHoldsRole(actorId, roleId);
+}
+
+async function isAllowed(check: Promise<void>) {
+    try {
+        await check;
+        return true;
+    } catch (error) {
+        if (error instanceof PermissionDeniedError) return false;
+        throw error;
+    }
 }

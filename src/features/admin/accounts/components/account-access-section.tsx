@@ -11,12 +11,15 @@ type AccountAccessSectionProps = {
     account: NonNullable<Awaited<ReturnType<typeof getAccount>>>;
     /** Administrators cannot change their own access. */
     isSelf: boolean;
+    /** Making or removing administrators needs admins.manage. */
+    canChangeType: boolean;
 };
 
 /** Status, administrator access and deletion, each behind a confirmation. */
 export function AccountAccessSection({
     account,
     isSelf,
+    canChangeType,
 }: AccountAccessSectionProps) {
     const name = account.name || account.email || "this account";
 
@@ -51,7 +54,7 @@ export function AccountAccessSection({
                         />
                     )}
 
-                    {account.accountRole === "USER" ? (
+                    {account.accountRole === "USER" && canChangeType ? (
                         <AccountRoleButton
                             accountId={account.id}
                             accountRole="ADMIN"
@@ -86,7 +89,7 @@ export function AccountAccessSection({
                                 title="Delete account permanently?"
                                 description={`This removes ${name} and their linked data. It cannot be undone.`}
                             />
-                        ) : (
+                        ) : canChangeType ? (
                             <AccountRoleButton
                                 accountId={account.id}
                                 accountRole="USER"
@@ -95,7 +98,7 @@ export function AccountAccessSection({
                                 title="Remove administrator access?"
                                 description={`${name} will become a regular user.`}
                             />
-                        )}
+                        ) : null}
                     </div>
                 </div>
             )}

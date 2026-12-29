@@ -1,3 +1,4 @@
+import { hasPermission } from "@/server/infrastructure/authorization/permissions";
 import "server-only";
 
 import {
@@ -14,8 +15,11 @@ export async function listPermissions() {
     return repository.findPermissionsWithRoleCount();
 }
 
+/** Also feeds the role forms, so role managers may read it. */
 export async function listAllPermissions() {
-    await requireAdmin("permissions.view");
+    const actor = await requireAdmin();
+    if (!(await hasPermission(actor.id, "roles.manage")))
+        await requireAdmin("permissions.view");
     return repository.findAllPermissions();
 }
 

@@ -6,10 +6,12 @@ import { cache } from "react";
 
 import { auth } from "@/server/infrastructure/auth/auth";
 import {
+    getAccess,
     hasPermission,
     PermissionDeniedError,
 } from "@/server/infrastructure/authorization/permissions";
 import { AppError } from "@/server/infrastructure/http/errors";
+import type { SystemPermission } from "@/shared/lib/permissions";
 import { prisma } from "@/server/infrastructure/prisma/client";
 
 /**
@@ -76,10 +78,18 @@ export async function requireUserPage() {
     return user;
 }
 
-export async function requireAdminPage() {
+export const getCurrentAccess = cache(async () => {
+    const user = await requireAdminPage();
+    return getAccess(user.id);
+});
+
+/** Pass a permission to send admins without it back to the dashboard. */
+export async function requireAdminPage(permission?: SystemPermission) {
     const user = await requireUserPage();
     if (user.mustChangePassword) redirect("/change-password");
     if (user.accountRole !== "ADMIN") redirect("/dashboard");
+    if (permission && !(await hasPermission(user.id, permission)))
+        redirect("/admin/dashboard");
     return user;
 }
 

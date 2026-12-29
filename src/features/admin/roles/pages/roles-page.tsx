@@ -1,3 +1,4 @@
+import { can } from "@/shared/lib/permissions";
 import { dehydrate, HydrationBoundary } from "@tanstack/react-query";
 
 import { roleKeys } from "@/features/admin/roles/api/roles-queries";
@@ -12,7 +13,7 @@ import {
 } from "@/features/admin/permissions";
 import { RoleFormDialog } from "@/features/admin/roles/components/role-form-dialog";
 import { listRoles } from "@/features/admin/roles/server/role.service";
-import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
+import { getCurrentAccess, requireAdminPage } from "@/server/infrastructure/authorization/guards";
 
 // Rendered per request: the content depends on who is signed in.
 export const instant = false;
@@ -20,11 +21,12 @@ export const instant = false;
 export const metadata = { title: "Roles" };
 
 export async function RolesPage({ searchParams }: PageProps<"/admin/roles">) {
-    await requireAdminPage();
+    await requireAdminPage("roles.view");
     const queryClient = getQueryClient();
+    const manage = can(await getCurrentAccess(), "roles.manage");
     const [{ notice, new: create }, permissions] = await Promise.all([
         searchParams,
-        listAllPermissions(),
+        manage ? listAllPermissions() : [],
         queryClient.prefetchQuery({
             queryKey: roleKeys.list(),
             queryFn: async () => serialize(await listRoles()),
@@ -39,10 +41,12 @@ export async function RolesPage({ searchParams }: PageProps<"/admin/roles">) {
                 title="Roles"
                 description="Optional groups of permissions for your own features. Administrator access is set on each account."
                 actions={
-                    <RoleFormDialog
+                    manage ? (
+                        <RoleFormDialog
                         permissionGroups={permissionGroups}
                         defaultOpen={create === "1"}
                     />
+                    ) : null
                 }
             />
             <Notice value={notice} />

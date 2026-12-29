@@ -14,7 +14,7 @@ export const metadata = { title: "Edit permission" };
 export async function PermissionDetailPage({
     params,
 }: PageProps<"/admin/permissions/[permissionId]">) {
-    await requireAdminPage();
+    await requireAdminPage("permissions.manage");
     const { permissionId } = await params;
     const { permission, categories } = await getPermissionForEdit(permissionId);
     if (!permission) notFound();

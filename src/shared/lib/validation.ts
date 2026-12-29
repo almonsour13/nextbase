@@ -26,4 +26,5 @@ export const loginSchema = z.object({
     password: z.string().min(1).max(128),
 });
 
-export const idSchema = z.string().cuid();
+/** Seeded system rows use readable IDs such as "sys_admin", not CUIDs. */
+export const idSchema = z.string().min(1).max(64);

@@ -1,3 +1,5 @@
+import { holdsRole } from "@/server/infrastructure/authorization/permissions";
+import { can } from "@/shared/lib/permissions";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
@@ -10,7 +12,7 @@ import {
 } from "@/features/admin/permissions";
 import { EditRoleForm } from "@/features/admin/roles/components/role-actions";
 import { getRole } from "@/features/admin/roles/server/role.service";
-import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
+import { getCurrentAccess, requireAdminPage } from "@/server/infrastructure/authorization/guards";
 
 // Rendered per request: the content depends on who is signed in.
 export const instant = false;
@@ -20,12 +22,9 @@ export const metadata = { title: "Edit role" };
 export async function RoleDetailPage({
     params,
 }: PageProps<"/admin/roles/[roleId]">) {
-    await requireAdminPage();
+    const actor = await requireAdminPage("roles.view");
     const { roleId } = await params;
-    const [role, permissions] = await Promise.all([
-        getRole(roleId),
-        listAllPermissions(),
-    ]);
+    const role = await getRole(roleId);
     if (!role) notFound();
 
     if (role.key === "super_admin")
@@ -37,6 +36,19 @@ export async function RoleDetailPage({
             />
         );
 
+    const manage =
+        can(await getCurrentAccess(), "roles.manage") &&
+        (await holdsRole(actor.id, role.id));
+    if (!manage)
+        return (
+            <PageHeader
+                back={{ href: "/admin/roles", label: "Back to roles" }}
+                title={role.name}
+                description="You can view this role but not change it."
+            />
+        );
+
+    const permissions = await listAllPermissions();
     const granted = new Set(
         role.permissions.map(({ permissionId }) => permissionId),
     );

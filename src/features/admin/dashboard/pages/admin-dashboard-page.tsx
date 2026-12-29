@@ -1,3 +1,4 @@
+import { can } from "@/shared/lib/permissions";
 import Link from "next/link";
 
 import { activityLabel } from "@/features/admin/activity/activity-labels";
@@ -9,8 +10,7 @@ import { PageHeader } from "@/shared/components/page-header";
 import { SectionHeading } from "@/shared/components/section-heading";
 import { StatCard } from "@/shared/components/stat-card";
 import { accountColumns, getAccountOverview } from "@/features/admin/accounts";
-import { hasPermission } from "@/server/infrastructure/authorization/permissions";
-import { requireAdminPage } from "@/server/infrastructure/authorization/guards";
+import { getCurrentAccess, requireAdminPage } from "@/server/infrastructure/authorization/guards";
 
 // Rendered per request: the content depends on who is signed in.
 export const instant = false;
@@ -18,7 +18,7 @@ export const instant = false;
 export const metadata = { title: "Admin dashboard" };
 
 export async function AdminDashboardPage() {
-    const user = await requireAdminPage();
+    await requireAdminPage();
     const {
         activeUsers,
         inactiveUsers,
@@ -27,7 +27,8 @@ export async function AdminDashboardPage() {
         newUsers,
         recent,
     } = await getAccountOverview();
-    const { events } = (await hasPermission(user.id, "activity.view"))
+    const access = await getCurrentAccess();
+    const { events } = can(access, "activity.view")
         ? await listActivity(1)
         : { events: [] };
 
@@ -38,18 +39,22 @@ export async function AdminDashboardPage() {
                 description="Account status and recent changes."
                 actions={
                     <>
-                        <Link
+                        {can(access, "users.view", "users.manage") ? (
+<Link
                             href="/admin/users/new"
                             className={buttonVariants()}
                         >
                             Add user
                         </Link>
-                        <Link
+) : null}
+                        {can(access, "roles.view", "roles.manage") ? (
+<Link
                             href="/admin/roles?new=1"
                             className={buttonVariants({ variant: "outline" })}
                         >
                             New role
                         </Link>
+) : null}
                     </>
                 }
             />
@@ -57,36 +62,47 @@ export async function AdminDashboardPage() {
                 aria-label="Account totals"
                 className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5"
             >
-                <StatCard
+                {activeUsers !== null ? (
+<StatCard
                     label="Active users"
                     value={activeUsers}
                     href="/admin/users?status=ACTIVE"
                 />
-                <StatCard
+) : null}
+                {newUsers !== null ? (
+<StatCard
                     label="New users"
                     value={newUsers}
                     description="Registered in the last 30 days"
                     href="/admin/users?sort=createdAt&dir=desc"
                 />
-                <StatCard
+) : null}
+                {inactiveUsers !== null ? (
+<StatCard
                     label="Inactive users"
                     value={inactiveUsers}
                     description="Cannot sign in"
                     href="/admin/users?status=INACTIVE"
                 />
-                <StatCard
+) : null}
+                {suspendedUsers !== null ? (
+<StatCard
                     label="Suspended users"
                     value={suspendedUsers}
                     description="Cannot sign in"
                     href="/admin/users?status=SUSPENDED"
                 />
-                <StatCard
+) : null}
+                {activeAdmins !== null ? (
+<StatCard
                     label="Active administrators"
                     value={activeAdmins}
                     href="/admin/admins?status=ACTIVE"
                 />
+) : null}
             </section>
-            <section className="space-y-4">
+            {can(access, "users.view") || can(access, "admins.view") ? (
+<section className="space-y-4">
                 <SectionHeading title="Newest accounts" />
                 <DataTable
                     caption="Newest accounts"
@@ -100,7 +116,9 @@ export async function AdminDashboardPage() {
                     }
                 />
             </section>
-            <section className="space-y-4">
+) : null}
+            {can(access, "activity.view") ? (
+<section className="space-y-4">
                 <SectionHeading title="Recent activity" />
                 {events.length === 0 ? (
                     <p className="text-sm text-muted-foreground">
@@ -132,6 +150,7 @@ export async function AdminDashboardPage() {
                     View all activity
                 </Link>
             </section>
+) : null}
         </div>
     );
 }

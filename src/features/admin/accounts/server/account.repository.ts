@@ -55,8 +55,9 @@ export const findAccountWithRoles = (id: string) =>
 export const countAccounts = (where: Prisma.UserWhereInput) =>
     prisma.user.count({ where });
 
-export const findNewestAccounts = (take: number) =>
+export const findNewestAccounts = (take: number, roles: ("ADMIN" | "USER")[]) =>
     prisma.user.findMany({
+        where: { accountRole: { in: roles } },
         select: accountSelect,
         orderBy: { createdAt: "desc" },
         take,
